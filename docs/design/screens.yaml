@@ -12,7 +12,7 @@ screens:
       validation: "n/a: la portada no tiene formularios."
       permissions: "n/a: pública en la instalación local, sin cuentas."
       keyboard: "Tab recorre enlace de salto, navegación, «Quedada rápida», «Crear una quedada», «Ver otra vez» de la demo y el FAQ (details abren con Enter/Espacio); foco visible en ladrillo."
-  - route: /mesa/:id
+  - route: /mesa/id
     name: La mesa
     module: quedadas
     task: Ver a los agentes negociar ronda a ronda y cerrar el plan final aprobándolo y exportándolo.
@@ -65,7 +65,7 @@ screens:
       validation: "Bajo cada campo con su motivo: «El nombre es obligatorio», «El presupuesto no puede ser negativo», «La terquedad va de 1 a 5», «La franja acaba antes de empezar»; el foco salta al primer error y no se guarda."
       permissions: "Organizador de la instalación local: todo."
       keyboard: "Paso 1: las plantillas son un grupo de radios (flechas, Enter continúa). Paso 2: Tab por los 3 campos, «Más ajustes» se abre con Enter, chips de líneas rojas con Espacio, Enter guarda."
-  - route: /agentes/:id
+  - route: /agentes/id
     name: Editar agente
     module: agentes
     task: Ajustar la personalidad y las preferencias de un agente, o restaurar una persona de ejemplo.
@@ -91,7 +91,7 @@ screens:
       validation: "n/a: listado sin campos."
       permissions: "Organizador de la instalación local: ve todas las quedadas de la instalación."
       keyboard: "Tab por las filas; Enter abre la transcripción."
-  - route: /historial/:id
+  - route: /historial/id
     name: Transcripción
     module: historial
     task: Releer una quedada pasada con su transcripción, rechazos, motivos y plan final.
@@ -104,7 +104,7 @@ screens:
       validation: "n/a: solo lectura."
       permissions: "Organizador: solo lectura; no hay botones de voto ni enlaces de aprobación."
       keyboard: "Tab por las burbujas (Enter despliega la propuesta) y por «Repetir con los mismos»."
-  - route: /aprobar/:id
+  - route: /aprobar/id
     name: Aprobar plan
     module: aprobacion
     task: Ver el plan final propuesto para tu agente y decir si te vale o no, con motivo si no.
