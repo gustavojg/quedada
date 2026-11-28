@@ -1,0 +1,119 @@
+screens:
+  - route: /
+    name: Portada
+    module: portada
+    task: Entender en segundos qué hace Quedada viendo la demo y lanzar una quedada rápida o crear una.
+    roles: [visitante]
+    breakpoints: [360, 1280]
+    states:
+      loading: "La demo arranca en menos de 2 s; mientras, se ve la línea de rondas en gris y tres burbujas esqueleto con la franja de color de cada personaje."
+      empty: "n/a: la demo es un fichero del repo; si no cargara, se muestra el billete final estático de la demo."
+      error: "Si «Quedada rápida» falla, aviso bajo el botón: «No hemos podido empezar la quedada. Prueba otra vez.» y el botón vuelve a estar activo."
+      validation: "n/a: la portada no tiene formularios."
+      permissions: "n/a: pública en la instalación local, sin cuentas."
+      keyboard: "Tab recorre enlace de salto, navegación, «Quedada rápida», «Crear una quedada», «Ver otra vez» de la demo y el FAQ (details abren con Enter/Espacio); foco visible en ladrillo."
+  - route: /mesa/:id
+    name: La mesa
+    module: quedadas
+    task: Ver a los agentes negociar ronda a ronda y cerrar el plan final aprobándolo y exportándolo.
+    roles: [organizador, participante-local]
+    anchor: true
+    breakpoints: [360, 1280]
+    states:
+      loading: "Línea de rondas en gris, cabecera con avatares y tres burbujas esqueleto; rótulo «Preparando la mesa…»."
+      empty: "Antes del primer mensaje: rótulo del moderador «Ronda 1. Cada uno trae su propuesta.» y «Lucía está pensando…»."
+      error: "Sin conexión: banner de aviso «Reconectando… no te perderás nada» y reanuda desde el último mensaje sin duplicados. Sin plan posible: billete roto con «No hay ningún plan que cumpla las líneas rojas de todos» y las restricciones que chocan. Agente que no responde: rótulo de aviso «Marcos no responde»."
+      validation: "Al pulsar «No me vale» sin marcar motivo: «Marca al menos un motivo» bajo los chips y el voto no se envía; comentario de más de 140 caracteres: contador en rojo vino y no se envía."
+      permissions: "Organizador (instalación local): ve toda la mesa, el marcador, los enlaces de aprobación y, si todos los agentes son locales y MESA_APRUEBA no es off, los botones Me vale / No me vale de cada agente. Participante con enlace: no entra aquí, vota en /aprobar/:id. Con MESA_APRUEBA=off o algún agente no local: los botones de voto de la mesa no aparecen y solo se ven los enlaces con «Copiar enlace»."
+      keyboard: "Tab recorre la cabecera, «Marcador» (Enter abre y Esc cierra el panel en móvil), cada burbuja (Enter despliega su propuesta), el billete, los botones Me vale / No me vale y los chips de motivo (Espacio marca), Copiar enlace, Copiar para WhatsApp y Añadir al calendario; los mensajes nuevos se anuncian en una región aria-live educada."
+  - route: /nueva/
+    name: Nueva quedada
+    module: quedadas
+    task: Elegir 2 o 3 agentes y el fin de semana y empezar la negociación.
+    roles: [organizador]
+    breakpoints: [360, 1280]
+    states:
+      loading: "Tarjetas esqueleto de agentes y los 4 chips de fin de semana."
+      empty: "Sin agentes (no debería ocurrir: las 4 personas de ejemplo se siembran al arrancar): «No hay agentes. Restaura los de ejemplo o crea uno.» con «Crear agente»."
+      error: "Si falla al empezar: «No hemos podido empezar la quedada. Prueba otra vez.» sobre la barra inferior; la selección se conserva."
+      validation: "Con menos de 2 o más de 3 agentes, «Empezar» desactivado y el contador dice «Elige 2 o 3 agentes (llevas 1)»."
+      permissions: "Organizador de la instalación local: todo. No hay otros roles."
+      keyboard: "Cada tarjeta de agente es una casilla (Espacio marca), los fines de semana son un grupo de radios (flechas), Enter en «Empezar»."
+  - route: /agentes/
+    name: Mis agentes
+    module: agentes
+    task: Ver los personajes disponibles, elegir cuál usar y crear, editar, restaurar o borrar agentes.
+    roles: [organizador]
+    breakpoints: [360, 1280]
+    states:
+      loading: "Rejilla de 4 tarjetas esqueleto con avatar circular."
+      empty: "Sin agentes propios: ilustración de la mesa con una silla libre y «Aún no tienes agente propio. Copia a uno de estos y cambia 3 cosas.» con «Crear agente»."
+      error: "«No hemos podido cargar tus agentes. Reintentar.» con botón."
+      validation: "n/a: listado sin campos; borrar pide confirmación «¿Borrar a Pepa? Las quedadas pasadas no cambian.»."
+      permissions: "Organizador: edita todos, restaura los de ejemplo y borra solo los propios (en los de ejemplo «Borrar» no aparece)."
+      keyboard: "Tab por cada tarjeta y sus acciones Editar / Restaurar / Borrar; el diálogo de confirmación atrapa el foco y Esc lo cierra."
+  - route: /agentes/nuevo/
+    name: Crear agente
+    module: agentes
+    task: Crear un agente a partir de una persona de ejemplo cambiando nombre, presupuesto y líneas rojas, o desde cero.
+    roles: [organizador]
+    breakpoints: [360, 1280]
+    states:
+      loading: "Las 5 tarjetas de plantilla en esqueleto mientras llegan las plantillas."
+      empty: "n/a: siempre hay 4 plantillas y «En blanco»."
+      error: "Si falla al guardar: «No se ha guardado. Revisa la conexión y vuelve a pulsar Guardar.»; los datos se conservan."
+      validation: "Bajo cada campo con su motivo: «El nombre es obligatorio», «El presupuesto no puede ser negativo», «La terquedad va de 1 a 5», «La franja acaba antes de empezar»; el foco salta al primer error y no se guarda."
+      permissions: "Organizador de la instalación local: todo."
+      keyboard: "Paso 1: las plantillas son un grupo de radios (flechas, Enter continúa). Paso 2: Tab por los 3 campos, «Más ajustes» se abre con Enter, chips de líneas rojas con Espacio, Enter guarda."
+  - route: /agentes/:id
+    name: Editar agente
+    module: agentes
+    task: Ajustar la personalidad y las preferencias de un agente, o restaurar una persona de ejemplo.
+    roles: [organizador]
+    breakpoints: [360, 1280]
+    states:
+      loading: "Formulario en esqueleto con la cabecera de avatar."
+      empty: "Agente inexistente: «Este agente ya no existe.» con enlace a Mis agentes."
+      error: "Si falla al guardar: «No se ha guardado. Vuelve a intentarlo.»; los cambios se conservan."
+      validation: "Igual que Crear agente: error bajo cada campo con su motivo y foco en el primero."
+      permissions: "Organizador: edita cualquiera; «Restaurar original» solo en los de ejemplo; «Borrar» solo en los propios."
+      keyboard: "Tab por los bloques «Personalidad» y «Preferencias»; el deslizador de terquedad con flechas; Enter guarda."
+  - route: /historial/
+    name: Historial
+    module: historial
+    task: Encontrar quedadas anteriores y ver su estado y su plan final.
+    roles: [organizador]
+    breakpoints: [360, 1280]
+    states:
+      loading: "Tres filas esqueleto con su mini línea de rondas en gris."
+      empty: "Ilustración de la mesa con las sillas vacías: «Aquí guardaremos vuestras quedadas. La primera tarda menos que el grupo en decir «me da igual».» con «Quedada rápida»."
+      error: "«No hemos podido cargar el historial. Reintentar.»"
+      validation: "n/a: listado sin campos."
+      permissions: "Organizador de la instalación local: ve todas las quedadas de la instalación."
+      keyboard: "Tab por las filas; Enter abre la transcripción."
+  - route: /historial/:id
+    name: Transcripción
+    module: historial
+    task: Releer una quedada pasada con su transcripción, rechazos, motivos y plan final.
+    roles: [organizador]
+    breakpoints: [360, 1280]
+    states:
+      loading: "Igual que la mesa: línea de rondas en gris y burbujas esqueleto."
+      empty: "Quedada sin mensajes (cancelada al empezar): rótulo «Esta quedada se canceló antes de empezar.»."
+      error: "Quedada inexistente: «No encontramos esta quedada.» con enlace al Historial."
+      validation: "n/a: solo lectura."
+      permissions: "Organizador: solo lectura; no hay botones de voto ni enlaces de aprobación."
+      keyboard: "Tab por las burbujas (Enter despliega la propuesta) y por «Repetir con los mismos»."
+  - route: /aprobar/:id
+    name: Aprobar plan
+    module: aprobacion
+    task: Ver el plan final propuesto para tu agente y decir si te vale o no, con motivo si no.
+    roles: [participante-con-enlace]
+    breakpoints: [360, 1280]
+    states:
+      loading: "Cabecera «Votas por…» y billete en esqueleto mientras se valida el enlace."
+      empty: "Plan reabierto y aún sin plan nuevo: «Se está renegociando. Vuelve a abrir este enlace en un rato.»."
+      error: "Token manipulado, caducado o ausente: billete roto con «Este enlace no vale: está caducado o mal copiado. Pide uno nuevo a quien organiza.» y sin botones de voto. Ya votado: «Ya votaste esta versión del plan.»."
+      validation: "«No me vale» sin motivo: «Marca al menos un motivo»; comentario de más de 140 caracteres no se envía. Tras 2 reaperturas, «No me vale» desactivado con «Ya se ha renegociado dos veces: solo queda decir si te vale.»."
+      permissions: "Participante con enlace válido: ve el plan y vota solo por su agente. Sin token válido: solo el mensaje de enlace no válido, sin datos del plan."
+      keyboard: "Tab a «Me vale» y «No me vale»; los chips de motivo con Espacio; Enter envía."

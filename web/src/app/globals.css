@@ -1,0 +1,188 @@
+/*
+ * Estilos globales del producto: Astryx precompilado (ruta «Plain CSS» de `npx astryx docs styling-overview`).
+ * Orden: reset, componentes de @astryxdesign/core y tema. La fuente (Figtree, subconjunto latino,
+ * empaquetada en el build: sin red en ejecución) la declara src/app/layout.tsx con next/font/local, que
+ * genera el @font-face con font-display: swap y el preload; aquí solo se usa su variable --font-figtree.
+ * Para cambiar el tema se cambia el último import (y el tema que aplica src/ui/Frame.tsx); los overrides
+ * de variables van debajo, nunca CSS por página.
+ *
+ * astryx.css se importa entero pero lo purga web/postcss-astryx-purga.cjs (registrada en postcss.config.mjs):
+ * quedan solo las reglas de los componentes de @astryxdesign/core que importa web/src, más reset, tokens y
+ * capas (~94 KB sin comprimir, ~14 KB en br, frente a ~274 KB enteros). Astryx 0.7.16 no ofrece CSS por
+ * componente («astryx.css … Required on every path», `astryx docs styling-overview`). Ver el README,
+ * «CSS de Astryx». Un componente nuevo de Astryx trae sus estilos con solo importarlo desde web/src.
+ */
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "@astryxdesign/theme-neutral/theme.css";
+
+/* El tema pide «Figtree» (de Google Fonts); aquí es la de next/font (--font-figtree, con su reserva ajustada). */
+[data-astryx-theme="neutral"] {
+  --font-family-body: var(--font-figtree), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-family-heading: var(--font-figtree), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/*
+ * Marco de página (src/ui/Frame.tsx, componente de servidor, y su isla src/ui/Nav.tsx). Sustituye a
+ * AppShell/TopNav/Layout de Astryx, que son de cliente, con el mismo aspecto: fondo del cuerpo, cabecera de
+ * superficie con borde inferior y la marca a la izquierda. Solo tokens de Astryx (--color-*, --spacing-*,
+ * --radius-*, --text-*); el único valor propio es el ancho en que la navegación deja de plegarse.
+ */
+.sf-frame {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+  background: var(--color-background-body);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-body);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-leading);
+}
+
+.sf-skip {
+  position: absolute;
+  inset-inline-start: var(--spacing-2);
+  inset-block-start: var(--spacing-2);
+  z-index: 1;
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-element);
+  background: var(--color-background-card);
+  color: var(--color-text-primary);
+  translate: 0 -200%;
+}
+.sf-skip:focus-visible {
+  translate: 0;
+}
+
+.sf-header {
+  container-type: inline-size;
+  border-block-end: thin solid var(--color-border);
+  background: var(--color-background-surface);
+}
+.sf-header__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2) var(--spacing-4);
+  padding: var(--spacing-3) var(--spacing-4);
+}
+
+.sf-brand {
+  margin-inline-end: auto;
+  color: var(--color-text-primary);
+  font-family: var(--font-family-heading);
+  font-size: var(--text-heading-5-size);
+  font-weight: var(--text-heading-5-weight);
+  line-height: var(--text-heading-5-leading);
+  text-decoration: none;
+}
+
+/* Plegada: botón a la derecha y la lista, al abrirse, debajo de él. Sin display: contents (Safari pierde el landmark). */
+.sf-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--spacing-1);
+}
+.sf-nav__toggle {
+  display: none;
+  padding: var(--spacing-1-5) var(--spacing-3);
+  border: thin solid var(--color-border);
+  border-radius: var(--radius-element);
+  background: var(--color-background-card);
+  color: var(--color-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.sf-nav__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/*
+ * Sin JS no hay nada que desplegar: el botón queda oculto y la lista siempre visible.
+ * Con JS (scripting: enabled) el HTML de servidor ya pinta el estado plegado que tendrá al hidratar: botón
+ * visible y lista oculta (el HTML exportado lleva aria-expanded="false"). Así la cabecera móvil reserva su
+ * espacio antes de hidratar y no mueve el contenido (antes: 153 → 63 px de cabecera a 360 px con tres
+ * enlaces, CLS 0,114; tests/e2e/cls-movil.spec.ts exige < 0,05). data-js (lo pone Nav.tsx al hidratar)
+ * cubre a los navegadores sin la media query `scripting`.
+ */
+@media (scripting: enabled) {
+  .sf-nav__toggle {
+    display: block;
+  }
+  .sf-nav__toggle[aria-expanded="false"] + .sf-nav__list {
+    display: none;
+  }
+}
+.sf-nav__toggle[data-js] {
+  display: block;
+}
+.sf-nav__toggle[data-js][aria-expanded="false"] + .sf-nav__list {
+  display: none;
+}
+.sf-nav__link {
+  display: block;
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-element);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+.sf-nav__link:hover {
+  background: var(--color-overlay-hover);
+  color: var(--color-text-primary);
+}
+/* La página actual no se marca solo con color (WCAG 1.4.1): también subrayado. */
+.sf-nav__link[aria-current="page"] {
+  color: var(--color-text-primary);
+  font-weight: var(--text-label-weight);
+  text-decoration: underline;
+  text-decoration-thickness: var(--spacing-0-5);
+  text-underline-offset: var(--spacing-1-5);
+}
+
+/* Cabe en una fila: sin botón, la lista en línea tras la marca. */
+@container (min-width: 40rem) {
+  .sf-brand {
+    margin-inline-end: 0;
+  }
+  .sf-nav {
+    flex-direction: row;
+    margin-inline-end: auto;
+  }
+  .sf-nav__toggle,
+  .sf-nav__toggle[data-js] {
+    display: none;
+  }
+  .sf-nav__list,
+  .sf-nav__toggle[aria-expanded="false"] + .sf-nav__list,
+  .sf-nav__toggle[data-js][aria-expanded="false"] + .sf-nav__list {
+    display: flex;
+    flex-direction: row;
+  }
+}
+
+.sf-who {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.sf-main {
+  flex: 1;
+  padding: var(--spacing-6) var(--spacing-4);
+}
+
+.sf-footer {
+  padding: var(--spacing-4);
+  border-block-start: thin solid var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+:where(.sf-skip, .sf-brand, .sf-nav__toggle, .sf-nav__link):focus-visible {
+  outline: var(--spacing-0-5) solid var(--color-accent);
+  outline-offset: var(--spacing-0-5);
+}

@@ -1,0 +1,36 @@
+import { Hono, type Context } from 'hono';
+import type { DatabaseSync } from 'node:sqlite';
+import type { Config } from './config.js';
+import type { Mailer } from './mailer.js';
+import { securityHeaders } from './security-headers.js';
+import { mountWeb } from './web.js';
+import { APP_NAME } from '../web/src/lib/site.js';
+
+/** Todo lo que la app necesita del exterior, por parámetro: los tests pasan BD ':memory:', mailer falso y reloj fijo. */
+export interface Deps {
+  db: DatabaseSync;
+  mailer: Mailer;
+  now: () => Date;
+  /** IP del cliente (en el servidor, getConnInfo); para límites de envío y auditoría. */
+  clientIp: (c: Context) => string;
+  config: Pick<Config, 'webDir' | 'baseUrl'>;
+  /** Commit servido, inyectado por el arranque (SF_COMMIT vía loadConfig); /health lo devuelve. */
+  commit?: string | null;
+}
+
+export function createApp(deps: Deps): Hono {
+  const app = new Hono();
+
+  // Antes de las rutas, para que cubra /api, /health, la web y los 404. HSTS solo si se sirve por https.
+  const https = deps.config.baseUrl.startsWith('https://');
+  app.use('*', securityHeaders({ hsts: (c) => https || c.req.header('x-forwarded-proto') === 'https' }));
+
+  app.get('/health', (c) => c.json({ ok: true, app: APP_NAME, commit: deps.commit ?? null }));
+
+  // Rutas de la API aquí, un módulo por recurso: app.route('/api/<recurso>', <recurso>Routes(deps)).
+  app.all('/api/*', (c) => c.json({ error: 'not_found' }, 404));
+
+  // El frontend estático va el último: captura todo lo que no sea /health ni /api.
+  mountWeb(app, deps.config.webDir);
+  return app;
+}
