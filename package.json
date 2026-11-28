@@ -10,7 +10,8 @@
     "start": "tsx src/server.ts",
     "typecheck": "tsc -p tsconfig.json && pnpm --filter web typecheck",
     "test": "vitest run && pnpm --filter web test",
-    "test:build": "vitest run --config vitest.build.config.ts",
+    "test:licencias": "tsx scripts/licencias.ts",
+    "test:build":"vitest run --config vitest.build.config.ts",
     "e2e": "playwright test",
     "lighthouse": "tsx scripts/lighthouse.ts"
   },
