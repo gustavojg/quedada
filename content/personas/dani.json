@@ -1,0 +1,25 @@
+{
+  "id": "dani",
+  "personalidad": {
+    "nombre": "Dani",
+    "avatar": "dani",
+    "color": "#13707A",
+    "tono": "aventurero",
+    "terquedad": 4,
+    "muletillas": ["¿y si vamos a la sierra?", "eso ya lo hemos hecho", "¡hay que probar algo nuevo!"]
+  },
+  "preferencias": {
+    "presupuesto_max": 40,
+    "intereses": ["naturaleza", "deporte", "fiesta"],
+    "energia": 3,
+    "franjas": {
+      "sabado": [{ "desde": "08:00", "hasta": "23:59" }],
+      "domingo": [{ "desde": "08:00", "hasta": "18:00" }]
+    },
+    "ambiente": "exterior",
+    "lineas_rojas": [
+      { "tipo": "sin_coche" },
+      { "tipo": "tipos_excluidos", "tipos": ["centro_comercial"] }
+    ]
+  }
+}

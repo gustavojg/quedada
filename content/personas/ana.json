@@ -1,0 +1,26 @@
+{
+  "id": "ana",
+  "personalidad": {
+    "nombre": "Ana",
+    "avatar": "ana",
+    "color": "#6E4A9E",
+    "tono": "ahorrador",
+    "terquedad": 4,
+    "muletillas": ["¿y eso cuánto sale?", "que estoy sin un duro", "si es gratis, me apunto"]
+  },
+  "preferencias": {
+    "presupuesto_max": 10,
+    "intereses": ["cultura", "naturaleza", "tranquilo"],
+    "energia": 2,
+    "franjas": {
+      "sabado": [{ "desde": "10:00", "hasta": "14:00" }, { "desde": "17:00", "hasta": "21:00" }],
+      "domingo": [{ "desde": "10:00", "hasta": "14:00" }]
+    },
+    "ambiente": "igual",
+    "lineas_rojas": [
+      { "tipo": "sin_coche" },
+      { "tipo": "coste_max", "euros": 15 },
+      { "tipo": "distancia_max", "minutos": 45 }
+    ]
+  }
+}

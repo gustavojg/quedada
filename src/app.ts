@@ -2,6 +2,9 @@ import { Hono, type Context } from 'hono';
 import type { DatabaseSync } from 'node:sqlite';
 import type { Config } from './config.js';
 import type { Mailer } from './mailer.js';
+import { a2aRoutes } from './a2a/servidor.js';
+import { cargarPersonas } from './contenido/cargar.js';
+import { sembrarPersonas } from './contenido/sembrar.js';
 import { securityHeaders } from './security-headers.js';
 import { mountWeb } from './web.js';
 import { APP_NAME } from '../web/src/lib/site.js';
@@ -29,6 +32,11 @@ export function createApp(deps: Deps): Hono {
 
   // Rutas de la API aquí, un módulo por recurso: app.route('/api/<recurso>', <recurso>Routes(deps)).
   app.all('/api/*', (c) => c.json({ error: 'not_found' }, 404));
+
+  // Personas de ejemplo: un fichero roto lanza «<fichero>: <campo>: <motivo>» y la app no arranca.
+  sembrarPersonas(deps.db, cargarPersonas(), deps.now());
+  // Agentes A2A locales (ADR 0002); su propio 404 JSON evita que /agents/* caiga en la web estática.
+  app.route('/agents', a2aRoutes(deps));
 
   // El frontend estático va el último: captura todo lo que no sea /health ni /api.
   mountWeb(app, deps.config.webDir);

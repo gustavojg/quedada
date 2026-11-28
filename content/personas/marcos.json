@@ -1,0 +1,26 @@
+{
+  "id": "marcos",
+  "personalidad": {
+    "nombre": "Marcos",
+    "avatar": "marcos",
+    "color": "#3B4F8F",
+    "tono": "perezoso",
+    "terquedad": 3,
+    "muletillas": ["me da igual, la verdad", "¿y si lo dejamos para otro día?", "uf, qué pereza"]
+  },
+  "preferencias": {
+    "presupuesto_max": 25,
+    "intereses": ["tranquilo", "comida"],
+    "energia": 1,
+    "franjas": {
+      "sabado": [{ "desde": "18:00", "hasta": "23:30" }],
+      "domingo": [{ "desde": "12:00", "hasta": "19:00" }]
+    },
+    "ambiente": "interior",
+    "lineas_rojas": [
+      { "tipo": "sin_coche" },
+      { "tipo": "distancia_max", "minutos": 30 },
+      { "tipo": "tipos_excluidos", "tipos": ["senderismo"] }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "lucia",
+  "personalidad": {
+    "nombre": "Lucía",
+    "avatar": "lucia",
+    "color": "#A86F00",
+    "tono": "entusiasta",
+    "terquedad": 2,
+    "muletillas": ["¡me encanta!", "venga, que sí", "¡qué plan más bonito!"]
+  },
+  "preferencias": {
+    "presupuesto_max": 30,
+    "intereses": ["cultura", "comida", "naturaleza"],
+    "energia": 3,
+    "franjas": {
+      "sabado": [{ "desde": "10:00", "hasta": "23:00" }],
+      "domingo": [{ "desde": "11:00", "hasta": "20:00" }]
+    },
+    "ambiente": "igual",
+    "lineas_rojas": [
+      { "tipo": "sin_coche" },
+      { "tipo": "distancia_max", "minutos": 60 }
+    ]
+  }
+}
