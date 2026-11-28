@@ -140,4 +140,35 @@ describe('cliente A2A sin sockets (fetch = app.fetch)', () => {
     expect(pedidas).toHaveLength(1);
     expect(pedidas.filter((p) => p.method === 'POST')).toHaveLength(0);
   });
+
+  it('enviarTurno rechaza una card construida a mano sin hacer ninguna petición', async () => {
+    const pedidas: string[] = [];
+    const cliente = crearClienteA2A({
+      fetch: (req) => {
+        pedidas.push(req.url);
+        return Response.json({});
+      },
+    });
+    const card = { name: 'X', supportedInterfaces: [{ url: 'http://169.254.169.254/agents/lucia/a2a' }] };
+    const r = cliente.enviarTurno(card, 'token-secreto', 'hola');
+    await expect(r).rejects.toBeInstanceOf(ErrorA2A);
+    await expect(r).rejects.not.toThrow(/token-secreto/);
+    expect(pedidas).toHaveLength(0);
+  });
+
+  it('enviarTurno rechaza una card resuelta por otro cliente', async () => {
+    const { app, deps } = testApp();
+    const otro = crearClienteA2A({ fetch: (req) => app.fetch(req) });
+    const card = await otro.resolverCard(deps.config.baseUrl, 'lucia');
+    const pedidas: string[] = [];
+    const cliente = crearClienteA2A({
+      fetch: (req) => {
+        pedidas.push(req.url);
+        return app.fetch(req);
+      },
+    });
+    const token = tokenAgente(obtenerSecreto(deps.db), 'lucia', 1);
+    await expect(cliente.enviarTurno(card, token, 'hola')).rejects.toBeInstanceOf(ErrorA2A);
+    expect(pedidas).toHaveLength(0);
+  });
 });

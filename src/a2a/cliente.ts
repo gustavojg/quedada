@@ -58,6 +58,9 @@ function unir(baseUrl: string, ruta: string): string {
 }
 
 export function crearClienteA2A({ fetch }: { fetch: Fetch }) {
+  // Solo se envía el Bearer a cards que ha resuelto y validado (origen y ruta) este mismo cliente.
+  const validadas = new WeakSet<object>();
+
   async function resolverCard(baseUrl: string, agenteId: string): Promise<CardMinima> {
     const url = unir(baseUrl, `agents/${encodeURIComponent(agenteId)}/.well-known/agent-card.json`);
     const res = await fetch(new Request(url, { headers: { accept: 'application/json' } }));
@@ -72,10 +75,12 @@ export function crearClienteA2A({ fetch }: { fetch: Fetch }) {
     if (interfaz.origin !== base.origin || interfaz.pathname !== rutaEsperada) {
       throw new ErrorA2A(`Card de ${agenteId}: interfaz fuera del origen esperado`);
     }
+    validadas.add(r.data);
     return r.data;
   }
 
   async function enviarTurno(card: CardMinima, token: string, mensaje: string): Promise<RespuestaTurno> {
+    if (!validadas.has(card)) throw new ErrorA2A('Card no resuelta por este cliente');
     const id = randomUUID();
     const headers: Record<string, string> = { 'content-type': 'application/json', 'a2a-version': '1.0' };
     if (token) headers.authorization = `Bearer ${token}`;
