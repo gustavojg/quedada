@@ -12,10 +12,12 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 describe('portada', () => {
   const html = renderToStaticMarkup(<Frame brand={APP_NAME} nav={NAV}><Home /></Frame>);
 
-  it('se pinta dentro del marco con título y estado vacío', () => {
+  it('se pinta dentro del marco con el nombre, el titular y la promesa del producto', () => {
     expect(html).toMatch(new RegExp(`<h1[^>]*>(?:(?!</h1>).)*${escapeRe(APP_NAME)}`, 's'));
     expect(html).toMatch(/<main[\s>]|role="main"/);
-    expect(html).toMatch(/<h2[^>]*>(?:(?!<\/h2>).)*Todavía no hay nada aquí/s);
+    expect(html).toMatch(/<h2[^>]*>(?:(?!<\/h2>).)*Vuestros agentes discuten el plan/s);
+    expect(html).toContain('cómo llegar sin coche');
+    expect(html).not.toMatch(/Plantilla lista|Todavía no hay nada aquí/);
   });
 
   it('no lleva enlaces a endpoints JSON', () => {

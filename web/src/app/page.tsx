@@ -1,21 +1,24 @@
 import { Card } from '@astryxdesign/core/Card';
-import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { APP_NAME } from '../config';
+import { PROMESA, TITULAR } from '../lib/site';
 
+/**
+ * Portada provisional: nombre, titular y promesa del producto (docs/DESIGN.md, «Portada»). La demo en
+ * directo, «Quedada rápida» y el resto de módulos llegan con el corte 4 del PRD.
+ */
 export default function Home() {
   return (
     <VStack gap={4}>
       <Heading level={1}>{APP_NAME}</Heading>
-      <Text type="supporting" as="p">Plantilla lista: sustituye esta portada por el producto.</Text>
       <Card>
-        <EmptyState
-          title="Todavía no hay nada aquí"
-          description="La primera entrega de la fábrica dará contenido a esta pantalla."
-          headingLevel={2}
-        />
+        <VStack gap={3}>
+          <Heading level={2}>{TITULAR}</Heading>
+          <Text as="p">{PROMESA}</Text>
+          <Text type="supporting" as="p">Gratis · sin cuenta · en tu ordenador</Text>
+        </VStack>
       </Card>
     </VStack>
   );

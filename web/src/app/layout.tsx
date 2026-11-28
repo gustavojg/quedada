@@ -20,7 +20,10 @@ const figtree = localFont({
   variable: '--font-figtree',
 });
 
-export const metadata: Metadata = { title: APP_NAME };
+export const metadata: Metadata = {
+  title: `${APP_NAME} · el plan del finde, negociado por vuestros agentes`,
+  description: 'Agentes con personalidad negocian por vosotros el plan del fin de semana en Madrid. Sin cuentas.',
+};
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

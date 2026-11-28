@@ -1,0 +1,1110 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mockup: La mesa (/mesa/id) — quedada</title>
+  <link rel="stylesheet" href="astryx-tokens.css">
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    /* Pantalla ancla (ADR 0017): solo tokens de Astryx (ADR 0006) y las cifras de layout.md. */
+    :root {
+      color-scheme: light;
+      --layout-reading-width: 70rem; /* ancho máximo de lectura: 1120 px */
+      --layout-thread-width: 42.5rem; /* medida máxima del hilo: 680 px */
+      --space-module: var(--spacing-3); /* dentro del módulo: 12 px */
+      --space-between-modules: var(--spacing-6); /* entre módulos: 24 px */
+      --space-page-block: var(--spacing-12); /* entre bloques de página: 48 px */
+      --space-page-inset: var(--spacing-4); /* margen lateral a 360: 16 px */
+      --layout-control: var(--spacing-12); /* alto mínimo de botón: 48 px */
+      --layout-control-small: calc(var(--spacing-3) * 3); /* botón pequeño: 36 px */
+      --layout-avatar: calc(var(--spacing-4) * 2.5); /* 40 px */
+      --layout-avatar-small: calc(var(--spacing-4) * 2); /* 32 px */
+      --layout-icon: var(--spacing-6); /* 24 px */
+      --layout-icon-inline: calc(var(--spacing-4) * 1.25); /* 20 px */
+      --layout-linea: calc(var(--spacing-12) * 6.5); /* línea de rondas: 312 px */
+      --layout-dt: calc(var(--spacing-12) * 2); /* columna de rótulos del billete: 96 px */
+      --layout-border-strong: calc(var(--border-width) * 2);
+      --layout-border-sello: calc(var(--border-width) * 4);
+      --layout-pill: calc(var(--spacing-12) * 20);
+      --layout-notch: var(--spacing-4); /* troquel del billete: 16 px */
+    }
+    ::selection { background: var(--color-accent); color: var(--color-on-accent); }
+    body {
+      margin: 0;
+      background: var(--color-background-surface);
+      color: var(--color-text-primary);
+      font-family: var(--font-family-body);
+      font-size: var(--font-size-base);
+      line-height: 1.5;
+    }
+    .visually-hidden {
+      position: absolute;
+      inline-size: var(--border-width);
+      block-size: var(--border-width);
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .sprite { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }
+    .sheet-title {
+      margin: 0;
+      padding: var(--space-page-inset);
+      color: var(--color-text-secondary);
+      font-size: var(--font-size-sm);
+    }
+    main.sheet {
+      display: grid;
+      gap: var(--space-page-block);
+      justify-items: center;
+      padding-block-end: var(--space-page-block);
+    }
+    [data-viewport] {
+      container: viewport / inline-size;
+      inline-size: 100%;
+      box-sizing: border-box;
+      /* Inset en los cuatro lados: la página nunca toca el borde del fondo crema. */
+      padding: var(--space-between-modules) var(--space-page-inset) var(--space-page-block);
+      background: var(--color-background-muted);
+    }
+    /* Rejilla de 12 columnas; el eje es el borde izquierdo de la columna 1. */
+    .page {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--spacing-6);
+      row-gap: var(--space-page-block);
+      max-inline-size: var(--layout-reading-width);
+      margin-inline: auto;
+    }
+    .page > * { grid-column: 1 / -1; min-inline-size: 0; }
+    a { color: var(--color-accent); text-underline-offset: calc(var(--border-width) * 3); }
+    a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: var(--layout-border-strong) solid var(--color-accent);
+      outline-offset: var(--layout-border-strong);
+    }
+    h1, h2, h3 { margin: 0; font-family: var(--font-family-heading); font-weight: var(--font-weight-bold); line-height: 1.2; text-wrap: balance; }
+    h1 { font-size: var(--font-size-2xl); }
+    h2 { font-size: var(--font-size-xl); line-height: 1.3; }
+    h3 { font-size: var(--font-size-base); }
+    p { margin: 0; max-inline-size: 65ch; text-wrap: pretty; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    figure { margin: 0; }
+    .meta { color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: 1.4; }
+    .cifra { font-variant-numeric: tabular-nums; }
+    .nombre { font-weight: var(--font-weight-bold); }
+
+    /* Cabecera y pie del sitio */
+    .site-header, .site-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: safe center;
+      justify-content: space-between;
+      gap: var(--space-module);
+    }
+    .brand, .brand-mono {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing-2);
+      color: var(--color-text-primary);
+      text-decoration: none;
+    }
+    .brand-nombre { font-family: var(--font-family-heading); font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); line-height: 1; }
+    .logo-simbolo { inline-size: var(--layout-avatar-small); block-size: var(--layout-avatar-small); }
+    .nav-list { display: flex; flex-wrap: wrap; gap: var(--space-module); }
+    .nav-list a { color: var(--color-text-primary); }
+
+    /* La mesa: una columna a 360; a 1280 hilo de 8 columnas y marcador de 4. */
+    .mesa { display: grid; gap: var(--space-between-modules); }
+    .mesa > * { min-inline-size: 0; }
+
+    .cabecera-quedada {
+      display: grid;
+      gap: var(--space-module);
+      padding: var(--spacing-4);
+      background: var(--color-background-surface);
+      border: var(--border-width) solid var(--color-border);
+      border-radius: var(--radius-element);
+    }
+    .cabecera-texto { display: grid; gap: var(--spacing-2); }
+    .participantes { display: flex; flex-wrap: wrap; gap: var(--space-module); }
+    .participantes li { display: inline-flex; align-items: center; gap: var(--spacing-2); font-weight: var(--font-weight-bold); }
+    .rondas { display: grid; gap: var(--spacing-2); }
+    .rondas figcaption { font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); }
+    .linea-rondas { display: block; inline-size: min(100%, var(--layout-linea)); block-size: auto; }
+    .linea-hecha { stroke: var(--color-text-primary); stroke-width: 4; fill: none; }
+    .linea-pendiente { stroke: var(--color-border); stroke-width: 2; stroke-dasharray: 4 6; fill: none; }
+    .estacion-hecha { fill: var(--color-text-primary); }
+    .estacion-actual, .estacion-destino { fill: var(--color-accent); }
+    .estacion-libre, .estacion-destino-libre { fill: var(--color-background-surface); stroke: var(--color-border); stroke-width: 2; }
+
+    .avatar { inline-size: var(--layout-avatar); block-size: var(--layout-avatar); flex: none; color: var(--color-text-primary); }
+    .avatar-sm { inline-size: var(--layout-avatar-small); block-size: var(--layout-avatar-small); }
+    .icon { inline-size: var(--layout-icon-inline); block-size: var(--layout-icon-inline); flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .icon-plan { inline-size: var(--layout-icon); block-size: var(--layout-icon); }
+
+    /* Botones: un solo primario (ladrillo) por pantalla. */
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--spacing-2);
+      min-block-size: var(--layout-control);
+      padding: var(--spacing-2) var(--spacing-6);
+      border: var(--layout-border-strong) solid var(--color-text-primary);
+      border-radius: var(--radius-element);
+      font: inherit;
+      font-weight: var(--font-weight-bold);
+      cursor: pointer;
+    }
+    .button-primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+    .button-secondary { background: var(--color-background-surface); color: var(--color-text-primary); }
+    .button-secondary:hover { background: var(--color-background-muted); }
+    .button-small { min-block-size: var(--layout-control-small); padding: var(--spacing-2) var(--space-module); font-size: var(--font-size-sm); }
+
+    /* Marcador */
+    .marcador {
+      display: grid;
+      gap: var(--space-module);
+      align-content: start;
+      padding: var(--spacing-4);
+      background: var(--color-background-surface);
+      border: var(--border-width) solid var(--color-border);
+      border-radius: var(--radius-element);
+    }
+    .tabla-scroll { overflow-x: auto; }
+    .tabla-marcador { inline-size: 100%; border-collapse: collapse; font-size: var(--font-size-sm); }
+    .tabla-marcador th, .tabla-marcador td { padding: var(--spacing-2); text-align: end; border-block-end: var(--border-width) solid var(--color-border); }
+    .tabla-marcador th[scope="row"], .tabla-marcador thead th:first-child { text-align: start; padding-inline-start: 0; }
+    .tabla-marcador thead th { color: var(--color-text-secondary); font-weight: var(--font-weight-bold); }
+    .tabla-marcador tbody th { font-weight: var(--font-weight-bold); }
+    .fila-elegida th, .fila-elegida td { color: var(--color-accent); }
+    .veto { color: var(--color-text-secondary); }
+    .veto-motivo { display: block; }
+
+    /* Hilo: todos a la izquierda; el moderador, rótulo centrado. */
+    .hilo-modulo { display: grid; }
+    /* Flujo de bloque: los márgenes colapsan, así hay 12 px entre burbujas y 24 px alrededor de cada rótulo
+       (también entre dos rótulos seguidos), sin sumar huecos. */
+    .hilo { display: flow-root; max-inline-size: var(--layout-thread-width); }
+    .hilo > * { margin-block: var(--space-module); }
+    .hilo > .rotulo { margin-block: var(--space-between-modules); }
+    .hilo > :first-child { margin-block-start: 0; }
+    .hilo > :last-child { margin-block-end: 0; }
+    .rotulo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--spacing-2);
+      max-inline-size: none;
+      margin-block: var(--space-between-modules);
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-bold);
+      text-align: center;
+    }
+    .rotulo::before, .rotulo::after { content: ""; flex: 1 1 var(--spacing-6); border-block-start: var(--border-width) solid var(--color-border); }
+    .burbuja { display: grid; grid-template-columns: var(--layout-avatar) minmax(0, 1fr); gap: var(--space-module); align-items: start; }
+    .burbuja-cuerpo {
+      display: grid;
+      gap: var(--spacing-2);
+      padding: var(--space-module) var(--spacing-4);
+      background: var(--color-background-surface);
+      border: var(--border-width) solid var(--color-border);
+      border-radius: var(--radius-element);
+    }
+    .burbuja-quien { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--spacing-2); }
+    .voz { font-size: var(--font-size-lg); line-height: 1.45; }
+    .propuesta summary { cursor: pointer; color: var(--color-accent); font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); }
+    .propuesta[open] summary { margin-block-end: var(--spacing-2); }
+    .ficha { display: grid; gap: var(--spacing-2); margin: 0; }
+    .ficha div { display: grid; grid-template-columns: minmax(0, var(--layout-dt)) minmax(0, 1fr); gap: var(--space-module); }
+    .ficha dt { color: var(--color-text-secondary); font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); }
+    .ficha dd { margin: 0; }
+
+    /* Billete del plan final */
+    .billete {
+      position: relative;
+      display: grid;
+      background: var(--color-background-surface);
+      border: var(--layout-border-strong) solid var(--color-text-primary);
+      border-radius: var(--radius-element);
+    }
+    .billete-cabeza { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-module); padding: var(--spacing-4); align-items: start; }
+    .billete-titulo { display: grid; gap: var(--spacing-2); }
+    .sello {
+      grid-column: 1 / -1;
+      justify-self: start;
+      padding: var(--spacing-2) var(--space-module);
+      border: var(--layout-border-sello) double var(--color-text-primary);
+      font-family: var(--font-family-heading);
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-bold);
+      rotate: -4deg;
+    }
+    .billete-troquel { position: relative; border-block-start: var(--layout-border-strong) dashed var(--color-border); margin-inline: var(--spacing-4); }
+    .billete-troquel::before, .billete-troquel::after {
+      content: "";
+      position: absolute;
+      inset-block-start: calc(var(--layout-notch) / -2 - var(--border-width));
+      inline-size: var(--layout-notch);
+      block-size: var(--layout-notch);
+      background: var(--color-background-muted);
+      border: var(--layout-border-strong) solid var(--color-text-primary);
+      border-radius: var(--layout-pill);
+    }
+    .billete-troquel::before { inset-inline-start: calc(var(--spacing-4) * -1 - var(--layout-notch) / 2 - var(--layout-border-strong)); }
+    .billete-troquel::after { inset-inline-end: calc(var(--spacing-4) * -1 - var(--layout-notch) / 2 - var(--layout-border-strong)); }
+    .billete-cuerpo { padding: var(--spacing-4); }
+    .billete-pie { padding: 0 var(--spacing-4) var(--spacing-4); }
+
+    /* Aprobación */
+    .aprobacion { display: grid; gap: var(--space-module); }
+    .votos { display: grid; gap: var(--spacing-2); }
+    .voto {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-module);
+      padding: var(--space-module);
+      background: var(--color-background-surface);
+      border: var(--border-width) solid var(--color-border);
+      border-radius: var(--radius-element);
+    }
+    .estado { display: inline-flex; align-items: center; gap: var(--spacing-2); margin-inline-start: auto; font-weight: var(--font-weight-bold); }
+    .estado-ok { color: var(--color-success); }
+    .estado-falta { color: var(--color-text-secondary); }
+    .voto-acciones { display: flex; flex-wrap: wrap; gap: var(--space-module); flex-basis: 100%; }
+
+    .enlaces { padding: var(--space-module) var(--spacing-4); background: var(--color-background-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-element); }
+    .enlaces summary { cursor: pointer; font-weight: var(--font-weight-bold); }
+    .enlaces-lista { display: grid; gap: var(--space-module); margin-block-start: var(--space-module); }
+    .enlaces-lista li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-2); }
+    .enlaces-lista code { min-inline-size: 0; overflow-wrap: anywhere; color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+
+    .cierre { display: grid; gap: var(--space-module); }
+
+    /* Barra inferior de móvil: repite el estado y la acción principal al llegar el plan.
+       En el producto es position: fixed; en el mockup, sticky al pie del bloque de 360. */
+    .barra-movil {
+      position: sticky;
+      inset-block-end: 0;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-module);
+      padding: var(--space-module) var(--spacing-4);
+      background: var(--color-background-surface);
+      border: var(--border-width) solid var(--color-text-primary);
+      border-radius: var(--radius-element);
+    }
+    .barra-estado { display: inline-flex; align-items: center; gap: var(--spacing-2); font-weight: var(--font-weight-bold); }
+    .cierre-acciones { display: flex; flex-wrap: wrap; gap: var(--space-module); }
+
+    /* Estados vacío y error */
+    .estados { display: grid; gap: var(--space-between-modules); }
+    .estados-rejilla { display: grid; gap: var(--space-between-modules); }
+    .estado-caja {
+      display: grid;
+      gap: var(--space-module);
+      align-content: start;
+      padding: var(--spacing-4);
+      background: var(--color-background-surface);
+      border: var(--border-width) solid var(--color-border);
+      border-radius: var(--radius-element);
+    }
+    .estado-caja .rotulo { margin-block: 0; }
+    .pensando { display: flex; align-items: center; gap: var(--spacing-2); color: var(--color-text-secondary); }
+    .puntos { inline-size: var(--spacing-6); block-size: var(--spacing-2); fill: var(--color-text-secondary); }
+    .aviso {
+      display: flex;
+      align-items: start;
+      gap: var(--spacing-2);
+      padding: var(--space-module);
+      border: var(--border-width) solid var(--color-text-primary);
+      border-radius: var(--radius-element);
+      font-weight: var(--font-weight-bold);
+    }
+    /* Avisos y errores: icono, palabra y borde completo de 1 px; nunca solo color. */
+    .error-texto, .rotulo-aviso {
+      display: flex;
+      align-items: start;
+      gap: var(--spacing-2);
+      padding: var(--spacing-2) var(--space-module);
+      border: var(--border-width) solid var(--color-text-primary);
+      border-radius: var(--radius-element);
+      font-weight: var(--font-weight-bold);
+    }
+    .rotulo-aviso { justify-content: center; }
+    .rotulo-aviso::before, .rotulo-aviso::after { content: none; }
+    .billete-roto { inline-size: calc(var(--spacing-12) * 2.5); block-size: auto; fill: var(--color-background-muted); stroke: var(--color-text-primary); stroke-width: 2; stroke-linejoin: round; }
+    .chips { display: flex; flex-wrap: wrap; gap: var(--spacing-2); }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing-2);
+      padding: var(--spacing-2) var(--space-module);
+      background: var(--color-background-muted);
+      border: var(--border-width) solid var(--color-border);
+      border-radius: var(--layout-pill);
+      font-size: var(--font-size-sm);
+    }
+    .chip-check input { margin: 0; accent-color: var(--color-accent); }
+    .form-motivo { display: grid; gap: var(--space-module); }
+    .form-motivo fieldset { display: grid; gap: var(--space-module); margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+    .form-motivo legend { padding: 0; margin-block-end: var(--space-module); font-weight: var(--font-weight-bold); }
+    .form-motivo .button { justify-self: start; }
+    .field { display: grid; gap: var(--spacing-2); }
+    .field textarea {
+      font: inherit;
+      padding: var(--space-module);
+      border: var(--border-width) solid var(--color-border);
+      border-radius: var(--radius-element);
+      background: var(--color-background-surface);
+      color: var(--color-text-primary);
+      caret-color: var(--color-accent);
+    }
+
+    .site-footer { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+    .brand-mono .brand-nombre { font-size: var(--font-size-lg); }
+    .favicon { display: inline-flex; align-items: center; gap: var(--spacing-2); }
+    .favicon svg { inline-size: var(--layout-avatar-small); block-size: var(--layout-avatar-small); }
+
+    /* A partir de 720 px de contenedor (el bloque de 1280) la mesa se abre en dos columnas. */
+    @container viewport (inline-size > 720px) {
+      .mesa { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--spacing-6); align-items: start; }
+      .mesa > * { grid-column: 1 / span 8; }
+      .mesa > .cabecera-quedada { grid-column: 1 / -1; }
+      .cabecera-quedada .participantes { grid-column: 1; }
+      .cabecera-quedada .rondas { grid-column: 1; justify-items: start; }
+      .mesa > .marcador { grid-column: 9 / -1; grid-row: 2 / span 6; position: sticky; inset-block-start: var(--space-between-modules); }
+      .solo-movil, .mesa > .barra-movil { display: none; }
+      .billete-cabeza { grid-template-columns: auto minmax(0, 1fr) auto; }
+      .sello { grid-column: auto; }
+      .voto-acciones { flex-basis: auto; }
+      .estados-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Iconos, avatares y logotipo: SVG dibujado a mano, colores solo con var(--color-…). -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="logo-simbolo" viewBox="0 0 32 32">
+      <path d="M3 7 L15 12.5 M3 16 H15 M3 25 L15 19.5" style="fill: none; stroke: var(--color-text-primary); stroke-width: 3; stroke-linecap: round;"></path>
+      <rect x="16" y="9" width="14" height="14" rx="3" style="fill: var(--color-accent);"></rect>
+    </symbol>
+    <symbol id="logo-mono" viewBox="0 0 32 32">
+      <path d="M3 7 L15 12.5 M3 16 H15 M3 25 L15 19.5" style="fill: none; stroke: var(--color-text-secondary); stroke-width: 3; stroke-linecap: round;"></path>
+      <rect x="16" y="9" width="14" height="14" rx="3" style="fill: var(--color-text-secondary);"></rect>
+    </symbol>
+    <symbol id="favicon" viewBox="0 0 32 32">
+      <rect x="0" y="0" width="32" height="32" rx="7" style="fill: var(--color-background-muted);"></rect>
+      <path d="M5 9 L14 13.5 M5 16 H14 M5 23 L14 18.5" style="fill: none; stroke: var(--color-text-primary); stroke-width: 2.5; stroke-linecap: round;"></path>
+      <rect x="15" y="10" width="12" height="12" rx="2.5" style="fill: var(--color-accent);"></rect>
+    </symbol>
+    <symbol id="av-lucia" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></circle>
+      <path d="M8 17 Q20 4 32 17" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <circle cx="15" cy="20" r="1.6" style="fill: currentColor;"></circle>
+      <circle cx="25" cy="20" r="1.6" style="fill: currentColor;"></circle>
+      <ellipse cx="20" cy="27" rx="3.5" ry="2.6" style="fill: currentColor;"></ellipse>
+      <circle cx="29" cy="10" r="4.5" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2; stroke-dasharray: 2.4 1.4;"></circle>
+      <circle cx="29" cy="10" r="1.8" style="fill: currentColor;"></circle>
+    </symbol>
+    <symbol id="av-marcos" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></circle>
+      <path d="M11 18 H18 M22 18 H29 M12 18 Q14.5 21 17 18 M23 18 Q25.5 21 28 18" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <path d="M16 26 H24" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <path d="M6 31 Q20 24 34 31" style="fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round;"></path>
+    </symbol>
+    <symbol id="av-dani" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></circle>
+      <path d="M9 15 Q20 1 31 15 Z" style="fill: currentColor;"></path>
+      <circle cx="20" cy="5" r="2.2" style="fill: currentColor;"></circle>
+      <circle cx="15" cy="20" r="1.6" style="fill: currentColor;"></circle>
+      <circle cx="25" cy="20" r="1.6" style="fill: currentColor;"></circle>
+      <path d="M15 25 Q20 29 25 25" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <path d="M10 33 L14 27" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 L10 17 L19 7"></path></symbol>
+    <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7 V12 L15 14"></path></symbol>
+    <symbol id="i-aviso" viewBox="0 0 24 24"><path d="M12 3 L22 20 H2 Z"></path><path d="M12 10 V14 M12 17 V17.01"></path></symbol>
+    <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18"></path></symbol>
+    <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M4 16 V6 A2 2 0 0 1 6 4 H16"></path></symbol>
+    <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10 H21 M8 3 V7 M16 3 V7"></path></symbol>
+    <symbol id="i-museo" viewBox="0 0 24 24"><path d="M3 9 L12 4 L21 9 Z M6 11 V18 M10 11 V18 M14 11 V18 M18 11 V18 M3 20 H21"></path></symbol>
+  </svg>
+  <p class="sheet-title">Mockup «La mesa» (/mesa/id, pantalla ancla) a 360 y 1280 px: plan final esperando el voto de Marcos y, debajo, sus estados vacío y error. A 360 px, la barra inferior fija («Falta: Marcos» y «Me vale») lleva la acción principal desde la primera pantalla.</p>
+  <main class="sheet">
+    <section data-viewport="360" style="max-width:360px" aria-label="Vista a 360 px">
+      <div class="page">
+        <header class="site-header">
+          <a class="brand" href="inicio.html" aria-label="quedada, inicio">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-simbolo"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </a>
+          <nav aria-label="Principal, vista a 360 px">
+            <ul class="nav-list">
+              <li><a href="nueva.html">Nueva quedada</a></li>
+              <li><a href="agentes.html">Mis agentes</a></li>
+              <li><a href="historial.html">Historial</a></li>
+            </ul>
+          </nav>
+        </header>
+
+        <div class="mesa">
+          <section class="cabecera-quedada" aria-labelledby="v360-titulo">
+            <div class="cabecera-texto">
+              <h1 id="v360-titulo">¿Qué hacemos el sábado?</h1>
+              <p class="meta">Sábado 28 de noviembre, en Madrid y sin coche</p>
+            </div>
+            <ul class="participantes" aria-label="En la mesa">
+              <li><svg class="avatar avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg> Lucía</li>
+              <li><svg class="avatar avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-marcos"></use></svg> Marcos</li>
+              <li><svg class="avatar avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-dani"></use></svg> Dani</li>
+            </ul>
+            <figure class="rondas">
+              <svg class="linea-rondas" viewBox="0 0 312 24" role="img" aria-labelledby="v360-rondas-txt">
+                <path class="linea-hecha" d="M12 12 H186"></path>
+                <path class="linea-pendiente" d="M192 12 H300"></path>
+                <circle class="estacion-hecha" cx="12" cy="12" r="6"></circle>
+                <circle class="estacion-hecha" cx="70" cy="12" r="6"></circle>
+                <circle class="estacion-hecha" cx="128" cy="12" r="6"></circle>
+                <rect class="estacion-destino" x="180" y="6" width="12" height="12" rx="2"></rect>
+                <circle class="estacion-libre" cx="244" cy="12" r="5"></circle>
+                <circle class="estacion-libre" cx="300" cy="12" r="5"></circle>
+              </svg>
+              <figcaption id="v360-rondas-txt" class="cifra">Ronda 4 de 6: acuerdo</figcaption>
+            </figure>
+            <button class="button button-secondary button-small solo-movil" type="button" aria-expanded="true" aria-controls="v360-marcador">Marcador</button>
+          </section>
+
+          <section class="marcador" id="v360-marcador" aria-labelledby="v360-marcador-t">
+            <h2 id="v360-marcador-t">Marcador</h2>
+            <p class="meta">Cada agente puntúa de 0 a 10. Gana el plan con la nota mínima más alta.</p>
+            <div class="tabla-scroll">
+              <table class="tabla-marcador cifra">
+                <thead>
+                  <tr>
+                    <th scope="col">Propuesta</th>
+                    <th scope="col">Lucía</th>
+                    <th scope="col">Marcos</th>
+                    <th scope="col">Dani</th>
+                    <th scope="col">Mínimo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="fila-elegida">
+                    <th scope="row">Matadero y Madrid Río</th>
+                    <td>9</td>
+                    <td>7</td>
+                    <td>8</td>
+                    <td><strong>7</strong></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Juegos en casa de Dani</th>
+                    <td>4</td>
+                    <td>10</td>
+                    <td>5</td>
+                    <td>4</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Rastro y vermú</th>
+                    <td>10</td>
+                    <td class="veto"><s>Veto</s> <span class="veto-motivo">horario</span></td>
+                    <td>6</td>
+                    <td>—</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Cercedilla en el C-8</th>
+                    <td>5</td>
+                    <td class="veto"><s>Veto</s> <span class="veto-motivo">madrugar</span></td>
+                    <td>10</td>
+                    <td>—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="hilo-modulo" aria-labelledby="v360-hilo-t">
+            <h2 id="v360-hilo-t" class="visually-hidden">Lo que se ha dicho en la mesa</h2>
+            <div class="hilo" role="log" aria-labelledby="v360-hilo-t">
+              <p class="rotulo">Ronda 1. Cada uno trae su propuesta.</p>
+
+              <article class="burbuja" aria-labelledby="v360-b1">
+                <svg class="avatar" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg>
+                <div class="burbuja-cuerpo">
+                  <p class="burbuja-quien"><span class="nombre" id="v360-b1">Lucía</span> <span class="meta"><time datetime="2026-11-26T21:02">21:02</time></span></p>
+                  <p class="voz">¡Rastro por la mañana y vermú en el Mercado de San Fernando! Vamos andando y sale a 12 € cada uno.</p>
+                  <details class="propuesta">
+                    <summary>Ver su propuesta</summary>
+                    <dl class="ficha cifra">
+                      <div><dt>Qué</dt><dd>El Rastro y vermú en Lavapiés</dd></div>
+                      <div><dt>Cuándo</dt><dd>Sábado, 10:30 a 14:30</dd></div>
+                      <div><dt>Cuánto</dt><dd>12 € por persona</dd></div>
+                    </dl>
+                  </details>
+                </div>
+              </article>
+
+              <article class="burbuja" aria-labelledby="v360-b2">
+                <svg class="avatar" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-marcos"></use></svg>
+                <div class="burbuja-cuerpo">
+                  <p class="burbuja-quien"><span class="nombre" id="v360-b2">Marcos</span> <span class="meta"><time datetime="2026-11-26T21:02">21:02</time></span></p>
+                  <p class="voz">Antes de las 12 no salgo de la manta. Propongo juegos de mesa en casa de Dani: cero euros y cero metro.</p>
+                  <details class="propuesta">
+                    <summary>Ver su propuesta</summary>
+                    <dl class="ficha cifra">
+                      <div><dt>Qué</dt><dd>Juegos de mesa en casa</dd></div>
+                      <div><dt>Cuándo</dt><dd>Sábado, 17:00 a 21:00</dd></div>
+                      <div><dt>Cuánto</dt><dd>0 €</dd></div>
+                    </dl>
+                  </details>
+                </div>
+              </article>
+
+              <article class="burbuja" aria-labelledby="v360-b3">
+                <svg class="avatar" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-dani"></use></svg>
+                <div class="burbuja-cuerpo">
+                  <p class="burbuja-quien"><span class="nombre" id="v360-b3">Dani</span> <span class="meta"><time datetime="2026-11-26T21:03">21:03</time></span></p>
+                  <p class="voz">Sierra. Cercedilla en el C-8 y bajamos por la Senda de los Pescadores. El tren sale de Sol a las 8:12.</p>
+                  <details class="propuesta">
+                    <summary>Ver su propuesta</summary>
+                    <dl class="ficha cifra">
+                      <div><dt>Qué</dt><dd>Ruta de 9 km en Cercedilla</dd></div>
+                      <div><dt>Cuándo</dt><dd>Sábado, 8:12 a 17:00</dd></div>
+                      <div><dt>Cuánto</dt><dd>8 € de tren, ida y vuelta</dd></div>
+                    </dl>
+                  </details>
+                </div>
+              </article>
+
+              <p class="rotulo">Ronda 2. Marcos no madruga: fuera el Rastro y Cercedilla.</p>
+              <p class="rotulo">Ronda 3. Quedan dos propuestas en la mesa.</p>
+
+              <article class="burbuja" aria-labelledby="v360-b4">
+                <svg class="avatar" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg>
+                <div class="burbuja-cuerpo">
+                  <p class="burbuja-quien"><span class="nombre" id="v360-b4">Lucía</span> <span class="meta"><time datetime="2026-11-26T21:04">21:04</time></span></p>
+                  <p class="voz">Vale, Marcos, sin madrugar: Matadero a la una, que hay expo gratis, y luego vermú en Lavapiés.</p>
+                  <details class="propuesta">
+                    <summary>Ver su propuesta</summary>
+                    <dl class="ficha cifra">
+                      <div><dt>Qué</dt><dd>Matadero Madrid y vermú</dd></div>
+                      <div><dt>Cuándo</dt><dd>Sábado, 13:00 a 17:30</dd></div>
+                      <div><dt>Cuánto</dt><dd>14 € por persona</dd></div>
+                    </dl>
+                  </details>
+                </div>
+              </article>
+
+              <article class="burbuja" aria-labelledby="v360-b5">
+                <svg class="avatar" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-marcos"></use></svg>
+                <div class="burbuja-cuerpo">
+                  <p class="burbuja-quien"><span class="nombre" id="v360-b5">Marcos</span> <span class="meta"><time datetime="2026-11-26T21:04">21:04</time></span></p>
+                  <p class="voz">Matadero tiene bancos. Me vale si el vermú es sentados.</p>
+                </div>
+              </article>
+
+              <p class="rotulo">Ronda 4. Última vuelta antes de cerrar.</p>
+
+              <article class="burbuja" aria-labelledby="v360-b6">
+                <svg class="avatar" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-dani"></use></svg>
+                <div class="burbuja-cuerpo">
+                  <p class="burbuja-quien"><span class="nombre" id="v360-b6">Dani</span> <span class="meta"><time datetime="2026-11-26T21:05">21:05</time></span></p>
+                  <p class="voz">Si no hay monte, que haya paseo: Madrid Río andando desde Matadero hasta el Puente de Toledo.</p>
+                </div>
+              </article>
+
+              <p class="rotulo rotulo-acuerdo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Acuerdo en la ronda 4.</p>
+            </div>
+          </section>
+
+          <article class="billete" aria-labelledby="v360-billete-t">
+            <div class="billete-cabeza">
+              <svg class="icon icon-plan" aria-hidden="true" focusable="false"><use href="#i-museo"></use></svg>
+              <div class="billete-titulo">
+                <h2 id="v360-billete-t">Matadero, Madrid Río y vermú en Lavapiés</h2>
+                <p class="meta">Llegada en la ronda 4</p>
+              </div>
+              <p class="sello">Acuerdo</p>
+            </div>
+            <div class="billete-troquel" aria-hidden="true"></div>
+            <dl class="ficha billete-cuerpo cifra">
+              <div><dt>Qué</dt><dd>Exposición gratuita en Matadero, paseo por Madrid Río y vermú sentados en Lavapiés</dd></div>
+              <div><dt>Cuándo</dt><dd>Sábado 28 de noviembre, de 13:00 a 17:30</dd></div>
+              <div><dt>Dónde</dt><dd>Matadero Madrid, Paseo de la Chopera 14</dd></div>
+              <div><dt>Cuánto</dt><dd>14 € por persona <span class="meta">(orientativo, revisado el 20 nov 2026)</span></dd></div>
+              <div><dt>Cómo llegar</dt><dd>Metro línea 3 de Lavapiés a Legazpi, 4 paradas, y 5 minutos andando</dd></div>
+              <div><dt>Por qué</dt><dd>Es el plan que mejor le sienta al que menos le gusta: nota mínima 7/10.</dd></div>
+            </dl>
+            <p class="billete-pie"><a href="https://www.mataderomadrid.org">Web oficial de Matadero Madrid</a></p>
+          </article>
+
+          <section class="aprobacion" aria-labelledby="v360-aprob-t">
+            <h2 id="v360-aprob-t">¿Os vale?</h2>
+            <ul class="votos">
+              <li class="voto">
+                <svg class="avatar avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg>
+                <span class="nombre">Lucía</span>
+                <span class="estado estado-ok"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Me vale</span>
+              </li>
+              <li class="voto">
+                <svg class="avatar avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-dani"></use></svg>
+                <span class="nombre">Dani</span>
+                <span class="estado estado-ok"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Me vale</span>
+              </li>
+              <li class="voto voto-pendiente">
+                <svg class="avatar avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-marcos"></use></svg>
+                <span class="nombre">Marcos</span>
+                <span class="estado estado-falta"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-reloj"></use></svg> Falta</span>
+                <div class="voto-acciones">
+                  <button class="button button-primary" type="button">Me vale</button>
+                  <button class="button button-secondary" type="button">No me vale</button>
+                </div>
+              </li>
+            </ul>
+            <p class="meta cifra">Reaperturas: 0 de 2</p>
+          </section>
+
+          <details class="enlaces">
+            <summary>Enlaces para votar desde el móvil</summary>
+            <ul class="enlaces-lista">
+              <li><span class="nombre">Marcos</span> <code>localhost:3000/aprobar/q-28nov#t=…7Hk2</code> <button class="button button-secondary button-small" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-copiar"></use></svg> Copiar enlace</button></li>
+              <li><span class="nombre">Lucía</span> <code>localhost:3000/aprobar/q-28nov#t=…p9Qa</code> <button class="button button-secondary button-small" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-copiar"></use></svg> Copiar enlace</button></li>
+              <li><span class="nombre">Dani</span> <code>localhost:3000/aprobar/q-28nov#t=…Zt4m</code> <button class="button button-secondary button-small" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-copiar"></use></svg> Copiar enlace</button></li>
+            </ul>
+          </details>
+
+          <section class="cierre" aria-labelledby="v360-cierre-t">
+            <h2 id="v360-cierre-t" class="visually-hidden">Llevar el plan al grupo</h2>
+            <div class="cierre-acciones">
+              <button class="button button-secondary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-copiar"></use></svg> Copiar para WhatsApp</button>
+              <button class="button button-secondary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-calendario"></use></svg> Añadir al calendario</button>
+            </div>
+            <p class="meta">Cuando vote Marcos, copiadlo y pegadlo en el grupo tal cual.</p>
+          </section>
+
+          <aside class="barra-movil solo-movil" aria-label="Estado del voto, vista a 360 px">
+            <p class="barra-estado"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-reloj"></use></svg> <span>Falta: Marcos</span></p>
+            <button class="button button-primary" type="button">Me vale</button>
+          </aside>
+        </div>
+
+        <section class="estados" aria-labelledby="v360-estados-t">
+          <h2 id="v360-estados-t">La mesa cuando aún no hay nada o algo falla</h2>
+          <div class="estados-rejilla">
+            <article class="estado-caja" aria-labelledby="v360-e1">
+              <h3 id="v360-e1">Antes del primer mensaje</h3>
+              <svg class="linea-rondas" viewBox="0 0 312 24" role="img" aria-label="Ronda 1 de 6, recién empezada">
+                <path class="linea-pendiente" d="M18 12 H294"></path>
+                <circle class="estacion-actual" cx="12" cy="12" r="6"></circle>
+                <circle class="estacion-libre" cx="70" cy="12" r="5"></circle>
+                <circle class="estacion-libre" cx="128" cy="12" r="5"></circle>
+                <circle class="estacion-libre" cx="186" cy="12" r="5"></circle>
+                <circle class="estacion-libre" cx="244" cy="12" r="5"></circle>
+                <rect class="estacion-destino-libre" x="295" y="7" width="10" height="10" rx="2"></rect>
+              </svg>
+              <p class="rotulo">Ronda 1. Cada uno trae su propuesta.</p>
+              <p class="pensando">
+                <svg class="avatar avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg>
+                <span>Lucía está pensando…</span>
+                <svg class="puntos" viewBox="0 0 24 8" aria-hidden="true" focusable="false"><circle cx="4" cy="4" r="2.5"></circle><circle cx="12" cy="4" r="2.5"></circle><circle cx="20" cy="4" r="2.5"></circle></svg>
+              </p>
+            </article>
+
+            <article class="estado-caja" aria-labelledby="v360-e2">
+              <h3 id="v360-e2">Sin conexión o sin respuesta</h3>
+              <p class="aviso" role="status"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> <span>Se ha cortado la conexión. Reconectando… no te perderás nada.</span></p>
+              <p class="rotulo rotulo-aviso"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> Marcos no responde.</p>
+              <p class="meta">La mesa sigue desde el último mensaje, sin repetir ninguno.</p>
+            </article>
+
+            <article class="estado-caja" aria-labelledby="v360-e3">
+              <h3 id="v360-e3">Sin plan posible</h3>
+              <svg class="billete-roto" viewBox="0 0 120 64" aria-hidden="true" focusable="false">
+                <path d="M4 10 H54 L48 20 L56 30 L48 40 L56 50 L50 58 H4 Z"></path>
+                <path d="M64 6 H116 V54 H66 L60 44 L68 34 L60 24 L68 14 Z" transform="rotate(6 90 30)"></path>
+              </svg>
+              <p class="error-texto"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-cerrar"></use></svg> <span>No hay ningún plan que cumpla las líneas rojas de todos.</span></p>
+              <p class="meta cifra">Tras 6 rondas, cada una de las 4 propuestas choca con algo que alguien de la mesa no acepta.</p>
+              <p><a href="agentes.html">Cambiar las líneas rojas en Mis agentes</a></p>
+            </article>
+
+            <article class="estado-caja" aria-labelledby="v360-e4">
+              <h3 id="v360-e4">«No me vale» sin motivo</h3>
+              <form class="form-motivo" action="#" method="post" aria-labelledby="v360-e4">
+                <fieldset aria-describedby="v360-motivo-error">
+                  <legend>¿Por qué no le vale a Marcos?</legend>
+                  <div class="chips">
+                    <span class="chip chip-check"><input type="checkbox" id="v360-m1" name="motivo" value="caro"><label for="v360-m1">Muy caro</label></span>
+                    <span class="chip chip-check"><input type="checkbox" id="v360-m2" name="motivo" value="pronto"><label for="v360-m2">Muy pronto</label></span>
+                    <span class="chip chip-check"><input type="checkbox" id="v360-m3" name="motivo" value="lejos"><label for="v360-m3">Muy lejos</label></span>
+                    <span class="chip chip-check"><input type="checkbox" id="v360-m4" name="motivo" value="hecho"><label for="v360-m4">Ya lo hemos hecho</label></span>
+                  </div>
+                  <p class="error-texto" id="v360-motivo-error"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> <span>Marca al menos un motivo.</span></p>
+                </fieldset>
+                <div class="field">
+                  <label for="v360-comentario">Comentario (opcional)</label>
+                  <textarea id="v360-comentario" name="comentario" rows="2" maxlength="140" aria-describedby="v360-contador"></textarea>
+                  <p class="meta cifra" id="v360-contador">0 de 140 caracteres</p>
+                </div>
+                <button class="button button-secondary" type="submit">No me vale</button>
+              </form>
+            </article>
+          </div>
+        </section>
+
+        <footer class="site-footer">
+          <p class="brand-mono">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-mono"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </p>
+          <p>Código abierto con licencia MIT. Funciona en tu ordenador, sin cuentas.</p>
+          <p><a href="inicio.html#desarrolladores">Para desarrolladores: la agent card</a></p>
+          <figure class="favicon">
+            <svg viewBox="0 0 32 32" role="img" aria-label="Favicon de quedada"><use href="#favicon"></use></svg>
+            <figcaption class="meta">Favicon</figcaption>
+          </figure>
+        </footer>
+      </div>
+    </section>
+
+    <section data-viewport="1280" style="max-width:1280px" aria-label="Vista a 1280 px">
+      <div class="page">
+        <header class="site-header">
+          <a class="brand" href="inicio.html" aria-label="quedada, inicio">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-simbolo"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </a>
+          <nav aria-label="Principal, vista a 1280 px">
+            <ul class="nav-list">
+              <li><a href="nueva.html">Nueva quedada</a></li>
+              <li><a href="agentes.html">Mis agentes</a></li>
+              <li><a href="historial.html">Historial</a></li>
+            </ul>
+          </nav>
+        </header>
+
+        <div class="mesa">
+          <section class="cabecera-quedada" aria-labelledby="v1280-titulo">
+            <div class="cabecera-texto">
+              <h1 id="v1280-titulo">¿Qué hacemos el sábado?</h1>
+              <p class="meta">Sábado 28 de noviembre, en Madrid y sin coche</p>
+            </div>
+            <ul class="participantes" aria-label="En la mesa">
+              <li><svg class="avatar avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg> Lucía</li>
+              <li><svg class="avatar avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-marcos"></use></svg> Marcos</li>
+              <li><svg class="avatar avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-dani"></use></svg> Dani</li>
+            </ul>
+            <figure class="rondas">
+              <svg class="linea-rondas" viewBox="0 0 312 24" role="img" aria-labelledby="v1280-rondas-txt">
+                <path class="linea-hecha" d="M12 12 H186"></path>
+                <path class="linea-pendiente" d="M192 12 H300"></path>
+                <circle class="estacion-hecha" cx="12" cy="12" r="6"></circle>
+                <circle class="estacion-hecha" cx="70" cy="12" r="6"></circle>
+                <circle class="estacion-hecha" cx="128" cy="12" r="6"></circle>
+                <rect class="estacion-destino" x="180" y="6" width="12" height="12" rx="2"></rect>
+                <circle class="estacion-libre" cx="244" cy="12" r="5"></circle>
+                <circle class="estacion-libre" cx="300" cy="12" r="5"></circle>
+              </svg>
+              <figcaption id="v1280-rondas-txt" class="cifra">Ronda 4 de 6: acuerdo</figcaption>
+            </figure>
+            <button class="button button-secondary button-small solo-movil" type="button" aria-expanded="true" aria-controls="v1280-marcador">Marcador</button>
+          </section>
+
+          <section class="marcador" id="v1280-marcador" aria-labelledby="v1280-marcador-t">
+            <h2 id="v1280-marcador-t">Marcador</h2>
+            <p class="meta">Cada agente puntúa de 0 a 10. Gana el plan con la nota mínima más alta.</p>
+            <div class="tabla-scroll">
+              <table class="tabla-marcador cifra">
+                <thead>
+                  <tr>
+                    <th scope="col">Propuesta</th>
+                    <th scope="col">Lucía</th>
+                    <th scope="col">Marcos</th>
+                    <th scope="col">Dani</th>
+                    <th scope="col">Mínimo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="fila-elegida">
+                    <th scope="row">Matadero y Madrid Río</th>
+                    <td>9</td>
+                    <td>7</td>
+                    <td>8</td>
+                    <td><strong>7</strong></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Juegos en casa de Dani</th>
+                    <td>4</td>
+                    <td>10</td>
+                    <td>5</td>
+                    <td>4</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Rastro y vermú</th>
+                    <td>10</td>
+                    <td class="veto"><s>Veto</s> <span class="veto-motivo">horario</span></td>
+                    <td>6</td>
+                    <td>—</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Cercedilla en el C-8</th>
+                    <td>5</td>
+                    <td class="veto"><s>Veto</s> <span class="veto-motivo">madrugar</span></td>
+                    <td>10</td>
+                    <td>—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="hilo-modulo" aria-labelledby="v1280-hilo-t">
+            <h2 id="v1280-hilo-t" class="visually-hidden">Lo que se ha dicho en la mesa</h2>
+            <div class="hilo" role="log" aria-labelledby="v1280-hilo-t">
+              <p class="rotulo">Ronda 1. Cada uno trae su propuesta.</p>
+
+              <article class="burbuja" aria-labelledby="v1280-b1">
+                <svg class="avatar" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg>
+                <div class="burbuja-cuerpo">
+                  <p class="burbuja-quien"><span class="nombre" id="v1280-b1">Lucía</span> <span class="meta"><time datetime="2026-11-26T21:02">21:02</time></span></p>
+                  <p class="voz">¡Rastro por la mañana y vermú en el Mercado de San Fernando! Vamos andando y sale a 12 € cada uno.</p>
+                  <details class="propuesta">
+                    <summary>Ver su propuesta</summary>
+                    <dl class="ficha cifra">
+                      <div><dt>Qué</dt><dd>El Rastro y vermú en Lavapiés</dd></div>
+                      <div><dt>Cuándo</dt><dd>Sábado, 10:30 a 14:30</dd></div>
+                      <div><dt>Cuánto</dt><dd>12 € por persona</dd></div>
+                    </dl>
+                  </details>
+                </div>
+              </article>
+
+              <article class="burbuja" aria-labelledby="v1280-b2">
+                <svg class="avatar" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-marcos"></use></svg>
+                <div class="burbuja-cuerpo">
+                  <p class="burbuja-quien"><span class="nombre" id="v1280-b2">Marcos</span> <span class="meta"><time datetime="2026-11-26T21:02">21:02</time></span></p>
+                  <p class="voz">Antes de las 12 no salgo de la manta. Propongo juegos de mesa en casa de Dani: cero euros y cero metro.</p>
+                  <details class="propuesta">
+                    <summary>Ver su propuesta</summary>
+                    <dl class="ficha cifra">
+                      <div><dt>Qué</dt><dd>Juegos de mesa en casa</dd></div>
+                      <div><dt>Cuándo</dt><dd>Sábado, 17:00 a 21:00</dd></div>
+                      <div><dt>Cuánto</dt><dd>0 €</dd></div>
+                    </dl>
+                  </details>
+                </div>
+              </article>
+
+              <article class="burbuja" aria-labelledby="v1280-b3">
+                <svg class="avatar" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-dani"></use></svg>
+                <div class="burbuja-cuerpo">
+                  <p class="burbuja-quien"><span class="nombre" id="v1280-b3">Dani</span> <span class="meta"><time datetime="2026-11-26T21:03">21:03</time></span></p>
+                  <p class="voz">Sierra. Cercedilla en el C-8 y bajamos por la Senda de los Pescadores. El tren sale de Sol a las 8:12.</p>
+                  <details class="propuesta">
+                    <summary>Ver su propuesta</summary>
+                    <dl class="ficha cifra">
+                      <div><dt>Qué</dt><dd>Ruta de 9 km en Cercedilla</dd></div>
+                      <div><dt>Cuándo</dt><dd>Sábado, 8:12 a 17:00</dd></div>
+                      <div><dt>Cuánto</dt><dd>8 € de tren, ida y vuelta</dd></div>
+                    </dl>
+                  </details>
+                </div>
+              </article>
+
+              <p class="rotulo">Ronda 2. Marcos no madruga: fuera el Rastro y Cercedilla.</p>
+              <p class="rotulo">Ronda 3. Quedan dos propuestas en la mesa.</p>
+
+              <article class="burbuja" aria-labelledby="v1280-b4">
+                <svg class="avatar" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg>
+                <div class="burbuja-cuerpo">
+                  <p class="burbuja-quien"><span class="nombre" id="v1280-b4">Lucía</span> <span class="meta"><time datetime="2026-11-26T21:04">21:04</time></span></p>
+                  <p class="voz">Vale, Marcos, sin madrugar: Matadero a la una, que hay expo gratis, y luego vermú en Lavapiés.</p>
+                  <details class="propuesta">
+                    <summary>Ver su propuesta</summary>
+                    <dl class="ficha cifra">
+                      <div><dt>Qué</dt><dd>Matadero Madrid y vermú</dd></div>
+                      <div><dt>Cuándo</dt><dd>Sábado, 13:00 a 17:30</dd></div>
+                      <div><dt>Cuánto</dt><dd>14 € por persona</dd></div>
+                    </dl>
+                  </details>
+                </div>
+              </article>
+
+              <article class="burbuja" aria-labelledby="v1280-b5">
+                <svg class="avatar" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-marcos"></use></svg>
+                <div class="burbuja-cuerpo">
+                  <p class="burbuja-quien"><span class="nombre" id="v1280-b5">Marcos</span> <span class="meta"><time datetime="2026-11-26T21:04">21:04</time></span></p>
+                  <p class="voz">Matadero tiene bancos. Me vale si el vermú es sentados.</p>
+                </div>
+              </article>
+
+              <p class="rotulo">Ronda 4. Última vuelta antes de cerrar.</p>
+
+              <article class="burbuja" aria-labelledby="v1280-b6">
+                <svg class="avatar" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-dani"></use></svg>
+                <div class="burbuja-cuerpo">
+                  <p class="burbuja-quien"><span class="nombre" id="v1280-b6">Dani</span> <span class="meta"><time datetime="2026-11-26T21:05">21:05</time></span></p>
+                  <p class="voz">Si no hay monte, que haya paseo: Madrid Río andando desde Matadero hasta el Puente de Toledo.</p>
+                </div>
+              </article>
+
+              <p class="rotulo rotulo-acuerdo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Acuerdo en la ronda 4.</p>
+            </div>
+          </section>
+
+          <article class="billete" aria-labelledby="v1280-billete-t">
+            <div class="billete-cabeza">
+              <svg class="icon icon-plan" aria-hidden="true" focusable="false"><use href="#i-museo"></use></svg>
+              <div class="billete-titulo">
+                <h2 id="v1280-billete-t">Matadero, Madrid Río y vermú en Lavapiés</h2>
+                <p class="meta">Llegada en la ronda 4</p>
+              </div>
+              <p class="sello">Acuerdo</p>
+            </div>
+            <div class="billete-troquel" aria-hidden="true"></div>
+            <dl class="ficha billete-cuerpo cifra">
+              <div><dt>Qué</dt><dd>Exposición gratuita en Matadero, paseo por Madrid Río y vermú sentados en Lavapiés</dd></div>
+              <div><dt>Cuándo</dt><dd>Sábado 28 de noviembre, de 13:00 a 17:30</dd></div>
+              <div><dt>Dónde</dt><dd>Matadero Madrid, Paseo de la Chopera 14</dd></div>
+              <div><dt>Cuánto</dt><dd>14 € por persona <span class="meta">(orientativo, revisado el 20 nov 2026)</span></dd></div>
+              <div><dt>Cómo llegar</dt><dd>Metro línea 3 de Lavapiés a Legazpi, 4 paradas, y 5 minutos andando</dd></div>
+              <div><dt>Por qué</dt><dd>Es el plan que mejor le sienta al que menos le gusta: nota mínima 7/10.</dd></div>
+            </dl>
+            <p class="billete-pie"><a href="https://www.mataderomadrid.org">Web oficial de Matadero Madrid</a></p>
+          </article>
+
+          <section class="aprobacion" aria-labelledby="v1280-aprob-t">
+            <h2 id="v1280-aprob-t">¿Os vale?</h2>
+            <ul class="votos">
+              <li class="voto">
+                <svg class="avatar avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg>
+                <span class="nombre">Lucía</span>
+                <span class="estado estado-ok"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Me vale</span>
+              </li>
+              <li class="voto">
+                <svg class="avatar avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-dani"></use></svg>
+                <span class="nombre">Dani</span>
+                <span class="estado estado-ok"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Me vale</span>
+              </li>
+              <li class="voto voto-pendiente">
+                <svg class="avatar avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-marcos"></use></svg>
+                <span class="nombre">Marcos</span>
+                <span class="estado estado-falta"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-reloj"></use></svg> Falta</span>
+                <div class="voto-acciones">
+                  <button class="button button-primary" type="button">Me vale</button>
+                  <button class="button button-secondary" type="button">No me vale</button>
+                </div>
+              </li>
+            </ul>
+            <p class="meta cifra">Reaperturas: 0 de 2</p>
+          </section>
+
+          <details class="enlaces">
+            <summary>Enlaces para votar desde el móvil</summary>
+            <ul class="enlaces-lista">
+              <li><span class="nombre">Marcos</span> <code>localhost:3000/aprobar/q-28nov#t=…7Hk2</code> <button class="button button-secondary button-small" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-copiar"></use></svg> Copiar enlace</button></li>
+              <li><span class="nombre">Lucía</span> <code>localhost:3000/aprobar/q-28nov#t=…p9Qa</code> <button class="button button-secondary button-small" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-copiar"></use></svg> Copiar enlace</button></li>
+              <li><span class="nombre">Dani</span> <code>localhost:3000/aprobar/q-28nov#t=…Zt4m</code> <button class="button button-secondary button-small" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-copiar"></use></svg> Copiar enlace</button></li>
+            </ul>
+          </details>
+
+          <section class="cierre" aria-labelledby="v1280-cierre-t">
+            <h2 id="v1280-cierre-t" class="visually-hidden">Llevar el plan al grupo</h2>
+            <div class="cierre-acciones">
+              <button class="button button-secondary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-copiar"></use></svg> Copiar para WhatsApp</button>
+              <button class="button button-secondary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-calendario"></use></svg> Añadir al calendario</button>
+            </div>
+            <p class="meta">Cuando vote Marcos, copiadlo y pegadlo en el grupo tal cual.</p>
+          </section>
+
+          <aside class="barra-movil solo-movil" aria-label="Estado del voto, vista a 1280 px">
+            <p class="barra-estado"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-reloj"></use></svg> <span>Falta: Marcos</span></p>
+            <button class="button button-primary" type="button">Me vale</button>
+          </aside>
+        </div>
+
+        <section class="estados" aria-labelledby="v1280-estados-t">
+          <h2 id="v1280-estados-t">La mesa cuando aún no hay nada o algo falla</h2>
+          <div class="estados-rejilla">
+            <article class="estado-caja" aria-labelledby="v1280-e1">
+              <h3 id="v1280-e1">Antes del primer mensaje</h3>
+              <svg class="linea-rondas" viewBox="0 0 312 24" role="img" aria-label="Ronda 1 de 6, recién empezada">
+                <path class="linea-pendiente" d="M18 12 H294"></path>
+                <circle class="estacion-actual" cx="12" cy="12" r="6"></circle>
+                <circle class="estacion-libre" cx="70" cy="12" r="5"></circle>
+                <circle class="estacion-libre" cx="128" cy="12" r="5"></circle>
+                <circle class="estacion-libre" cx="186" cy="12" r="5"></circle>
+                <circle class="estacion-libre" cx="244" cy="12" r="5"></circle>
+                <rect class="estacion-destino-libre" x="295" y="7" width="10" height="10" rx="2"></rect>
+              </svg>
+              <p class="rotulo">Ronda 1. Cada uno trae su propuesta.</p>
+              <p class="pensando">
+                <svg class="avatar avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg>
+                <span>Lucía está pensando…</span>
+                <svg class="puntos" viewBox="0 0 24 8" aria-hidden="true" focusable="false"><circle cx="4" cy="4" r="2.5"></circle><circle cx="12" cy="4" r="2.5"></circle><circle cx="20" cy="4" r="2.5"></circle></svg>
+              </p>
+            </article>
+
+            <article class="estado-caja" aria-labelledby="v1280-e2">
+              <h3 id="v1280-e2">Sin conexión o sin respuesta</h3>
+              <p class="aviso" role="status"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> <span>Se ha cortado la conexión. Reconectando… no te perderás nada.</span></p>
+              <p class="rotulo rotulo-aviso"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> Marcos no responde.</p>
+              <p class="meta">La mesa sigue desde el último mensaje, sin repetir ninguno.</p>
+            </article>
+
+            <article class="estado-caja" aria-labelledby="v1280-e3">
+              <h3 id="v1280-e3">Sin plan posible</h3>
+              <svg class="billete-roto" viewBox="0 0 120 64" aria-hidden="true" focusable="false">
+                <path d="M4 10 H54 L48 20 L56 30 L48 40 L56 50 L50 58 H4 Z"></path>
+                <path d="M64 6 H116 V54 H66 L60 44 L68 34 L60 24 L68 14 Z" transform="rotate(6 90 30)"></path>
+              </svg>
+              <p class="error-texto"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-cerrar"></use></svg> <span>No hay ningún plan que cumpla las líneas rojas de todos.</span></p>
+              <p class="meta cifra">Tras 6 rondas, cada una de las 4 propuestas choca con algo que alguien de la mesa no acepta.</p>
+              <p><a href="agentes.html">Cambiar las líneas rojas en Mis agentes</a></p>
+            </article>
+
+            <article class="estado-caja" aria-labelledby="v1280-e4">
+              <h3 id="v1280-e4">«No me vale» sin motivo</h3>
+              <form class="form-motivo" action="#" method="post" aria-labelledby="v1280-e4">
+                <fieldset aria-describedby="v1280-motivo-error">
+                  <legend>¿Por qué no le vale a Marcos?</legend>
+                  <div class="chips">
+                    <span class="chip chip-check"><input type="checkbox" id="v1280-m1" name="motivo" value="caro"><label for="v1280-m1">Muy caro</label></span>
+                    <span class="chip chip-check"><input type="checkbox" id="v1280-m2" name="motivo" value="pronto"><label for="v1280-m2">Muy pronto</label></span>
+                    <span class="chip chip-check"><input type="checkbox" id="v1280-m3" name="motivo" value="lejos"><label for="v1280-m3">Muy lejos</label></span>
+                    <span class="chip chip-check"><input type="checkbox" id="v1280-m4" name="motivo" value="hecho"><label for="v1280-m4">Ya lo hemos hecho</label></span>
+                  </div>
+                  <p class="error-texto" id="v1280-motivo-error"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> <span>Marca al menos un motivo.</span></p>
+                </fieldset>
+                <div class="field">
+                  <label for="v1280-comentario">Comentario (opcional)</label>
+                  <textarea id="v1280-comentario" name="comentario" rows="2" maxlength="140" aria-describedby="v1280-contador"></textarea>
+                  <p class="meta cifra" id="v1280-contador">0 de 140 caracteres</p>
+                </div>
+                <button class="button button-secondary" type="submit">No me vale</button>
+              </form>
+            </article>
+          </div>
+        </section>
+
+        <footer class="site-footer">
+          <p class="brand-mono">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-mono"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </p>
+          <p>Código abierto con licencia MIT. Funciona en tu ordenador, sin cuentas.</p>
+          <p><a href="inicio.html#desarrolladores">Para desarrolladores: la agent card</a></p>
+          <figure class="favicon">
+            <svg viewBox="0 0 32 32" role="img" aria-label="Favicon de quedada"><use href="#favicon"></use></svg>
+            <figcaption class="meta">Favicon</figcaption>
+          </figure>
+        </footer>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

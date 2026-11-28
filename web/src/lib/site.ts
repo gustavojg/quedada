@@ -5,6 +5,11 @@
  */
 export const APP_NAME = 'quedada';
 
+/** Titular y promesa de la portada (docs/DESIGN.md, «Portada»). */
+export const TITULAR = 'Vuestros agentes discuten el plan. Vosotros solo decís «me vale».';
+export const PROMESA =
+  'Tres personajes negocian el sábado en Madrid por vosotros: qué, cuándo, dónde, cuánto y cómo llegar sin coche. Sin cuentas y sin que nadie haga de organizador.';
+
 /** Rutas públicas que se exportan como página y van al sitemap (con barra final: trailingSlash). */
 export const PAGES: readonly string[] = ['/'];
 
