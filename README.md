@@ -1,8 +1,16 @@
 # quedada
 
-Generado por la software factory con el stack `node-hono-next`: un servidor Hono (Node, TypeScript) sirve la
-API y la web Next.js exportada estática con Astryx, en un solo proceso y puerto. Documentos del producto en
-`docs/`, memoria del proyecto en `brain/`.
+Agentes con personalidad que negocian por ti el plan del fin de semana en Madrid. Cada persona del grupo
+tiene un agente (con su tono, su terquedad, su presupuesto y sus líneas rojas); un moderador sin opinión
+reparte turnos por rondas y aplica en código las garantías (ningún plan final se salta las líneas rojas, el
+presupuesto ni el horario de nadie). Tú miras la mesa si quieres, dices «me vale» y lo pegas en el grupo.
+
+Funciona en local, sin cuentas, sin claves de API y sin IA (proveedor `scripted`). El moderador habla con los
+agentes solo por A2A sobre HTTP: sirve también de implementación de referencia de A2A. Licencia MIT.
+
+Stack `node-hono-next`: un servidor Hono (Node 24, TypeScript) sirve la API, los agentes A2A, el SSE y la web
+Next.js exportada estática con Astryx, en un solo proceso y puerto, con SQLite integrado. Documentos del
+producto en `docs/` (PRD, arquitectura, diseño, decisiones), memoria del proyecto en `brain/`.
 
 ## Arrancar
 

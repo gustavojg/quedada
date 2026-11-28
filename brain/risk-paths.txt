@@ -15,3 +15,27 @@ package.json
 pnpm-lock.yaml
 package-lock.json
 .env
+web/package.json
+pnpm-workspace.yaml
+perf-budget.json
+audit-allowlist.json
+# Modelo de datos y configuración
+src/db.ts
+src/config.ts
+# Tokens A2A, servidor A2A y autorización de agentes
+src/a2a/tokens.ts
+src/a2a/servidor.ts
+src/a2a/card.ts
+src/a2a/mensajes.ts
+# Enlaces de aprobación, votos, reaperturas y cierre
+src/quedadas/aprobacion.ts
+src/routes/aprobar.ts
+web/src/app/aprobar/
+# Garantías deterministas (líneas rojas, presupuesto, horario) y moderador
+src/motor/filtro.ts
+src/motor/factibilidad.ts
+src/motor/rechazo.ts
+src/moderador/
+# Logs (no deben registrar tokens ni cabeceras) y cabeceras de seguridad
+src/log.ts
+src/security-headers.ts

@@ -16,10 +16,44 @@
 @import "@astryxdesign/core/astryx.css";
 @import "@astryxdesign/theme-neutral/theme.css";
 
-/* El tema pide «Figtree» (de Google Fonts); aquí es la de next/font (--font-figtree, con su reserva ajustada). */
+/*
+ * Tokens de Quedada (docs/DESIGN.md, «## Tokens»): sobremesa madrileña, crema de servilleta, ladrillo de
+ * Lavapiés y tinta café. Solo tema claro (Modo oscuro: no). Mismos nombres y valores que
+ * docs/design/tokens.css (lo genera la fábrica; lo vigila `sf design tokens-check`). Figtree es la de
+ * next/font (--font-figtree, con su reserva ajustada); Bricolage Grotesque y JetBrains Mono caen a la
+ * reserva hasta que se añadan sus woff2 a web/public/fonts/ (ADR 0007).
+ */
 [data-astryx-theme="neutral"] {
-  --font-family-body: var(--font-figtree), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-family-heading: var(--font-figtree), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color-scheme: light;
+  --color-accent: #B2391B;
+  --color-on-accent: #FFFFFF;
+  --color-background-surface: #FFFFFF;
+  --color-background-muted: #F6F0E7;
+  --color-text-primary: #241A14;
+  --color-text-secondary: #5A4A3F;
+  --color-border: #958373;
+  --color-success: #1E7A3C;
+  --font-family-heading: "Bricolage Grotesque", var(--font-figtree), -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-family-body: var(--font-figtree), -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.375rem;
+  --font-size-2xl: 1.75rem;
+  --font-weight-bold: 700;
+  --radius-element: 0.75rem;
+  --border-width: 1px;
+
+  /* Extras del producto (fuera de tokens.css): fondo de página crema, tarjetas blancas, aviso, error y mono. */
+  --color-background-body: #F6F0E7;
+  --color-background-card: #FFFFFF;
+  --color-text-accent: #B2391B;
+  --color-warning: #9A5B00;
+  --color-text-warning: #9A5B00;
+  --color-error: #9F1239;
+  --color-text-error: #9F1239;
+  --color-text-success: #1E7A3C;
+  --font-family-code: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 
 /*
