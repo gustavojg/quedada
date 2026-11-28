@@ -64,6 +64,14 @@ export function crearClienteA2A({ fetch }: { fetch: Fetch }) {
     if (!res.ok) throw new ErrorA2A(`Card de ${agenteId}: HTTP ${res.status}`);
     const r = CardMinima.safeParse(await res.json().catch(() => null));
     if (!r.success) throw new ErrorA2A(`Card de ${agenteId} no válida`);
+    // El Bearer solo sale hacia la interfaz esperada: mismo origen que la base y ruta exacta del agente
+    // (evita SSRF y que el token viaje a otro host o a otro agente). No se exige HTTPS (despliegue local).
+    const base = new URL(baseUrl);
+    const interfaz = new URL(r.data.supportedInterfaces[0]!.url);
+    const rutaEsperada = `${base.pathname.replace(/\/+$/, '')}/agents/${encodeURIComponent(agenteId)}/a2a`;
+    if (interfaz.origin !== base.origin || interfaz.pathname !== rutaEsperada) {
+      throw new ErrorA2A(`Card de ${agenteId}: interfaz fuera del origen esperado`);
+    }
     return r.data;
   }
 

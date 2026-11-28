@@ -8,7 +8,7 @@ import { cargarPersonas } from '../contenido/cargar.js';
 import { sembrarPersonas } from '../contenido/sembrar.js';
 import { openDb } from '../db.js';
 import { testApp } from '../testing.js';
-import { crearClienteA2A, NoAutorizado } from './cliente.js';
+import { crearClienteA2A, ErrorA2A, NoAutorizado } from './cliente.js';
 import { a2aRoutes } from './servidor.js';
 import { obtenerSecreto, tokenAgente } from './tokens.js';
 
@@ -118,5 +118,26 @@ describe('cliente A2A sin sockets (fetch = app.fetch)', () => {
     const { app, deps } = testApp();
     const cliente = crearClienteA2A({ fetch: (req) => app.fetch(req) });
     await expect(cliente.resolverCard(deps.config.baseUrl, 'nadie')).rejects.toThrow(/404/);
+  });
+
+  it.each([
+    ['otro origen (metadatos de la nube)', 'http://169.254.169.254/agents/lucia/a2a'],
+    ['mismo origen, ruta de otro agente', 'http://127.0.0.1:3000/agents/marcos/a2a'],
+    ['mismo host, otro puerto', 'http://127.0.0.1:3001/agents/lucia/a2a'],
+    ['mismo origen, sin el prefijo de la base', 'http://127.0.0.1:3000/agents/lucia/a2a'],
+  ])('rechaza una card con la interfaz fuera de lo esperado: %s', async (caso, urlInterfaz) => {
+    const base = caso.includes('prefijo') ? 'http://127.0.0.1:3000/ext/' : 'http://127.0.0.1:3000';
+    const pedidas: { method: string; url: string }[] = [];
+    const cliente = crearClienteA2A({
+      fetch: (req) => {
+        pedidas.push({ method: req.method, url: req.url });
+        return Response.json({ name: 'Lucía', supportedInterfaces: [{ url: urlInterfaz }] });
+      },
+    });
+    const r = cliente.resolverCard(base, 'lucia');
+    await expect(r).rejects.toBeInstanceOf(ErrorA2A);
+    await expect(r).rejects.toThrow('Card de lucia: interfaz fuera del origen esperado');
+    expect(pedidas).toHaveLength(1);
+    expect(pedidas.filter((p) => p.method === 'POST')).toHaveLength(0);
   });
 });
