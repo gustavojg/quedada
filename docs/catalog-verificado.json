@@ -1,0 +1,1840 @@
+{
+  "generado": "2026-11-29",
+  "nota": "Verificacion manual en webs oficiales (agentes de la fabrica con red + navegador). estado: verificado = entra en content/catalogo; fuera_por_trayecto = datos verificados pero trayecto_min > 60 (regla del PRD); sin_verificar = la fuente oficial no respondio o no publica el dato.",
+  "planes": [
+    {
+      "id": "museo-del-prado",
+      "candidato": "c01",
+      "nombre": "Museo Nacional del Prado",
+      "url_oficial": "https://www.museodelprado.es/visita-el-museo",
+      "coste_pp": 15,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "10:00",
+            "hasta": "20:00"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "10:00",
+            "hasta": "19:00"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 180,
+      "trayecto_min": 15,
+      "como_llegar": "Desde Sol, metro L2 hasta Banco de España y diez minutos a pie por el Paseo del Prado; también los buses 10, 14, 27 o 34 hasta la parada Museo del Prado.",
+      "ambiente": "interior",
+      "energia": 1,
+      "intereses": [
+        "cultura",
+        "tranquilo"
+      ],
+      "tipo": "museo",
+      "fuente": "https://www.museodelprado.es/visita-el-museo (secciones Horarios y Precios, leídas en navegador el 2026-11-29)",
+      "verificado": true,
+      "nota": "General 15 €, reducida 7,50 €; franjas gratuitas con condiciones. Lunes a sábado 10-20, domingos y festivos 10-19; acceso hasta 30 min antes del cierre. Cierra 1 ene, 1 may y 25 dic; horario reducido 6 ene, 24 y 31 dic.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "museo-reina-sofia",
+      "candidato": "c02",
+      "nombre": "Museo Reina Sofía",
+      "url_oficial": "https://www.museoreinasofia.es/visita/horarios-tarifas",
+      "coste_pp": 12,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "10:00",
+            "hasta": "21:00"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "10:00",
+            "hasta": "14:30"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 150,
+      "trayecto_min": 12,
+      "como_llegar": "Metro L1 desde Sol hasta Estación del Arte, a dos minutos a pie de la entrada del edificio Sabatini; también Cercanías hasta Atocha.",
+      "ambiente": "interior",
+      "energia": 1,
+      "intereses": [
+        "cultura",
+        "tranquilo"
+      ],
+      "tipo": "museo",
+      "fuente": "https://www.museoreinasofia.es/visita/horarios-tarifas",
+      "verificado": true,
+      "nota": "General 12 €. Gratis sábados 19:00-21:00 y domingos 12:30-14:30 (con reserva). Cierra martes y festivos señalados.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "museo-thyssen-bornemisza",
+      "candidato": "c03",
+      "nombre": "Museo Thyssen-Bornemisza",
+      "url_oficial": "https://www.museothyssen.org/visita/horarios-tarifas",
+      "coste_pp": 14,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "10:00",
+            "hasta": "23:00"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "10:00",
+            "hasta": "19:00"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 120,
+      "trayecto_min": 10,
+      "como_llegar": "Metro L2 desde Sol a Banco de España, una parada; el museo está en el Paseo del Prado a tres minutos andando de la salida.",
+      "ambiente": "interior",
+      "energia": 1,
+      "intereses": [
+        "cultura",
+        "tranquilo"
+      ],
+      "tipo": "museo",
+      "fuente": "https://www.museothyssen.org/visita/horarios-tarifas",
+      "verificado": true,
+      "nota": "General 14 €. Gratis lunes 12-16 (colección) y sábados 21-23 (temporales). Cierra 1 ene, 1 may y 25 dic; 24 y 31 dic solo hasta las 15:00.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "museo-arqueologico-nacional",
+      "candidato": "c04",
+      "nombre": "Museo Arqueológico Nacional",
+      "url_oficial": "https://www.man.es/man/visita/horarios.html",
+      "coste_pp": 3,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "09:30",
+            "hasta": "20:00"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "09:30",
+            "hasta": "15:00"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 150,
+      "trayecto_min": 15,
+      "como_llegar": "Desde Sol, Cercanías una parada hasta Recoletos y cinco minutos a pie por la calle Serrano; también metro L4 hasta Serrano o L2 hasta Retiro.",
+      "ambiente": "interior",
+      "energia": 1,
+      "intereses": [
+        "cultura",
+        "tranquilo"
+      ],
+      "tipo": "museo",
+      "fuente": "https://www.man.es/man/visita/tarifas.html",
+      "verificado": true,
+      "nota": "General 3 €, reducida 1,50 €. Gratis sábados desde las 14:00 y domingos. Cierra lunes y festivos señalados.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "museo-del-romanticismo",
+      "candidato": "c05",
+      "nombre": "Museo del Romanticismo",
+      "url_oficial": "https://www.cultura.gob.es/mromanticismo/visita/horarios-tarifas.html",
+      "coste_pp": null,
+      "horario": null,
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 75,
+      "trayecto_min": 10,
+      "como_llegar": "Metro L1 desde Sol hasta Tribunal, dos paradas, y tres minutos a pie por la calle San Mateo.",
+      "ambiente": "interior",
+      "energia": 1,
+      "intereses": [
+        "cultura",
+        "tranquilo"
+      ],
+      "tipo": "museo",
+      "fuente": "https://www.cultura.gob.es/mromanticismo/visita/horarios-tarifas.html",
+      "verificado": false,
+      "nota": "La web del Ministerio de Cultura no respondió (timeouts); precio y horario sin leer.",
+      "estado": "sin_verificar",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "museo-sorolla",
+      "candidato": "c06",
+      "nombre": "Museo Sorolla",
+      "url_oficial": "https://www.cultura.gob.es/msorolla/inicio.html",
+      "coste_pp": null,
+      "horario": null,
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 90,
+      "trayecto_min": 20,
+      "como_llegar": "Metro Gregorio Marañón (L7, L10) o Iglesia (L1); desde Sol, L1 hasta Iglesia y cinco minutos a pie por Martínez Campos.",
+      "ambiente": "interior",
+      "energia": 1,
+      "intereses": [
+        "cultura",
+        "tranquilo"
+      ],
+      "tipo": "museo",
+      "fuente": "https://www.esmadrid.com/node/69363",
+      "verificado": false,
+      "nota": "La web del Ministerio no respondió; el portal turístico lo marca cerrado por reforma (la casa histórica sigue en rehabilitación). Sin horario ni precio hasta confirmar.",
+      "estado": "sin_verificar",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "caixaforum-madrid",
+      "candidato": "c07",
+      "nombre": "CaixaForum Madrid",
+      "url_oficial": "https://caixaforum.org/es/madrid",
+      "coste_pp": 6,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "10:00",
+            "hasta": "20:00"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "10:00",
+            "hasta": "20:00"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 120,
+      "trayecto_min": 15,
+      "como_llegar": "Metro Estación del Arte o Atocha (L1), tres paradas desde Sol y un paseo corto por el Paseo del Prado.",
+      "ambiente": "interior",
+      "energia": 1,
+      "intereses": [
+        "cultura",
+        "tranquilo"
+      ],
+      "tipo": "centro-cultural",
+      "fuente": "https://www.esmadrid.com/node/69687",
+      "verificado": false,
+      "nota": "caixaforum.org bloquea peticiones automáticas; precio (6 €) y horario (10-20 todos los días) proceden del portal turístico oficial del Ayuntamiento, no de la web del centro. Gratis menores de 16 y clientes CaixaBank.",
+      "estado": "sin_verificar",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "real-jardin-botanico",
+      "candidato": "c08",
+      "nombre": "Real Jardín Botánico",
+      "url_oficial": "https://rjb.csic.es/el-jardin/guia-practica/",
+      "coste_pp": 4,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "10:00",
+            "hasta": "18:00"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "10:00",
+            "hasta": "18:00"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 90,
+      "trayecto_min": 15,
+      "como_llegar": "Metro Estación del Arte (L1) o Cercanías Atocha; la entrada de visitantes es la Puerta de Murillo, frente al Prado.",
+      "ambiente": "exterior",
+      "energia": 2,
+      "intereses": [
+        "naturaleza",
+        "tranquilo"
+      ],
+      "tipo": "jardin",
+      "fuente": "https://rjb.csic.es/el-jardin/guia-practica/",
+      "verificado": true,
+      "nota": "Horario de noviembre-diciembre 10:00-18:00; cierre varía por mes (hasta 21:00 en verano); taquillas cierran 30 min antes. General 4 €, reducida 1 €, martes gratis 10:00-13:30. Cierra 25 dic y 1 ene.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "parque-del-retiro",
+      "candidato": "c09",
+      "nombre": "Parque de El Retiro",
+      "url_oficial": "https://www.esmadrid.com/informacion-turistica/parque-del-retiro",
+      "coste_pp": 0,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "06:00",
+            "hasta": "22:00"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "06:00",
+            "hasta": "22:00"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 120,
+      "trayecto_min": 12,
+      "como_llegar": "Metro Retiro (L2), dos paradas desde Sol, sale junto a la Puerta de la Independencia; también Ibiza (L9) o Atocha (L1).",
+      "ambiente": "exterior",
+      "energia": 2,
+      "intereses": [
+        "naturaleza",
+        "deporte",
+        "tranquilo"
+      ],
+      "tipo": "parque",
+      "fuente": "https://www.esmadrid.com/informacion-turistica/parque-del-retiro",
+      "verificado": true,
+      "nota": "Entrada libre. Octubre-marzo 06:00-22:00; abril-septiembre hasta las 00:00. Puede cerrar por alerta de viento. Palacio de Cristal y de Velázquez con horario propio.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "templo-de-debod",
+      "candidato": "c10",
+      "nombre": "Templo de Debod",
+      "url_oficial": "https://www.esmadrid.com/informacion-turistica/templo-debod",
+      "coste_pp": 0,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "10:00",
+            "hasta": "20:00"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "10:00",
+            "hasta": "20:00"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 60,
+      "trayecto_min": 12,
+      "como_llegar": "Metro Plaza de España (L2, L3, L10), una parada desde Sol por L2 o un paseo de 15 minutos por Gran Vía; también Ventura Rodríguez (L3) y Príncipe Pío.",
+      "ambiente": "exterior",
+      "energia": 2,
+      "intereses": [
+        "cultura",
+        "naturaleza",
+        "tranquilo"
+      ],
+      "tipo": "monumento",
+      "fuente": "https://www.esmadrid.com/node/69340",
+      "verificado": true,
+      "nota": "Gratuito; reserva recomendada para el interior (aforo reducido); jardines de acceso libre. Invierno martes a domingo 10:00-20:00; del 15 jun al 15 sep 10:00-19:00. Cierra lunes y festivos señalados. Ideal al atardecer.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "palacio-real-de-madrid",
+      "candidato": "c11",
+      "nombre": "Palacio Real de Madrid",
+      "url_oficial": "https://tickets.patrimonionacional.es/es/tickets/palacio-real-de-madrid?city=MAD",
+      "coste_pp": 18,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "10:00",
+            "hasta": "18:00"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "10:00",
+            "hasta": "16:00"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 120,
+      "trayecto_min": 15,
+      "como_llegar": "Metro Ópera (L2 y L5) a tres minutos a pie; desde Sol también se llega andando por la calle Arenal en un cuarto de hora.",
+      "ambiente": "interior",
+      "energia": 2,
+      "intereses": [
+        "cultura",
+        "tranquilo"
+      ],
+      "tipo": "monumento",
+      "fuente": "https://tickets.patrimonionacional.es/es/tickets/palacio-real-de-madrid?city=MAD",
+      "verificado": true,
+      "nota": "Horario de invierno (octubre-marzo): sábado 10-18, domingo 10-16; en verano el sábado cierra a las 19. Taquillas cierran una hora antes. Visita libre 18 €. Franja gratuita solo de lunes a jueves. Cerrado 1 y 6 de enero, 1 de mayo y 25 de diciembre.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "basilica-san-francisco-el-grande",
+      "candidato": "c12",
+      "nombre": "Real Basílica de San Francisco el Grande",
+      "url_oficial": "https://www.exteriores.gob.es/es/Ministerio/Museo-Basilica-San-Francisco-el-Grande/Paginas/Entrada-y-horarios.aspx",
+      "coste_pp": 6,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "10:30",
+            "hasta": "14:30"
+          },
+          {
+            "desde": "16:00",
+            "hasta": "18:30"
+          }
+        ],
+        "domingo": []
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 60,
+      "trayecto_min": 20,
+      "como_llegar": "Metro La Latina (L5) o Puerta de Toledo (L5) y unos ocho minutos a pie por la Carrera de San Francisco; desde Sol se puede ir andando en unos veinte minutos.",
+      "ambiente": "interior",
+      "energia": 2,
+      "intereses": [
+        "cultura",
+        "tranquilo"
+      ],
+      "tipo": "basilica",
+      "fuente": "https://www.exteriores.gob.es/es/Ministerio/Museo-Basilica-San-Francisco-el-Grande/Paginas/Entrada-y-horarios.aspx",
+      "verificado": true,
+      "nota": "Depende del Ministerio de Asuntos Exteriores. Octubre-junio 10:30-14:30 y 16:00-18:30; julio-septiembre solo 10:30-15:30. Cerrado lunes, domingos y festivos. General 6 €, reducida 3,50 €; jueves gratis. Puede alterarse por actos litúrgicos.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "mercado-de-san-miguel",
+      "candidato": "c13",
+      "nombre": "Mercado de San Miguel",
+      "url_oficial": "https://mercadodesanmiguel.es/",
+      "coste_pp": 0,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "10:00",
+            "hasta": "23:59"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "10:00",
+            "hasta": "23:59"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 75,
+      "trayecto_min": 5,
+      "como_llegar": "Junto a la Plaza Mayor, a cinco minutos a pie de Sol; metro Ópera (L2, L5) o Sol (L1, L2, L3), Cercanías C3 y C4.",
+      "ambiente": "interior",
+      "energia": 2,
+      "intereses": [
+        "comida",
+        "cultura"
+      ],
+      "tipo": "mercado",
+      "fuente": "https://mercadodesanmiguel.es/#contact",
+      "verificado": true,
+      "nota": "Entrada libre; se paga lo que se consume, gasto típico 20-30 € por persona (estimación propia). Horario oficial: domingo 10:00-24:00; sábado 10:00-01:00 (recortado a 23:59 por el esquema). Horarios especiales en Navidad.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "mercado-de-san-anton",
+      "candidato": "c14",
+      "nombre": "Mercado de San Antón",
+      "url_oficial": "https://www.mercadosananton.com/",
+      "coste_pp": 0,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "09:30",
+            "hasta": "21:30"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "12:00",
+            "hasta": "23:59"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 90,
+      "trayecto_min": 12,
+      "como_llegar": "Metro Chueca (L5), a dos minutos del mercado en la calle Augusto Figueroa; desde Sol, L1 hasta Gran Vía y L5 una parada, o un paseo de doce minutos.",
+      "ambiente": "interior",
+      "energia": 2,
+      "intereses": [
+        "comida",
+        "fiesta"
+      ],
+      "tipo": "mercado",
+      "fuente": "https://www.mercadosananton.com/",
+      "verificado": true,
+      "nota": "Entrada libre; gasto típico 15-30 € por persona (estimación propia). Puestos de mercado lunes a sábado 9:30-21:30; zona gastronómica todos los días 12:00-00:00 (domingo recortado a 23:59 por el esquema). No todos los puestos siguen esos horarios.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "mercado-de-la-cebada",
+      "candidato": "c15",
+      "nombre": "Mercado de la Cebada",
+      "url_oficial": "https://www.mercadodelacebada.com/mercado/#horarios",
+      "coste_pp": 0,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "09:00",
+            "hasta": "18:00"
+          }
+        ],
+        "domingo": []
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 75,
+      "trayecto_min": 10,
+      "como_llegar": "Metro La Latina (L5) sale justo a la plaza del mercado; desde Sol, también L1 hasta Tirso de Molina y cinco minutos a pie.",
+      "ambiente": "interior",
+      "energia": 2,
+      "intereses": [
+        "comida",
+        "cultura"
+      ],
+      "tipo": "mercado",
+      "fuente": "https://www.mercadodelacebada.com/mercado/#horarios",
+      "verificado": true,
+      "nota": "Entrada libre; gasto típico 10-20 € por persona (estimación propia). Sábado 9:00-18:00; domingos solo el primero de mes y fechas señaladas (11:00-17:00), por eso el domingo va vacío. Cada puesto puede tener horario propio.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "mercado-de-anton-martin",
+      "candidato": "c16",
+      "nombre": "Mercado de Antón Martín",
+      "url_oficial": "https://www.mercadoantonmartin.com/",
+      "coste_pp": 0,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "09:00",
+            "hasta": "23:30"
+          }
+        ],
+        "domingo": []
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 75,
+      "trayecto_min": 8,
+      "como_llegar": "Metro Antón Martín (L1), dos paradas desde Sol, con salida a la calle Santa Isabel frente a la entrada del mercado.",
+      "ambiente": "interior",
+      "energia": 2,
+      "intereses": [
+        "comida",
+        "cultura"
+      ],
+      "tipo": "mercado",
+      "fuente": "https://www.mercadoantonmartin.com/",
+      "verificado": true,
+      "nota": "Entrada libre; gasto típico 10-20 € por persona (estimación propia). Lunes a sábado 9:00-23:30 (comercio 9-14 y 17:30-20:30, gastronomía 12:30-23:30); domingo cerrado.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "matadero-madrid",
+      "candidato": "c17",
+      "nombre": "Matadero Madrid",
+      "url_oficial": "https://www.mataderomadrid.org/visita",
+      "coste_pp": 0,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "09:00",
+            "hasta": "22:00"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "09:00",
+            "hasta": "22:00"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 120,
+      "trayecto_min": 20,
+      "como_llegar": "Metro Legazpi (L3 y L6) a dos minutos a pie; también Cercanías Embajadores o Pirámides y buses 6, 8, 18, 19, 45, 78 y 148.",
+      "ambiente": "interior",
+      "energia": 2,
+      "intereses": [
+        "cultura",
+        "tranquilo"
+      ],
+      "tipo": "centro-cultural",
+      "fuente": "https://www.mataderomadrid.org/visita",
+      "verificado": true,
+      "nota": "Recinto abierto de 9 a 22 h con entrada libre a los espacios exteriores; cada nave tiene su horario y algunas exposiciones se pagan aparte.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "madrid-rio",
+      "candidato": "c18",
+      "nombre": "Madrid Río",
+      "url_oficial": "https://www.esmadrid.com/informacion-turistica/madrid-rio",
+      "coste_pp": null,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "08:00",
+            "hasta": "22:00"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "08:00",
+            "hasta": "22:00"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 120,
+      "trayecto_min": 15,
+      "como_llegar": "Metro y Cercanías Príncipe Pío (L6, L10, R) para el tramo norte, o Pirámides (L5) y Legazpi (L3, L6) para el tramo sur.",
+      "ambiente": "exterior",
+      "energia": 2,
+      "intereses": [
+        "naturaleza",
+        "deporte",
+        "tranquilo"
+      ],
+      "tipo": "parque",
+      "fuente": "https://www.esmadrid.com/informacion-turistica/madrid-rio",
+      "verificado": false,
+      "nota": "La ficha oficial deja horario y precio en blanco y madrid.es devolvió 403; horario convencional de parque abierto; parque público de acceso libre, pero el dato no consta en la fuente.",
+      "estado": "sin_verificar",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "casa-de-campo",
+      "candidato": "c19",
+      "nombre": "Casa de Campo",
+      "url_oficial": "https://www.esmadrid.com/informacion-turistica/casa-de-campo",
+      "coste_pp": null,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "08:00",
+            "hasta": "22:00"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "08:00",
+            "hasta": "22:00"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 180,
+      "trayecto_min": 20,
+      "como_llegar": "Metro Lago o Casa de Campo (L10) para la zona del lago, o Príncipe Pío (L6, L10, Cercanías) y Puerta del Ángel (L6) para entrar por el norte.",
+      "ambiente": "exterior",
+      "energia": 3,
+      "intereses": [
+        "naturaleza",
+        "deporte",
+        "tranquilo"
+      ],
+      "tipo": "parque",
+      "fuente": "https://www.esmadrid.com/informacion-turistica/casa-de-campo",
+      "verificado": false,
+      "nota": "Ficha oficial: abierto todo el año para peatones, sin horario general ni precio; acceso libre pero el dato no consta como tal.",
+      "estado": "sin_verificar",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "parque-el-capricho",
+      "candidato": "c20",
+      "nombre": "Parque de El Capricho",
+      "url_oficial": "https://www.esmadrid.com/informacion-turistica/parque-del-capricho",
+      "coste_pp": 0,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "09:00",
+            "hasta": "18:30"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "09:00",
+            "hasta": "18:30"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 90,
+      "trayecto_min": 35,
+      "como_llegar": "Metro El Capricho (L5) y unos minutos andando hasta la entrada del Paseo de la Alameda de Osuna; también buses 101, 105 y 151.",
+      "ambiente": "exterior",
+      "energia": 2,
+      "intereses": [
+        "naturaleza",
+        "cultura",
+        "tranquilo"
+      ],
+      "tipo": "parque",
+      "fuente": "https://www.esmadrid.com/informacion-turistica/parque-del-capricho",
+      "verificado": true,
+      "nota": "Solo abre sábados, domingos y festivos. Octubre-marzo 9:00-18:30; abril-septiembre 9:00-21:00. Gratuito, aforo 1.000 personas; cierra 25 de diciembre y 1 de enero y por alerta meteorológica.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "faro-de-moncloa",
+      "candidato": "c21",
+      "nombre": "Faro de Moncloa",
+      "url_oficial": "https://www.esmadrid.com/informacion-turistica/faro-de-moncloa",
+      "coste_pp": 4,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "09:30",
+            "hasta": "20:00"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "09:30",
+            "hasta": "20:00"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 45,
+      "trayecto_min": 15,
+      "como_llegar": "Metro Moncloa (L3 y L6); el mirador está junto a la salida del intercambiador, en la Avenida de la Memoria.",
+      "ambiente": "interior",
+      "energia": 1,
+      "intereses": [
+        "cultura",
+        "tranquilo"
+      ],
+      "tipo": "mirador",
+      "fuente": "https://www.esmadrid.com/informacion-turistica/faro-de-moncloa",
+      "verificado": true,
+      "nota": "Martes a domingo 9:30-20:00, última subida 19:30. General 4 €, reducida 2 €. Cierres especiales en Navidad y por mal tiempo.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "excursion-toledo",
+      "candidato": "c22",
+      "nombre": "Toledo: casco histórico y Catedral Primada",
+      "url_oficial": "https://www.catedralprimada.es/es/info/museos/horarios-y-tarifas",
+      "coste_pp": null,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "10:00",
+            "hasta": "18:30"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "14:00",
+            "hasta": "18:30"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 360,
+      "trayecto_min": 85,
+      "como_llegar": "Metro hasta Puerta de Atocha-Almudena Grandes y tren Avant directo a Toledo (unos 33 min); desde la estación, bus urbano o paseo cuesta arriba hasta Zocodover.",
+      "ambiente": "exterior",
+      "energia": 2,
+      "intereses": [
+        "cultura",
+        "comida"
+      ],
+      "tipo": "excursion",
+      "fuente": "https://www.catedralprimada.es/es/info/museos/horarios-y-tarifas https://www.renfe.com/es/es/inspirate/rutas/madrid-toledo",
+      "verificado": false,
+      "nota": "Catedral verificada: entrada básica 12 €, domingos solo tarde. Renfe no publica el precio de la tarifa General Madrid-Toledo en página estática; coste total sin verificar. Trayecto puerta a puerta supera los 60 min.",
+      "estado": "sin_verificar",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "excursion-segovia",
+      "candidato": "c23",
+      "nombre": "Segovia: acueducto, casco histórico y Alcázar",
+      "url_oficial": "https://www.alcazardesegovia.com/",
+      "coste_pp": null,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "10:00",
+            "hasta": "18:00"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "10:00",
+            "hasta": "18:00"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 360,
+      "trayecto_min": 80,
+      "como_llegar": "Cercanías o metro hasta Chamartín-Clara Campoamor y tren Avant a Segovia-Guiomar (unos 27 min); la estación está fuera de la ciudad y hay que enlazar con el bus urbano 11 hasta el acueducto.",
+      "ambiente": "exterior",
+      "energia": 2,
+      "intereses": [
+        "cultura",
+        "comida"
+      ],
+      "tipo": "excursion",
+      "fuente": "https://www.alcazardesegovia.com/#section-informacin-til https://turismodesegovia.com/sites/default/files/Media/Files/2026-01/Horarios%20de%20monumentos%20a%20partir%20del%207%20enero%202026.pdf https://www.renfe.com/es/es/inspirate/rutas/madrid-segovia",
+      "verificado": false,
+      "nota": "Alcázar: nov-mar 10:00-18:00, abr-oct 10:00-19:30; general 7 € según folleto de turismo municipal. Renfe no publica el precio Avant Madrid-Segovia; coste total sin verificar. Trayecto supera los 60 min.",
+      "estado": "sin_verificar",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "excursion-alcala-de-henares",
+      "candidato": "c24",
+      "nombre": "Alcalá de Henares: calle Mayor y Casa Natal de Cervantes",
+      "url_oficial": "https://www.comunidad.madrid/cultura/oferta-cultural-ocio/museo-casa-natal-cervantes",
+      "coste_pp": 6.8,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "10:00",
+            "hasta": "19:00"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "10:00",
+            "hasta": "19:00"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 240,
+      "trayecto_min": 50,
+      "como_llegar": "Cercanías C-2 o C-7 desde la propia estación de Sol (o Atocha) directo a Alcalá de Henares, unos 40 min; la calle Mayor y la Casa Natal quedan a 10 min a pie de la estación.",
+      "ambiente": "exterior",
+      "energia": 1,
+      "intereses": [
+        "cultura",
+        "tranquilo",
+        "comida"
+      ],
+      "tipo": "excursion",
+      "fuente": "https://www.renfe.com/es/es/cercanias/cercanias-madrid/tarifas/billetes https://www.crtm.es/billetes-y-tarifas_old/billetes-y-abonos/cercanias-ferroviarias/?idPestana=3 https://www.comunidad.madrid/node/6316",
+      "verificado": true,
+      "nota": "Cercanías sencillo 3,40 € x2 (5 zonas) = 6,80 €; museo gratuito. Casa Natal: sábados, domingos y festivos 10:00-19:00, última visita 18:30; cerrado lunes y festivos señalados.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "excursion-aranjuez",
+      "candidato": "c25",
+      "nombre": "Aranjuez: Palacio Real y jardines",
+      "url_oficial": "https://www.patrimonionacional.es/visita/palacio-real-de-aranjuez",
+      "coste_pp": 17.1,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "10:00",
+            "hasta": "18:00"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "10:00",
+            "hasta": "18:00"
+          }
+        ]
+      },
+      "temporada": [
+        3,
+        4,
+        5,
+        6,
+        9,
+        10,
+        11
+      ],
+      "duracion_min": 300,
+      "trayecto_min": 60,
+      "como_llegar": "Cercanías C-3 desde Sol (o Atocha) directo a Aranjuez, unos 50 min; del apeadero al Palacio Real hay un paseo llano de 10 min por los jardines.",
+      "ambiente": "exterior",
+      "energia": 1,
+      "intereses": [
+        "cultura",
+        "naturaleza",
+        "tranquilo"
+      ],
+      "tipo": "excursion",
+      "fuente": "https://www.renfe.com/es/es/cercanias/cercanias-madrid/tarifas/billetes https://www.crtm.es/billetes-y-tarifas_old/billetes-y-abonos/cercanias-ferroviarias/?idPestana=3 https://tickets.patrimonionacional.es/en/tickets/palacio-aranjuez",
+      "verificado": true,
+      "nota": "Cercanías sencillo 4,05 € x2 (6 zonas) = 8,10 € + entrada básica del palacio 9 € = 17,10 €. Palacio oct-mar martes a domingo 10-18, abr-sep 10-19; taquilla cierra una hora antes; lunes cerrado. Mejor en primavera y otoño.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "excursion-el-escorial",
+      "candidato": "c26",
+      "nombre": "San Lorenzo de El Escorial: Real Monasterio",
+      "url_oficial": "https://www.patrimonionacional.es/visita/real-sitio-de-san-lorenzo-de-el-escorial",
+      "coste_pp": 22.1,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "10:00",
+            "hasta": "18:00"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "10:00",
+            "hasta": "18:00"
+          }
+        ]
+      },
+      "temporada": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "duracion_min": 300,
+      "trayecto_min": 85,
+      "como_llegar": "Cercanías C-8 (o C-3a) desde Sol hasta El Escorial, algo más de una hora; la estación queda abajo y al monasterio se sube en el bus local L4 o a pie en unos 25 min.",
+      "ambiente": "interior",
+      "energia": 2,
+      "intereses": [
+        "cultura",
+        "naturaleza"
+      ],
+      "tipo": "excursion",
+      "fuente": "https://www.renfe.com/es/es/cercanias/cercanias-madrid/tarifas/billetes https://www.crtm.es/tu-transporte-publico/cercanias-renfe/estaciones/5_29 https://tickets.patrimonionacional.es/en/tickets/san-lorenzo-del-escorial",
+      "verificado": true,
+      "nota": "Cercanías sencillo 4,05 € x2 = 8,10 € + tarifa estándar del Real Sitio 14 € = 22,10 €. Oct-mar martes a domingo 10-18, abr-sep 10-19; taquilla cierra 1 h 15 min antes; lunes cerrado. Trayecto supera los 60 min: fuera del catálogo por la regla del PRD.",
+      "estado": "fuera_por_trayecto",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "ruta-la-pedriza",
+      "candidato": "c27",
+      "nombre": "Ruta por La Pedriza desde Manzanares el Real",
+      "url_oficial": "https://www.parquenacionalsierraguadarrama.es/",
+      "coste_pp": 10,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "09:00",
+            "hasta": "18:00"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "09:00",
+            "hasta": "18:00"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 240,
+      "trayecto_min": 85,
+      "como_llegar": "Metro L1 hasta el Intercambiador de Plaza de Castilla y autobús interurbano 724 hasta Manzanares el Real; desde la parada de la rotonda del Montañero se entra andando a La Pedriza.",
+      "ambiente": "exterior",
+      "energia": 3,
+      "intereses": [
+        "naturaleza",
+        "deporte"
+      ],
+      "tipo": "ruta",
+      "fuente": "https://www.crtm.es/datos_lineas/horarios/8724H1.pdf https://www.parquenacionalsierraguadarrama.es/visita/rutas/1296-pnsg-022",
+      "verificado": true,
+      "nota": "Metro 2 € + bus 724 3 €, ida y vuelta 10 €. Bus 724: 45 min desde Plaza de Castilla, salidas de fin de semana desde las 8:00. Ruta de referencia Canto Cochino-El Tolmo (5,8 km, 2 h). Trayecto puerta a puerta supera los 60 min.",
+      "estado": "fuera_por_trayecto",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "ruta-cascada-del-purgatorio",
+      "candidato": "c28",
+      "nombre": "Ruta a la Cascada del Purgatorio desde Rascafría",
+      "url_oficial": "https://www.parquenacionalsierraguadarrama.es/",
+      "coste_pp": 10,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "09:00",
+            "hasta": "18:00"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "09:00",
+            "hasta": "18:00"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 240,
+      "trayecto_min": 185,
+      "como_llegar": "Metro L1 hasta Plaza de Castilla y autobús interurbano 194 hasta Rascafría; desde el pueblo se baja andando al Puente del Perdón, junto al Monasterio de El Paular, donde empieza la senda.",
+      "ambiente": "exterior",
+      "energia": 3,
+      "intereses": [
+        "naturaleza",
+        "deporte"
+      ],
+      "tipo": "ruta",
+      "fuente": "https://www.crtm.es/datos_lineas/horarios/8194H1.pdf https://www.parquenacionalsierraguadarrama.es/visita/contacto-cv/cv-paular",
+      "verificado": true,
+      "nota": "Transporte 10 € ida y vuelta. El bus 194 tarda 135 min y solo tiene dos salidas (8:00 y tarde): jornada completa obligada. Duración de la ruta estimada (12 km). Trayecto muy por encima de los 60 min.",
+      "estado": "fuera_por_trayecto",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "ruta-hayedo-de-montejo",
+      "candidato": "c29",
+      "nombre": "Senda guiada por el Hayedo de Montejo",
+      "url_oficial": "https://www.sierradelrincon.org/visitas-hayedo-de-montejo/",
+      "coste_pp": 16,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "10:00",
+            "hasta": "17:45"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "10:00",
+            "hasta": "17:45"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 120,
+      "trayecto_min": 180,
+      "como_llegar": "Metro L1 hasta Plaza de Castilla, bus 191 hasta Buitrago del Lozoya y transbordo al 191C hasta Montejo de la Sierra; el pase se recoge en el Centro de Información del pueblo, a 8 km del hayedo.",
+      "ambiente": "exterior",
+      "energia": 2,
+      "intereses": [
+        "naturaleza",
+        "tranquilo"
+      ],
+      "tipo": "ruta",
+      "fuente": "https://www.sierradelrincon.org/visitas-hayedo-de-montejo/ https://www.crtm.es/datos_lineas/horarios/8191CH1.pdf",
+      "verificado": true,
+      "nota": "Visita gratuita solo con pase y guía (sorteo online o reparto presencial el mismo día). Transporte 16 € ida y vuelta, pero los horarios del 191C no permiten llegar a ningún turno en un día: inviable en transporte público.",
+      "estado": "fuera_por_trayecto",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "rascafria-monasterio-el-paular",
+      "candidato": "c30",
+      "nombre": "Rascafría y Monasterio de El Paular",
+      "url_oficial": "https://www.monasteriodeelpaular.com/",
+      "coste_pp": 17,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "11:00",
+            "hasta": "14:00"
+          },
+          {
+            "desde": "16:00",
+            "hasta": "18:00"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "11:00",
+            "hasta": "14:00"
+          },
+          {
+            "desde": "16:00",
+            "hasta": "18:00"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 180,
+      "trayecto_min": 185,
+      "como_llegar": "Metro L1 hasta Plaza de Castilla y autobús interurbano 194 hasta Rascafría; el monasterio queda a unos 2 km del pueblo por un camino llano.",
+      "ambiente": "exterior",
+      "energia": 1,
+      "intereses": [
+        "cultura",
+        "naturaleza",
+        "tranquilo"
+      ],
+      "tipo": "monasterio",
+      "fuente": "https://www.monasteriodeelpaular.com/reservarvisita https://www.crtm.es/datos_lineas/horarios/8194H1.pdf",
+      "verificado": true,
+      "nota": "Transporte 10 € + visita guiada 7 € = 17 €. Solo con reserva previa; miércoles a domingo 11-14 y 16-18, turnos guiados de fin de semana a las 12:00/12:30 y 16:00/16:30. El bus 194 (135 min, dos salidas) deja el trayecto muy por encima de los 60 min.",
+      "estado": "fuera_por_trayecto",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "parque-warner-madrid",
+      "candidato": "c31",
+      "nombre": "Parque Warner Madrid",
+      "url_oficial": "https://www.parquewarner.com/",
+      "coste_pp": 42.6,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "12:00",
+            "hasta": "21:00"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "12:00",
+            "hasta": "20:00"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 480,
+      "trayecto_min": 70,
+      "como_llegar": "Cercanías C-3 desde Sol hasta Pinto y allí autobús interurbano 413, que deja en la puerta del parque; alternativa Metro L3 hasta Villaverde Bajo-Cruce y bus 412.",
+      "ambiente": "exterior",
+      "energia": 3,
+      "intereses": [
+        "fiesta",
+        "comida"
+      ],
+      "tipo": "parque-tematico",
+      "fuente": "https://www.parquewarner.com/horarios-y-precios/precios https://www.parquewarner.com/horarios-y-precios/horarios https://www.crtm.es/datos_lineas/horarios/8413H1.pdf",
+      "verificado": true,
+      "nota": "Cercanías 1,85 € + bus 413 3 €, ida y vuelta 9,70 €, más entrada de 1 día desde 32,90 € online con fecha (taquilla 62,90 €). Abre a las 12:00; el cierre cambia por fecha. En invierno solo fines de semana y Navidad; cerrado buena parte de enero y febrero. Trayecto supera los 60 min.",
+      "estado": "fuera_por_trayecto",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "zoo-aquarium-madrid",
+      "candidato": "c32",
+      "nombre": "Zoo Aquarium de Madrid",
+      "url_oficial": "https://www.zoomadrid.com/horarios-y-precios/precios",
+      "coste_pp": 29.5,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "11:00",
+            "hasta": "18:00"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "11:00",
+            "hasta": "18:00"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 240,
+      "trayecto_min": 35,
+      "como_llegar": "Metro Casa de Campo (L5 y L10) y después unos diez minutos a pie por el parque; también bus 33 hasta la puerta del zoo.",
+      "ambiente": "exterior",
+      "energia": 2,
+      "intereses": [
+        "naturaleza",
+        "tranquilo"
+      ],
+      "tipo": "zoo",
+      "fuente": "https://www.zoomadrid.com/horarios-y-precios/horarios",
+      "verificado": true,
+      "nota": "Tarifa general en taquilla 29,50 € (online con fecha desde 19,90 €). Horario de fin de semana en invierno 11:00-18:00; cambia por temporada (calendario oficial). El acceso cierra una hora antes.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "teleferico-de-madrid",
+      "candidato": "c33",
+      "nombre": "Teleférico de Madrid",
+      "url_oficial": "https://teleferico.emtmadrid.es/Precios",
+      "coste_pp": null,
+      "horario": null,
+      "temporada": [],
+      "duracion_min": 60,
+      "trayecto_min": 25,
+      "como_llegar": "Estación de Rosales junto al metro Argüelles (L3, L4 y L6); la otra terminal está dentro de la Casa de Campo.",
+      "ambiente": "exterior",
+      "energia": 1,
+      "intereses": [
+        "naturaleza",
+        "tranquilo"
+      ],
+      "tipo": "teleferico",
+      "fuente": "https://teleferico.emtmadrid.es/",
+      "verificado": false,
+      "nota": "Servicio suspendido por renovación integral (obras desde 2025-2026, reapertura prevista en 2027 sin fecha oficial). No incluir hasta que reabra.",
+      "estado": "sin_verificar",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "tour-bernabeu",
+      "candidato": "c34",
+      "nombre": "Tour Bernabéu",
+      "url_oficial": "https://ticketstourbernabeu.realmadrid.com/es/",
+      "coste_pp": 37,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "09:00",
+            "hasta": "18:30"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "09:30",
+            "hasta": "18:00"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 90,
+      "trayecto_min": 25,
+      "como_llegar": "Metro Santiago Bernabéu (L10), con acceso al tour por la puerta 84 en Concha Espina 1; también Cercanías Nuevos Ministerios.",
+      "ambiente": "interior",
+      "energia": 2,
+      "intereses": [
+        "deporte",
+        "cultura"
+      ],
+      "tipo": "estadio",
+      "fuente": "https://ticketstourbernabeu.realmadrid.com/es/511-web-individual/8626-classic-tour-bernabeu/info",
+      "verificado": true,
+      "nota": "Classic Tour desde 37 € online (precio dinámico por fecha). Lunes-sábado 9:00-18:30, domingos 9:30-18:00 (última entrada). Cierra 1 ene y 25 dic; en día de partido, acceso limitado y sin vestuarios.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "cines-verdi-madrid",
+      "candidato": "c35",
+      "nombre": "Cines Verdi Madrid",
+      "url_oficial": "https://madrid.cines-verdi.com/precios",
+      "coste_pp": 10,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "11:30",
+            "hasta": "22:45"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "11:30",
+            "hasta": "22:45"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 120,
+      "trayecto_min": 15,
+      "como_llegar": "Metro Quevedo (L2, directo desde Sol) o Canal (L2 y L7); el cine está en Bravo Murillo 28, en Chamberí.",
+      "ambiente": "interior",
+      "energia": 1,
+      "intereses": [
+        "cultura",
+        "tranquilo"
+      ],
+      "tipo": "cine",
+      "fuente": "https://madrid.cines-verdi.com/precios",
+      "verificado": true,
+      "nota": "Entrada general de fin de semana 10 € (gestión incluida); laborables 8,50 €, lunes 5,90 €, matinal 7 €. Horas según sesiones de la cartelera, cambian cada semana. Versión original subtitulada.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "cines-renoir-princesa",
+      "candidato": "c36",
+      "nombre": "Cines Renoir Princesa",
+      "url_oficial": "https://www.cinesrenoir.com/cine/cines-princesa/",
+      "coste_pp": 9.8,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "15:50",
+            "hasta": "22:30"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "15:50",
+            "hasta": "22:30"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 120,
+      "trayecto_min": 12,
+      "como_llegar": "Metro Plaza de España (L2, L3, L10) o Ventura Rodríguez (L3); el cine está en el arranque de la calle Princesa, a dos minutos a pie.",
+      "ambiente": "interior",
+      "energia": 1,
+      "intereses": [
+        "cultura",
+        "tranquilo"
+      ],
+      "tipo": "cine",
+      "fuente": "https://www.cinesrenoir.com/cine/cines-princesa/precios-promociones/",
+      "verificado": true,
+      "nota": "Tarifa de fin de semana en taquilla 9,80 €; laboral 8,50 €, día del espectador 5,50 €. Horario según primera y última sesión de la cartelera del domingo; varía con la programación.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "teatro-espanol",
+      "candidato": "c37",
+      "nombre": "Teatro Español",
+      "url_oficial": "https://www.teatroespanol.es/",
+      "coste_pp": 16,
+      "horario": {
+        "sabado": [
+          {
+            "desde": "19:00",
+            "hasta": "21:00"
+          }
+        ],
+        "domingo": [
+          {
+            "desde": "19:00",
+            "hasta": "21:00"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 90,
+      "trayecto_min": 8,
+      "como_llegar": "Metro Sol (L1, L2, L3) o Sevilla (L2); se baja por la calle del Príncipe hasta la plaza de Santa Ana en unos cinco minutos a pie.",
+      "ambiente": "interior",
+      "energia": 1,
+      "intereses": [
+        "cultura",
+        "tranquilo"
+      ],
+      "tipo": "teatro",
+      "fuente": "https://www.teatroespanol.es/yerma",
+      "verificado": true,
+      "nota": "Precio variable por obra (6-23 € en la temporada en curso); 16 € es una media orientativa. Funciones de tarde a las 19:00-19:30; sin programación habitual en julio y agosto. Descuentos martes y miércoles.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    },
+    {
+      "id": "el-rastro",
+      "candidato": "c38",
+      "nombre": "El Rastro de Madrid",
+      "url_oficial": "https://www.esmadrid.com/que-hacer-en-el-rastro",
+      "coste_pp": 0,
+      "horario": {
+        "sabado": [],
+        "domingo": [
+          {
+            "desde": "09:00",
+            "hasta": "15:00"
+          }
+        ]
+      },
+      "temporada": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "duracion_min": 120,
+      "trayecto_min": 10,
+      "como_llegar": "Metro La Latina (L5) o Tirso de Molina (L1) para empezar en la plaza de Cascorro; Embajadores (L3, Cercanías) si se prefiere subir la Ribera de Curtidores.",
+      "ambiente": "exterior",
+      "energia": 2,
+      "intereses": [
+        "cultura",
+        "comida",
+        "tranquilo"
+      ],
+      "tipo": "mercadillo",
+      "fuente": "https://www.esmadrid.com/que-hacer-en-el-rastro",
+      "verificado": true,
+      "nota": "Solo domingos y festivos, 9:00-15:00 según esMadrid. Gratuito; gasto típico 5-15 € (estimación propia). Menos puestos con frío o lluvia.",
+      "estado": "verificado",
+      "revisado_el": "2026-11-29"
+    }
+  ]
+}
