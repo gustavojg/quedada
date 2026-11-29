@@ -1,0 +1,49 @@
+{
+  "id": "museo-thyssen-bornemisza",
+  "nombre": "Museo Thyssen-Bornemisza",
+  "tipo": "museo",
+  "intereses": [
+    "cultura",
+    "tranquilo"
+  ],
+  "zona": "Paseo del Arte",
+  "como_llegar": "Metro L2 desde Sol a Banco de España, una parada; el museo está en el Paseo del Prado a tres minutos andando de la salida.",
+  "trayecto_min": 10,
+  "requiere_coche": false,
+  "coste_pp": 14,
+  "duracion_min": 120,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "10:00",
+        "hasta": "23:00"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "10:00",
+        "hasta": "19:00"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 1,
+  "plan_tipo": false,
+  "en_casa": false,
+  "url_oficial": "https://www.museothyssen.org/visita/horarios-tarifas",
+  "revisado_el": "2026-11-29"
+}

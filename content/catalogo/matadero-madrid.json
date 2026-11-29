@@ -1,0 +1,49 @@
+{
+  "id": "matadero-madrid",
+  "nombre": "Matadero Madrid",
+  "tipo": "centro-cultural",
+  "intereses": [
+    "cultura",
+    "tranquilo"
+  ],
+  "zona": "Legazpi",
+  "como_llegar": "Metro Legazpi (L3 y L6) a dos minutos a pie; también Cercanías Embajadores o Pirámides y buses 6, 8, 18, 19, 45, 78 y 148.",
+  "trayecto_min": 20,
+  "requiere_coche": false,
+  "coste_pp": 0,
+  "duracion_min": 120,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "09:00",
+        "hasta": "22:00"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "09:00",
+        "hasta": "22:00"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 2,
+  "plan_tipo": false,
+  "en_casa": false,
+  "url_oficial": "https://www.mataderomadrid.org/visita",
+  "revisado_el": "2026-11-29"
+}
