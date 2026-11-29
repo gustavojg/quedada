@@ -1,0 +1,50 @@
+{
+  "id": "templo-de-debod",
+  "nombre": "Templo de Debod",
+  "tipo": "monumento",
+  "intereses": [
+    "cultura",
+    "naturaleza",
+    "tranquilo"
+  ],
+  "zona": "Moncloa",
+  "como_llegar": "Metro Plaza de España (L2, L3, L10), una parada desde Sol por L2 o un paseo de 15 minutos por Gran Vía; también Ventura Rodríguez (L3) y Príncipe Pío.",
+  "trayecto_min": 12,
+  "requiere_coche": false,
+  "coste_pp": 0,
+  "duracion_min": 60,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "10:00",
+        "hasta": "20:00"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "10:00",
+        "hasta": "20:00"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "exterior",
+  "energia": 2,
+  "plan_tipo": false,
+  "en_casa": false,
+  "url_oficial": "https://www.esmadrid.com/informacion-turistica/templo-debod",
+  "revisado_el": "2026-11-29"
+}

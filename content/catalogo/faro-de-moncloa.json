@@ -1,0 +1,49 @@
+{
+  "id": "faro-de-moncloa",
+  "nombre": "Faro de Moncloa",
+  "tipo": "mirador",
+  "intereses": [
+    "cultura",
+    "tranquilo"
+  ],
+  "zona": "Moncloa",
+  "como_llegar": "Metro Moncloa (L3 y L6); el mirador está junto a la salida del intercambiador, en la Avenida de la Memoria.",
+  "trayecto_min": 15,
+  "requiere_coche": false,
+  "coste_pp": 4,
+  "duracion_min": 45,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "09:30",
+        "hasta": "20:00"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "09:30",
+        "hasta": "20:00"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 1,
+  "plan_tipo": false,
+  "en_casa": false,
+  "url_oficial": "https://www.esmadrid.com/informacion-turistica/faro-de-moncloa",
+  "revisado_el": "2026-11-29"
+}

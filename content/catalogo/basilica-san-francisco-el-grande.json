@@ -1,0 +1,48 @@
+{
+  "id": "basilica-san-francisco-el-grande",
+  "nombre": "Real Basílica de San Francisco el Grande",
+  "tipo": "basilica",
+  "intereses": [
+    "cultura",
+    "tranquilo"
+  ],
+  "zona": "La Latina",
+  "como_llegar": "Metro La Latina (L5) o Puerta de Toledo (L5) y unos ocho minutos a pie por la Carrera de San Francisco; desde Sol se puede ir andando en unos veinte minutos.",
+  "trayecto_min": 20,
+  "requiere_coche": false,
+  "coste_pp": 6,
+  "duracion_min": 60,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "10:30",
+        "hasta": "14:30"
+      },
+      {
+        "desde": "16:00",
+        "hasta": "18:30"
+      }
+    ],
+    "domingo": []
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 2,
+  "plan_tipo": false,
+  "en_casa": false,
+  "url_oficial": "https://www.exteriores.gob.es/es/Ministerio/Museo-Basilica-San-Francisco-el-Grande/Paginas/Entrada-y-horarios.aspx",
+  "revisado_el": "2026-11-29"
+}

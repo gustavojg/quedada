@@ -201,11 +201,11 @@ describe('Temporal', () => {
 });
 
 /**
- * Mínimo PROVISIONAL de planes. El objetivo del producto es 40, pero sin red solo hay 12 planes verificables
- * (9 planes tipo y 3 en casa); los 38 candidatos con web oficial están pendientes (ver
- * `docs/catalog-verification.md` y `followup`). Subir a 40 al verificarlos; no bajar de 12.
+ * Mínimo PROVISIONAL de planes: 30 (12 planes tipo o en casa + 18 verificados con web oficial). El objetivo del
+ * producto es 40; los 6 verificados restantes están en el `followup` (ver `docs/catalog-verification.md`). Subir
+ * a 36 al añadirlos; no bajar de 30.
  */
-const MIN_CATALOGO = 12;
+const MIN_CATALOGO = 30;
 
 describe('catálogo real', () => {
   const planes = cargarCatalogo();
@@ -224,6 +224,13 @@ describe('catálogo real', () => {
       }
     },
   );
+
+  it('ningún plan con url_oficial vacía salvo plan_tipo/en_casa, y todos con revisado_el', () => {
+    for (const p of planes) {
+      if (!p.plan_tipo && !p.en_casa) expect(p.url_oficial?.trim(), p.id).toBeTruthy();
+      expect(p.revisado_el, p.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
 
   it('trayecto ≤ 60 y sin coche', () => {
     expect(planes.length).toBeGreaterThan(0);

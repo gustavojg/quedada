@@ -1,0 +1,49 @@
+{
+  "id": "mercado-de-san-miguel",
+  "nombre": "Mercado de San Miguel",
+  "tipo": "mercado",
+  "intereses": [
+    "comida",
+    "cultura"
+  ],
+  "zona": "Centro",
+  "como_llegar": "Junto a la Plaza Mayor, a cinco minutos a pie de Sol; metro Ópera (L2, L5) o Sol (L1, L2, L3), Cercanías C3 y C4.",
+  "trayecto_min": 5,
+  "requiere_coche": false,
+  "coste_pp": 0,
+  "duracion_min": 75,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "10:00",
+        "hasta": "23:59"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "10:00",
+        "hasta": "23:59"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 2,
+  "plan_tipo": false,
+  "en_casa": false,
+  "url_oficial": "https://mercadodesanmiguel.es/",
+  "revisado_el": "2026-11-29"
+}

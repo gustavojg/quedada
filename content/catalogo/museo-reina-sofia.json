@@ -1,0 +1,49 @@
+{
+  "id": "museo-reina-sofia",
+  "nombre": "Museo Reina Sofía",
+  "tipo": "museo",
+  "intereses": [
+    "cultura",
+    "tranquilo"
+  ],
+  "zona": "Atocha",
+  "como_llegar": "Metro L1 desde Sol hasta Estación del Arte, a dos minutos a pie de la entrada del edificio Sabatini; también Cercanías hasta Atocha.",
+  "trayecto_min": 12,
+  "requiere_coche": false,
+  "coste_pp": 12,
+  "duracion_min": 150,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "10:00",
+        "hasta": "21:00"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "10:00",
+        "hasta": "14:30"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 1,
+  "plan_tipo": false,
+  "en_casa": false,
+  "url_oficial": "https://www.museoreinasofia.es/visita/horarios-tarifas",
+  "revisado_el": "2026-11-29"
+}
