@@ -15,6 +15,16 @@ describe('loadConfig: commit servido', () => {
   });
 });
 
+describe('loadConfig: LLM_PROVIDER', () => {
+  it('por defecto scripted', () => {
+    expect(loadConfig({}).llmProvider).toBe('scripted');
+  });
+
+  it('lee el valor pedido tal cual (el aviso y la caída a scripted son de crearProveedor)', () => {
+    expect(loadConfig({ LLM_PROVIDER: 'ollama' }).llmProvider).toBe('ollama');
+  });
+});
+
 describe('loadConfig: valores por defecto y BASE_URL (zod 4)', () => {
   it('aplica los defaults con el entorno vacío', () => {
     const c = loadConfig({});

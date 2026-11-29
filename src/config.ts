@@ -15,6 +15,8 @@ const Env = z.object({
   SMTP_URL: z.string().optional(),
   MAIL_FROM: z.string().default('quedada <no-reply@localhost>'),
   SF_COMMIT: z.string().optional(),
+  /** Proveedor de voz/decisión de los agentes; en el MVP solo `scripted` (otro valor avisa y usa scripted). */
+  LLM_PROVIDER: z.string().default('scripted'),
 });
 
 export interface Config {
@@ -26,6 +28,8 @@ export interface Config {
   mail: { transport: 'file' | 'smtp'; smtpUrl?: string; from: string };
   /** Commit servido (SF_COMMIT, lo inyecta el arranque del staging); null si no se inyecta. */
   commit: string | null;
+  /** LLM_PROVIDER tal cual; `crearProveedor` avisa y cae a scripted si no es `scripted`. */
+  llmProvider: string;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -39,5 +43,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     baseUrl: e.BASE_URL.replace(/\/+$/, ''),
     mail: { transport: e.MAIL_TRANSPORT, smtpUrl: e.SMTP_URL, from: e.MAIL_FROM },
     commit: e.SF_COMMIT?.trim() || null,
+    llmProvider: e.LLM_PROVIDER.trim() || 'scripted',
   };
 }
