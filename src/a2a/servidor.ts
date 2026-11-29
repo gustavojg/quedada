@@ -15,6 +15,7 @@ import { bodyLimit } from 'hono/body-limit';
 import type { Deps } from '../app.js';
 import { Personalidad } from '../contenido/esquemas.js';
 import { construirCard, construirCardSdk } from './card.js';
+import { LIMITE_CUERPO } from './mensajes.js';
 import { verificarToken } from './tokens.js';
 
 /**
@@ -25,7 +26,7 @@ import { verificarToken } from './tokens.js';
  * (`message/send`); «1.0» → v1.0 (`SendMessage`). Nunca se registran cabeceras, cuerpos ni tokens.
  */
 
-export const LIMITE_CUERPO = 16 * 1024;
+export { LIMITE_CUERPO };
 /** Texto fijo del spike: el proveedor de voz/decisión llega en el corte 1. */
 export const RESPUESTA_FIJA = 'Recibido. Estoy pensando mi propuesta.';
 
