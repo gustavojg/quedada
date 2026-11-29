@@ -57,6 +57,7 @@ inyecta el arranque de staging con el commit desplegado.
 | `MAIL_TRANSPORT` | `file` (por defecto, `.eml` en `DATA_DIR/mail`, sin red) o `smtp`. | no |
 | `MAIL_FROM` | Remitente de los correos. | no |
 | `API_URL` | Solo para `pnpm dev`: adónde reenvía Next `/api` y `/health`. | no |
+| `LLM_PROVIDER` | Proveedor de IA de los agentes: `scripted` (por defecto, determinista y sin red). Cualquier otro valor arranca con `scripted` y lo avisa en el log (ver `brain/decisions/0003-motor-determinista.md`). | no |
 | `SMTP_URL` | Servidor SMTP con credenciales, solo con `MAIL_TRANSPORT=smtp`. | sí (opcional) |
 
 ## Instalación inicial
