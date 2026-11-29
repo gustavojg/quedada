@@ -1,0 +1,50 @@
+{
+  "id": "parque-del-retiro",
+  "nombre": "Parque de El Retiro",
+  "tipo": "parque",
+  "intereses": [
+    "naturaleza",
+    "deporte",
+    "tranquilo"
+  ],
+  "zona": "Retiro",
+  "como_llegar": "Metro Retiro (L2), dos paradas desde Sol, sale junto a la Puerta de la Independencia; también Ibiza (L9) o Atocha (L1).",
+  "trayecto_min": 12,
+  "requiere_coche": false,
+  "coste_pp": 0,
+  "duracion_min": 120,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "06:00",
+        "hasta": "22:00"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "06:00",
+        "hasta": "22:00"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "exterior",
+  "energia": 2,
+  "plan_tipo": false,
+  "en_casa": false,
+  "url_oficial": "https://www.esmadrid.com/informacion-turistica/parque-del-retiro",
+  "revisado_el": "2026-11-29"
+}

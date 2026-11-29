@@ -1,0 +1,49 @@
+{
+  "id": "museo-arqueologico-nacional",
+  "nombre": "Museo Arqueológico Nacional",
+  "tipo": "museo",
+  "intereses": [
+    "cultura",
+    "tranquilo"
+  ],
+  "zona": "Salamanca",
+  "como_llegar": "Desde Sol, Cercanías una parada hasta Recoletos y cinco minutos a pie por la calle Serrano; también metro L4 hasta Serrano o L2 hasta Retiro.",
+  "trayecto_min": 15,
+  "requiere_coche": false,
+  "coste_pp": 3,
+  "duracion_min": 150,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "09:30",
+        "hasta": "20:00"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "09:30",
+        "hasta": "15:00"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 1,
+  "plan_tipo": false,
+  "en_casa": false,
+  "url_oficial": "https://www.man.es/man/visita/horarios.html",
+  "revisado_el": "2026-11-29"
+}

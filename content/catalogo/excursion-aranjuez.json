@@ -1,0 +1,45 @@
+{
+  "id": "excursion-aranjuez",
+  "nombre": "Aranjuez: Palacio Real y jardines",
+  "tipo": "excursion",
+  "intereses": [
+    "cultura",
+    "naturaleza",
+    "tranquilo"
+  ],
+  "zona": "Aranjuez",
+  "como_llegar": "Cercanías C-3 desde Sol (o Atocha) directo a Aranjuez, unos 50 min; del apeadero al Palacio Real hay un paseo llano de 10 min por los jardines.",
+  "trayecto_min": 60,
+  "requiere_coche": false,
+  "coste_pp": 17.1,
+  "duracion_min": 300,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "10:00",
+        "hasta": "18:00"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "10:00",
+        "hasta": "18:00"
+      }
+    ]
+  },
+  "temporada": [
+    3,
+    4,
+    5,
+    6,
+    9,
+    10,
+    11
+  ],
+  "ambiente": "exterior",
+  "energia": 1,
+  "plan_tipo": false,
+  "en_casa": false,
+  "url_oficial": "https://www.patrimonionacional.es/visita/palacio-real-de-aranjuez",
+  "revisado_el": "2026-11-29"
+}

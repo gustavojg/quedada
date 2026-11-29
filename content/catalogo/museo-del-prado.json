@@ -1,0 +1,49 @@
+{
+  "id": "museo-del-prado",
+  "nombre": "Museo Nacional del Prado",
+  "tipo": "museo",
+  "intereses": [
+    "cultura",
+    "tranquilo"
+  ],
+  "zona": "Paseo del Arte",
+  "como_llegar": "Desde Sol, metro L2 hasta Banco de España y diez minutos a pie por el Paseo del Prado; también los buses 10, 14, 27 o 34 hasta la parada Museo del Prado.",
+  "trayecto_min": 15,
+  "requiere_coche": false,
+  "coste_pp": 15,
+  "duracion_min": 180,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "10:00",
+        "hasta": "20:00"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "10:00",
+        "hasta": "19:00"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 1,
+  "plan_tipo": false,
+  "en_casa": false,
+  "url_oficial": "https://www.museodelprado.es/visita-el-museo",
+  "revisado_el": "2026-11-29"
+}

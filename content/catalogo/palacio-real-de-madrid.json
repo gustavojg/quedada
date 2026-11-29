@@ -1,0 +1,49 @@
+{
+  "id": "palacio-real-de-madrid",
+  "nombre": "Palacio Real de Madrid",
+  "tipo": "monumento",
+  "intereses": [
+    "cultura",
+    "tranquilo"
+  ],
+  "zona": "Centro",
+  "como_llegar": "Metro Ópera (L2 y L5) a tres minutos a pie; desde Sol también se llega andando por la calle Arenal en un cuarto de hora.",
+  "trayecto_min": 15,
+  "requiere_coche": false,
+  "coste_pp": 18,
+  "duracion_min": 120,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "10:00",
+        "hasta": "18:00"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "10:00",
+        "hasta": "16:00"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 2,
+  "plan_tipo": false,
+  "en_casa": false,
+  "url_oficial": "https://tickets.patrimonionacional.es/es/tickets/palacio-real-de-madrid?city=MAD",
+  "revisado_el": "2026-11-29"
+}

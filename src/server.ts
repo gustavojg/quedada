@@ -8,6 +8,7 @@ import { openDb } from './db.js';
 import { createMailer } from './mailer.js';
 
 const config = loadConfig();
+for (const aviso of config.warnings) console.warn(`aviso: ${aviso}`);
 if (!fs.existsSync(path.join(config.webDir, 'index.html'))) {
   console.warn(`aviso: no hay ${config.webDir}/index.html; ejecuta \`pnpm build\` (solo responde /health y /api)`);
 }

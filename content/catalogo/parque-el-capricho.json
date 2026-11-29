@@ -1,0 +1,50 @@
+{
+  "id": "parque-el-capricho",
+  "nombre": "Parque de El Capricho",
+  "tipo": "parque",
+  "intereses": [
+    "naturaleza",
+    "cultura",
+    "tranquilo"
+  ],
+  "zona": "Barajas",
+  "como_llegar": "Metro El Capricho (L5) y unos minutos andando hasta la entrada del Paseo de la Alameda de Osuna; también buses 101, 105 y 151.",
+  "trayecto_min": 35,
+  "requiere_coche": false,
+  "coste_pp": 0,
+  "duracion_min": 90,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "09:00",
+        "hasta": "18:30"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "09:00",
+        "hasta": "18:30"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "exterior",
+  "energia": 2,
+  "plan_tipo": false,
+  "en_casa": false,
+  "url_oficial": "https://www.esmadrid.com/informacion-turistica/parque-del-capricho",
+  "revisado_el": "2026-11-29"
+}

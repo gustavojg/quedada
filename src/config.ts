@@ -28,13 +28,19 @@ export interface Config {
   mail: { transport: 'file' | 'smtp'; smtpUrl?: string; from: string };
   /** Commit servido (SF_COMMIT, lo inyecta el arranque del staging); null si no se inyecta. */
   commit: string | null;
-  /** LLM_PROVIDER tal cual; `crearProveedor` avisa y cae a scripted si no es `scripted`. */
-  llmProvider: string;
+  /** Motor de los agentes: en el MVP solo `scripted` (PRD §94, ADR 0003); se pasa a `crearProveedor`. */
+  llmProvider: 'scripted';
+  /** Avisos de configuración no fatales (p. ej. LLM_PROVIDER no disponible); el arranque los escribe en el log. */
+  warnings: string[];
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const e = Env.parse(env);
   if (e.MAIL_TRANSPORT === 'smtp' && !e.SMTP_URL) throw new Error('MAIL_TRANSPORT=smtp necesita SMTP_URL');
+  const warnings: string[] = [];
+  if (e.LLM_PROVIDER !== 'scripted') {
+    warnings.push(`LLM_PROVIDER=${e.LLM_PROVIDER} no está disponible en el MVP; se usa scripted`);
+  }
   return {
     host: e.HOST,
     port: e.PORT,
@@ -43,6 +49,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     baseUrl: e.BASE_URL.replace(/\/+$/, ''),
     mail: { transport: e.MAIL_TRANSPORT, smtpUrl: e.SMTP_URL, from: e.MAIL_FROM },
     commit: e.SF_COMMIT?.trim() || null,
-    llmProvider: e.LLM_PROVIDER.trim() || 'scripted',
+    llmProvider: 'scripted',
+    warnings,
   };
 }

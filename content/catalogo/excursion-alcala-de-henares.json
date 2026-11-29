@@ -1,0 +1,50 @@
+{
+  "id": "excursion-alcala-de-henares",
+  "nombre": "Alcalá de Henares: calle Mayor y Casa Natal de Cervantes",
+  "tipo": "excursion",
+  "intereses": [
+    "cultura",
+    "tranquilo",
+    "comida"
+  ],
+  "zona": "Alcalá de Henares",
+  "como_llegar": "Cercanías C-2 o C-7 desde la propia estación de Sol (o Atocha) directo a Alcalá de Henares, unos 40 min; la calle Mayor y la Casa Natal quedan a 10 min a pie de la estación.",
+  "trayecto_min": 50,
+  "requiere_coche": false,
+  "coste_pp": 6.8,
+  "duracion_min": 240,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "10:00",
+        "hasta": "19:00"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "10:00",
+        "hasta": "19:00"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "exterior",
+  "energia": 1,
+  "plan_tipo": false,
+  "en_casa": false,
+  "url_oficial": "https://www.comunidad.madrid/cultura/oferta-cultural-ocio/museo-casa-natal-cervantes",
+  "revisado_el": "2026-11-29"
+}

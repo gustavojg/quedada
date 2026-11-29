@@ -1,0 +1,49 @@
+{
+  "id": "zoo-aquarium-madrid",
+  "nombre": "Zoo Aquarium de Madrid",
+  "tipo": "zoo",
+  "intereses": [
+    "naturaleza",
+    "tranquilo"
+  ],
+  "zona": "Casa de Campo",
+  "como_llegar": "Metro Casa de Campo (L5 y L10) y después unos diez minutos a pie por el parque; también bus 33 hasta la puerta del zoo.",
+  "trayecto_min": 35,
+  "requiere_coche": false,
+  "coste_pp": 29.5,
+  "duracion_min": 240,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "11:00",
+        "hasta": "18:00"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "11:00",
+        "hasta": "18:00"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "exterior",
+  "energia": 2,
+  "plan_tipo": false,
+  "en_casa": false,
+  "url_oficial": "https://www.zoomadrid.com/horarios-y-precios/precios",
+  "revisado_el": "2026-11-29"
+}

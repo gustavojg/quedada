@@ -20,8 +20,10 @@ describe('loadConfig: LLM_PROVIDER', () => {
     expect(loadConfig({}).llmProvider).toBe('scripted');
   });
 
-  it('lee el valor pedido tal cual (el aviso y la caída a scripted son de crearProveedor)', () => {
-    expect(loadConfig({ LLM_PROVIDER: 'ollama' }).llmProvider).toBe('ollama');
+  it('un valor no disponible no lanza y cae a scripted con aviso (la caída la hace loadConfig, ADR 0003)', () => {
+    const c = loadConfig({ LLM_PROVIDER: 'ollama' });
+    expect(c.llmProvider).toBe('scripted');
+    expect(c.warnings.some((w) => w.includes('ollama'))).toBe(true);
   });
 });
 
@@ -41,5 +43,27 @@ describe('loadConfig: valores por defecto y BASE_URL (zod 4)', () => {
 
   it('rechaza un BASE_URL que no es una URL, nombrando el campo', () => {
     expect(() => loadConfig({ BASE_URL: 'no es una url' })).toThrow(/BASE_URL[\s\S]*Invalid URL/);
+  });
+});
+
+describe('loadConfig: LLM_PROVIDER (MVP solo scripted, ADR 0003)', () => {
+  it('sin LLM_PROVIDER usa scripted y no avisa', () => {
+    const c = loadConfig({});
+    expect(c.llmProvider).toBe('scripted');
+    expect(c.warnings).toEqual([]);
+  });
+
+  it('LLM_PROVIDER=scripted usa scripted y no avisa', () => {
+    const c = loadConfig({ LLM_PROVIDER: 'scripted' });
+    expect(c.llmProvider).toBe('scripted');
+    expect(c.warnings).toEqual([]);
+  });
+
+  it('LLM_PROVIDER=ollama cae a scripted y avisa nombrando el valor, sin lanzar', () => {
+    const c = loadConfig({ LLM_PROVIDER: 'ollama' });
+    expect(c.llmProvider).toBe('scripted');
+    expect(c.warnings).toHaveLength(1);
+    expect(c.warnings[0]).toContain('ollama');
+    expect(c.warnings[0]).toContain('scripted');
   });
 });
