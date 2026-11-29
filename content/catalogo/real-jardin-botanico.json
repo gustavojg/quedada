@@ -1,0 +1,49 @@
+{
+  "id": "real-jardin-botanico",
+  "nombre": "Real Jardín Botánico",
+  "tipo": "jardin",
+  "intereses": [
+    "naturaleza",
+    "tranquilo"
+  ],
+  "zona": "Retiro",
+  "como_llegar": "Metro Estación del Arte (L1) o Cercanías Atocha; la entrada de visitantes es la Puerta de Murillo, frente al Prado.",
+  "trayecto_min": 15,
+  "requiere_coche": false,
+  "coste_pp": 4,
+  "duracion_min": 90,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "10:00",
+        "hasta": "18:00"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "10:00",
+        "hasta": "18:00"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "exterior",
+  "energia": 2,
+  "plan_tipo": false,
+  "en_casa": false,
+  "url_oficial": "https://rjb.csic.es/el-jardin/guia-practica/",
+  "revisado_el": "2026-11-29"
+}
