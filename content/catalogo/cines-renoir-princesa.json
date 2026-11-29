@@ -1,0 +1,49 @@
+{
+  "id": "cines-renoir-princesa",
+  "nombre": "Cines Renoir Princesa",
+  "tipo": "cine",
+  "intereses": [
+    "cultura",
+    "tranquilo"
+  ],
+  "zona": "Princesa",
+  "como_llegar": "Metro Plaza de España (L2, L3, L10) o Ventura Rodríguez (L3); el cine está en el arranque de la calle Princesa, a dos minutos a pie.",
+  "trayecto_min": 12,
+  "requiere_coche": false,
+  "coste_pp": 9.8,
+  "duracion_min": 120,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "15:50",
+        "hasta": "22:30"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "15:50",
+        "hasta": "22:30"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 1,
+  "plan_tipo": false,
+  "en_casa": false,
+  "url_oficial": "https://www.cinesrenoir.com/cine/cines-princesa/",
+  "revisado_el": "2026-11-29"
+}
