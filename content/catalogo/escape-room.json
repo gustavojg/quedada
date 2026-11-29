@@ -1,0 +1,49 @@
+{
+  "id": "escape-room",
+  "nombre": "Escape room",
+  "tipo": "escape-room",
+  "intereses": [
+    "fiesta",
+    "cultura"
+  ],
+  "zona": "Centro",
+  "como_llegar": "Los locales de escape room se concentran en el centro: desde Sol llegas en metro en pocas paradas o andando.",
+  "trayecto_min": 15,
+  "requiere_coche": false,
+  "coste_pp": 20,
+  "duracion_min": 75,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "17:00",
+        "hasta": "23:00"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "17:00",
+        "hasta": "23:00"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 2,
+  "plan_tipo": true,
+  "en_casa": false,
+  "busqueda_sugerida": "escape room cerca de mí",
+  "revisado_el": "2026-11-29"
+}

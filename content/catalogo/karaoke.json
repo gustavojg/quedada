@@ -1,0 +1,48 @@
+{
+  "id": "karaoke",
+  "nombre": "Karaoke con cabina privada",
+  "tipo": "karaoke",
+  "intereses": [
+    "fiesta"
+  ],
+  "zona": "Centro",
+  "como_llegar": "Salas de karaoke en el centro y barrios cercanos; desde Sol, metro o paseo corto.",
+  "trayecto_min": 20,
+  "requiere_coche": false,
+  "coste_pp": 12,
+  "duracion_min": 120,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "17:00",
+        "hasta": "23:30"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "17:00",
+        "hasta": "23:30"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 2,
+  "plan_tipo": true,
+  "en_casa": false,
+  "busqueda_sugerida": "karaoke cabina privada cerca de mí",
+  "revisado_el": "2026-11-29"
+}

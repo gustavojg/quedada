@@ -1,0 +1,49 @@
+{
+  "id": "bolera",
+  "nombre": "Partida de bolos",
+  "tipo": "bolera",
+  "intereses": [
+    "deporte",
+    "fiesta"
+  ],
+  "zona": "Varias zonas",
+  "como_llegar": "Boleras en varios barrios y en centros comerciales con metro o cercanías desde Sol.",
+  "trayecto_min": 35,
+  "requiere_coche": false,
+  "coste_pp": 9,
+  "duracion_min": 90,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "11:00",
+        "hasta": "22:00"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "11:00",
+        "hasta": "22:00"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 2,
+  "plan_tipo": true,
+  "en_casa": false,
+  "busqueda_sugerida": "bolera cerca de mí",
+  "revisado_el": "2026-11-29"
+}

@@ -1,0 +1,48 @@
+{
+  "id": "teatro-gran-via",
+  "nombre": "Función de teatro en la Gran Vía",
+  "tipo": "teatro-gran-via",
+  "intereses": [
+    "cultura"
+  ],
+  "zona": "Gran Vía",
+  "como_llegar": "La Gran Vía queda a pocos minutos a pie de Sol, o una parada de metro hasta Callao.",
+  "trayecto_min": 10,
+  "requiere_coche": false,
+  "coste_pp": 25,
+  "duracion_min": 120,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "17:00",
+        "hasta": "22:00"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "17:00",
+        "hasta": "20:30"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 1,
+  "plan_tipo": true,
+  "en_casa": false,
+  "busqueda_sugerida": "cartelera teatro Gran Vía Madrid",
+  "revisado_el": "2026-11-29"
+}
