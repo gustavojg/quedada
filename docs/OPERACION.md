@@ -57,6 +57,7 @@ inyecta el arranque de staging con el commit desplegado.
 | `MAIL_TRANSPORT` | `file` (por defecto, `.eml` en `DATA_DIR/mail`, sin red) o `smtp`. | no |
 | `MAIL_FROM` | Remitente de los correos. | no |
 | `API_URL` | Solo para `pnpm dev`: adónde reenvía Next `/api` y `/health`. | no |
+| `LLM_PROVIDER` | Motor de los agentes; por defecto `scripted`, el único del MVP. `ollama` y `claude-cli` llegan después del MVP; cualquier otro valor arranca con `scripted` y avisa en el log. | no |
 | `SMTP_URL` | Servidor SMTP con credenciales, solo con `MAIL_TRANSPORT=smtp`. | sí (opcional) |
 
 ## Instalación inicial
