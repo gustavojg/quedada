@@ -9,7 +9,15 @@ import { crearLogger, type Logger } from '../log.js';
 import { proximosFines, sabadoPermitido } from '../motor/calendario.js';
 import { crearBus, type Bus } from '../moderador/bus.js';
 import { negociar } from '../moderador/negociacion.js';
-import { actualizarEstado, crearQuedada, eventosDesde, leerQuedada, listarParticipantes, type Evento } from '../quedadas/repo.js';
+import {
+  actualizarEstado,
+  crearQuedada,
+  eventosDesde,
+  leerQuedada,
+  listarParticipantes,
+  quedadasEnEstado,
+  type Evento,
+} from '../quedadas/repo.js';
 
 /**
  * API de quedadas (ARCHITECTURE §5.1): crear (normal y rápida), leer y seguir la negociación por SSE (ADR 0005).
@@ -52,6 +60,8 @@ function lanzar(deps: Deps, fetch: Fetch, catalogo: ReturnType<typeof cargarCata
   const log = logDe(deps);
   let mapa = enCurso.get(deps);
   if (!mapa) enCurso.set(deps, (mapa = new Map()));
+  const yaEnCurso = mapa.get(id);
+  if (yaEnCurso) return yaEnCurso;
   const promesa = negociar({
     db: deps.db,
     bus: busDe(deps),
@@ -79,6 +89,20 @@ function lanzar(deps: Deps, fetch: Fetch, catalogo: ReturnType<typeof cargarCata
     });
   mapa.set(id, promesa);
   return promesa;
+}
+
+/**
+ * Reanuda al arrancar las quedadas en `negociando` (ADR 0005): relanza `negociar` desde el principio de su
+ * versión con su semilla, `max_rondas` y `version_plan`. Por determinismo reproduce los mismos eventos; los ya
+ * guardados se ignoran por PK (`ON CONFLICT DO NOTHING`) y solo se publican los nuevos. La promesa resuelve
+ * cuando todas terminan (el arranque no la espera) y nunca rechaza.
+ */
+export async function reanudarNegociaciones(deps: Deps, fetch: Fetch): Promise<void> {
+  const ids = quedadasEnEstado(deps.db, 'negociando');
+  if (ids.length === 0) return;
+  const catalogo = cargarCatalogo(deps.catalogoDir);
+  logDe(deps).info(`reanudando ${ids.length} negociación(es) pendiente(s)`);
+  await Promise.all(ids.map((id) => lanzar(deps, fetch, catalogo, id)));
 }
 
 type ErrorCampo = { campo: string; motivo: string };

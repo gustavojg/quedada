@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.js';
-import { eventosDesde, leerQuedada, listarParticipantes } from '../quedadas/repo.js';
+import { crearQuedada, eventosDesde, insertarEvento, leerQuedada, listarParticipantes } from '../quedadas/repo.js';
 import { testApp } from '../testing.js';
-import { busDe, esperarNegociacion } from './quedadas.js';
+import { busDe, esperarNegociacion, reanudarNegociaciones } from './quedadas.js';
 
 type EventoSSE = { id: string; event: string; data: string };
 
@@ -218,6 +218,59 @@ describe('GET /api/quedadas/:id/eventos (SSE)', () => {
     await esperarNegociacion(t.deps, id);
     const ids = [...primera, ...segunda].map((e) => Number(e.id));
     expect(ids).toEqual(eventosDesde(t.deps.db, id, 0).map((e) => e.seq));
+  });
+});
+
+describe('reanudar', () => {
+  const PARTICIPANTES = ['lucia', 'marcos', 'dani'];
+  const nueva = (t: ReturnType<typeof testApp>, id: string, estado = 'negociando') => {
+    crearQuedada(t.deps.db, { id, sabado: '2026-01-03', semilla: 4242, maxRondas: 6, rapida: false, now: t.deps.now(), participantes: PARTICIPANTES });
+    if (estado !== 'negociando') t.deps.db.prepare('UPDATE quedada SET estado = ? WHERE id = ?').run(estado, id);
+  };
+
+  it('lleva una quedada a medias al mismo final, con el log idéntico y solo los eventos nuevos a los suscriptores', async () => {
+    // Ejecución completa de referencia con la misma semilla.
+    const ref = testApp();
+    nueva(ref, 'q-ref');
+    await reanudarNegociaciones(ref.deps, (r) => ref.app.fetch(r));
+    const completa = eventosDesde(ref.deps.db, 'q-ref', 0);
+    expect(completa.at(-1)!.tipo).toBe('cierre');
+    const N = 9;
+    expect(completa.length).toBeGreaterThan(N + 5);
+
+    // Instalación «reiniciada» con los primeros N eventos ya escritos.
+    const t = testApp();
+    nueva(t, 'q-ref');
+    nueva(t, 'q-cerrada', 'sin_acuerdo');
+    for (const e of completa.slice(0, N)) insertarEvento(t.deps.db, e);
+    const recibidos: number[] = [];
+    busDe(t.deps).suscribir('q-ref', (e) => recibidos.push(e.seq));
+    await reanudarNegociaciones(t.deps, (r) => t.app.fetch(r));
+
+    const final = eventosDesde(t.deps.db, 'q-ref', 0);
+    expect(final).toEqual(completa);
+    expect(new Set(final.map((e) => e.seq)).size).toBe(final.length);
+    expect(recibidos).toEqual(completa.slice(N).map((e) => e.seq));
+    const [a, b] = [leerQuedada(ref.deps.db, 'q-ref')!, leerQuedada(t.deps.db, 'q-ref')!];
+    expect(b).toMatchObject({ estado: a.estado, motivo_cierre: a.motivo_cierre, version_plan: a.version_plan, plan_final: a.plan_final });
+    // Solo se reanudan las que están en negociando.
+    expect(eventosDesde(t.deps.db, 'q-cerrada', 0)).toEqual([]);
+  });
+
+  it('una quedada ya completa no emite nada nuevo al reanudarla', async () => {
+    const ref = testApp();
+    nueva(ref, 'q1');
+    await reanudarNegociaciones(ref.deps, (r) => ref.app.fetch(r));
+    const t = testApp();
+    nueva(t, 'q1');
+    const completa = eventosDesde(ref.deps.db, 'q1', 0);
+    for (const e of completa) insertarEvento(t.deps.db, e);
+    const recibidos: number[] = [];
+    busDe(t.deps).suscribir('q1', (e) => recibidos.push(e.seq));
+    await reanudarNegociaciones(t.deps, (r) => t.app.fetch(r));
+    expect(recibidos).toEqual([]);
+    expect(eventosDesde(t.deps.db, 'q1', 0)).toEqual(completa);
+    expect(leerQuedada(t.deps.db, 'q1')!.estado).toBe(leerQuedada(ref.deps.db, 'q1')!.estado);
   });
 });
 
