@@ -1,0 +1,44 @@
+{
+  "id": "mercado-de-anton-martin",
+  "nombre": "Mercado de Antón Martín",
+  "tipo": "mercado",
+  "intereses": [
+    "comida",
+    "cultura"
+  ],
+  "zona": "Lavapiés",
+  "como_llegar": "Metro Antón Martín (L1), dos paradas desde Sol, con salida a la calle Santa Isabel frente a la entrada del mercado.",
+  "trayecto_min": 8,
+  "requiere_coche": false,
+  "coste_pp": 0,
+  "duracion_min": 75,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "09:00",
+        "hasta": "23:30"
+      }
+    ],
+    "domingo": []
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 2,
+  "plan_tipo": false,
+  "en_casa": false,
+  "url_oficial": "https://www.mercadoantonmartin.com/",
+  "revisado_el": "2026-11-29"
+}

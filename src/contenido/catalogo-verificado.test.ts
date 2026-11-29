@@ -20,6 +20,12 @@ const IDS_ENTREGADOS = [
   'mercado-de-san-miguel',
   'mercado-de-san-anton',
   'mercado-de-la-cebada',
+  'mercado-de-anton-martin',
+  'matadero-madrid',
+  'parque-el-capricho',
+  'faro-de-moncloa',
+  'excursion-alcala-de-henares',
+  'excursion-aranjuez',
 ];
 
 const CAMPOS = [
