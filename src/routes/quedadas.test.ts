@@ -1,0 +1,236 @@
+import { describe, expect, it } from 'vitest';
+import { loadConfig } from '../config.js';
+import { eventosDesde, leerQuedada, listarParticipantes } from '../quedadas/repo.js';
+import { testApp } from '../testing.js';
+import { busDe, esperarNegociacion } from './quedadas.js';
+
+type EventoSSE = { id: string; event: string; data: string };
+
+/** Lee eventos SSE hasta que `hasta` devuelva true (por defecto, el `cierre`) y cancela la lectura. */
+async function leerSSE(res: Response, hasta: (e: EventoSSE) => boolean = (e) => e.event === 'cierre'): Promise<EventoSSE[]> {
+  const lector = res.body!.getReader();
+  const dec = new TextDecoder();
+  let buf = '';
+  const evs: EventoSSE[] = [];
+  for (;;) {
+    const { value, done } = await lector.read();
+    if (done) return evs;
+    buf += dec.decode(value, { stream: true });
+    let i: number;
+    while ((i = buf.indexOf('\n\n')) >= 0) {
+      const bloque = buf.slice(0, i);
+      buf = buf.slice(i + 2);
+      const e: EventoSSE = { id: '', event: '', data: '' };
+      for (const linea of bloque.split('\n')) {
+        const m = /^(id|event|data): ?(.*)$/.exec(linea);
+        if (m) e[m[1] as keyof EventoSSE] = m[2]!;
+      }
+      if (!e.event) continue;
+      evs.push(e);
+      if (hasta(e)) {
+        await lector.cancel();
+        return evs;
+      }
+    }
+  }
+}
+
+const json = (body: unknown) => ({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+
+async function crear(t: ReturnType<typeof testApp>, body: unknown = { agentes: ['lucia', 'marcos'], sabado: '2026-01-03' }) {
+  const res = await t.app.request('/api/quedadas', json(body));
+  expect(res.status).toBe(201);
+  const { id } = (await res.json()) as { id: string };
+  return id;
+}
+
+describe('POST /api/quedadas', () => {
+  it('201 {id} y la negociación termina en esperando_aprobaciones', async () => {
+    const t = testApp();
+    const id = await crear(t);
+    expect(id).toMatch(/^[A-Za-z0-9_-]{22}$/);
+    await esperarNegociacion(t.deps, id);
+    const q = leerQuedada(t.deps.db, id)!;
+    expect(q).toMatchObject({ estado: 'esperando_aprobaciones', max_rondas: 6, rapida: false, version_plan: 1 });
+    expect(Number.isInteger(q.semilla)).toBe(true);
+    expect(listarParticipantes(t.deps.db, id).map((p) => p.agente_id)).toEqual(['lucia', 'marcos']);
+  });
+
+  it('usa MAX_RONDAS de la config', async () => {
+    const t = testApp({ config: { maxRondas: 3 } });
+    const id = await crear(t);
+    await esperarNegociacion(t.deps, id);
+    expect(leerQuedada(t.deps.db, id)!.max_rondas).toBe(3);
+    expect(Math.max(...eventosDesde(t.deps.db, id, 0).map((e) => e.ronda))).toBeLessThanOrEqual(3);
+  });
+
+  it.each([
+    ['1 agente', { agentes: ['lucia'], sabado: '2026-01-03' }, 'agentes'],
+    ['4 agentes', { agentes: ['lucia', 'marcos', 'ana', 'dani'], sabado: '2026-01-03' }, 'agentes'],
+    ['agentes repetidos', { agentes: ['lucia', 'lucia'], sabado: '2026-01-03' }, 'agentes'],
+    ['agente inexistente', { agentes: ['lucia', 'nadie'], sabado: '2026-01-03' }, 'agentes'],
+    ['sábado pasado', { agentes: ['lucia', 'marcos'], sabado: '2025-12-27' }, 'sabado'],
+    ['no es sábado', { agentes: ['lucia', 'marcos'], sabado: '2026-01-04' }, 'sabado'],
+    ['sin sábado', { agentes: ['lucia', 'marcos'] }, 'sabado'],
+  ])('%s → 422 con el campo', async (_caso, body, campo) => {
+    const t = testApp();
+    const res = await t.app.request('/api/quedadas', json(body));
+    expect(res.status).toBe(422);
+    const errores = (await res.json()) as { campo: string; motivo: string }[];
+    expect(errores.map((e) => e.campo)).toContain(campo);
+    expect(errores.every((e) => typeof e.motivo === 'string' && e.motivo.length > 0)).toBe(true);
+    expect((t.deps.db.prepare('SELECT COUNT(*) AS n FROM quedada').get() as { n: number }).n).toBe(0);
+  });
+
+  it('cuerpo que no es JSON → 422', async () => {
+    const t = testApp();
+    const res = await t.app.request('/api/quedadas', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{' });
+    expect(res.status).toBe(422);
+  });
+
+  it('si la negociación falla: log.warn sin datos sensibles y estado cancelada', async () => {
+    const t = testApp();
+    // Un secreto A2A corrupto hace que negociar rechace.
+    t.deps.db.prepare("UPDATE meta SET value = 'secreto-corrupto' WHERE key = 'a2a_secret'").run();
+    t.deps.db.prepare("INSERT OR IGNORE INTO meta (key, value) VALUES ('a2a_secret', 'secreto-corrupto')").run();
+    const id = await crear(t);
+    await esperarNegociacion(t.deps, id);
+    expect(leerQuedada(t.deps.db, id)!.estado).toBe('cancelada');
+    const avisos = t.lineas.filter((l) => (JSON.parse(l) as { nivel?: string }).nivel === 'warn');
+    expect(avisos.length).toBeGreaterThan(0);
+    expect(t.lineas.join('\n')).not.toContain('secreto-corrupto');
+  });
+});
+
+describe('POST /api/quedadas/rapida', () => {
+  it('crea Lucía, Marcos y Dani para el próximo finde con rapida=1', async () => {
+    const t = testApp();
+    const res = await t.app.request('/api/quedadas/rapida', { method: 'POST' });
+    expect(res.status).toBe(201);
+    const { id } = (await res.json()) as { id: string };
+    await esperarNegociacion(t.deps, id);
+    const q = leerQuedada(t.deps.db, id)!;
+    expect(q).toMatchObject({ rapida: true, sabado: '2026-01-03', estado: 'esperando_aprobaciones' });
+    expect(listarParticipantes(t.deps.db, id).map((p) => p.agente_id)).toEqual(['lucia', 'marcos', 'dani']);
+  });
+});
+
+describe('GET /api/quedadas/:id', () => {
+  it('trae estado, plan y participantes con nombre, avatar y color, sin preferencias ni persona', async () => {
+    const t = testApp();
+    const id = await crear(t, { agentes: ['lucia', 'marcos', 'dani'], sabado: '2026-01-03' });
+    await esperarNegociacion(t.deps, id);
+    const res = await t.app.request(`/api/quedadas/${id}`);
+    expect(res.status).toBe(200);
+    const cuerpo = (await res.json()) as Record<string, unknown>;
+    expect(cuerpo).toMatchObject({
+      id,
+      estado: 'esperando_aprobaciones',
+      version_plan: 1,
+      reaperturas: 0,
+      rapida: false,
+      puede_votar_en_mesa: true,
+      participantes: [
+        { agente_id: 'lucia', nombre: 'Lucía', avatar: 'lucia', color: '#A86F00', orden: 0, local: true, temporales: [] },
+        { agente_id: 'marcos', nombre: 'Marcos', avatar: 'marcos', orden: 1 },
+        { agente_id: 'dani', nombre: 'Dani', avatar: 'dani', orden: 2 },
+      ],
+    });
+    expect(['acuerdo', 'votacion']).toContain(cuerpo.motivo_cierre);
+    expect(cuerpo.plan_final).toMatchObject({ plan_id: expect.any(String) });
+    const texto = JSON.stringify(cuerpo);
+    for (const prohibido of ['preferencias', 'persona_json', 'presupuesto', 'lineas_rojas', 'franjas', 'terquedad', 'token'])
+      expect(texto).not.toContain(prohibido);
+  });
+
+  it('puede_votar_en_mesa es false con MESA_APRUEBA=off', async () => {
+    const t = testApp({ config: { mesaAprueba: false } });
+    const id = await crear(t);
+    await esperarNegociacion(t.deps, id);
+    expect(((await (await t.app.request(`/api/quedadas/${id}`)).json()) as { puede_votar_en_mesa: boolean }).puede_votar_en_mesa).toBe(false);
+  });
+
+  it('404 si no existe, también el SSE', async () => {
+    const t = testApp();
+    expect((await t.app.request('/api/quedadas/no-existe')).status).toBe(404);
+    expect((await t.app.request('/api/quedadas/no-existe/eventos')).status).toBe(404);
+  });
+});
+
+describe('GET /api/quedadas/:id/eventos (SSE)', () => {
+  async function terminada() {
+    const t = testApp();
+    const id = await crear(t);
+    await esperarNegociacion(t.deps, id);
+    return { t, id, total: eventosDesde(t.deps.db, id, 0) };
+  }
+
+  it('completo desde cero: id = seq, event = tipo, data = evento, sin duplicados', async () => {
+    const { t, id, total } = await terminada();
+    const res = await t.app.request(`/api/quedadas/${id}/eventos`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toContain('text/event-stream');
+    const evs = await leerSSE(res);
+    expect(evs.map((e) => Number(e.id))).toEqual(total.map((e) => e.seq));
+    expect(evs.map((e) => e.event)).toEqual(total.map((e) => e.tipo));
+    const datos = JSON.parse(evs[1]!.data) as { seq: number; payload: unknown };
+    expect(datos.seq).toBe(2);
+    expect(datos.payload).toEqual(total[1]!.payload);
+    expect(evs.map((e) => e.data).join('\n')).not.toContain('persona_json');
+  });
+
+  it('con Last-Event-ID: N reenvía solo seq > N', async () => {
+    const { t, id, total } = await terminada();
+    const res = await t.app.request(`/api/quedadas/${id}/eventos`, { headers: { 'Last-Event-ID': '5' } });
+    const evs = await leerSSE(res);
+    expect(evs.map((e) => Number(e.id))).toEqual(total.filter((e) => e.seq > 5).map((e) => e.seq));
+  });
+
+  it('con ?desde=N, que manda sobre Last-Event-ID', async () => {
+    const { t, id, total } = await terminada();
+    const evs = await leerSSE(await t.app.request(`/api/quedadas/${id}/eventos?desde=8`));
+    expect(evs.map((e) => Number(e.id))).toEqual(total.filter((e) => e.seq > 8).map((e) => e.seq));
+    const ambos = await leerSSE(await t.app.request(`/api/quedadas/${id}/eventos?desde=3`, { headers: { 'Last-Event-ID': '9' } }));
+    expect(ambos.map((e) => Number(e.id))).toEqual(total.filter((e) => e.seq > 3).map((e) => e.seq));
+  });
+
+  it('evento en directo mientras corre, sin huecos ni duplicados, y se desuscribe al cerrar', async () => {
+    const t = testApp({ config: { turnoPausaMs: 15 } });
+    const id = await crear(t);
+    const res = await t.app.request(`/api/quedadas/${id}/eventos`);
+    const alConectar = eventosDesde(t.deps.db, id, 0).length;
+    const evs = await leerSSE(res);
+    await esperarNegociacion(t.deps, id);
+    const total = eventosDesde(t.deps.db, id, 0);
+    expect(alConectar).toBeLessThan(total.length);
+    expect(evs.map((e) => Number(e.id))).toEqual(total.map((e) => e.seq));
+    expect(new Set(evs.map((e) => e.id)).size).toBe(evs.length);
+    await new Promise((ok) => setTimeout(ok, 10));
+    expect(busDe(t.deps).suscriptores(id)).toBe(0);
+  });
+
+  it('reconexión a mitad con Last-Event-ID: la unión no tiene huecos ni duplicados', async () => {
+    const t = testApp({ config: { turnoPausaMs: 10 } });
+    const id = await crear(t);
+    const primera = await leerSSE(await t.app.request(`/api/quedadas/${id}/eventos`), (e) => Number(e.id) >= 4);
+    const ultimo = primera.at(-1)!.id;
+    const segunda = await leerSSE(await t.app.request(`/api/quedadas/${id}/eventos`, { headers: { 'Last-Event-ID': ultimo } }));
+    await esperarNegociacion(t.deps, id);
+    const ids = [...primera, ...segunda].map((e) => Number(e.id));
+    expect(ids).toEqual(eventosDesde(t.deps.db, id, 0).map((e) => e.seq));
+  });
+});
+
+describe('avisos de configuración por el logger', () => {
+  it('LLM_PROVIDER=ollama: arranca con scripted y deja un aviso en las líneas del logger', () => {
+    const cfg = loadConfig({ LLM_PROVIDER: 'ollama' });
+    const t = testApp({ config: { llmProvider: cfg.llmProvider, warnings: cfg.warnings } });
+    const avisos = t.lineas.map((l) => JSON.parse(l) as { nivel?: string; msg?: string }).filter((l) => l.nivel === 'warn');
+    expect(avisos.some((a) => a.msg?.includes('ollama'))).toBe(true);
+  });
+
+  it('el aviso de crearProveedor va por el logger, no por console.warn', () => {
+    const t = testApp({ config: { llmProvider: 'ollama' as 'scripted' } });
+    expect(t.lineas.some((l) => l.includes('warn') && l.includes('ollama'))).toBe(true);
+  });
+});

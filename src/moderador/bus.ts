@@ -9,6 +9,8 @@ export interface Bus {
   /** Devuelve la función para desuscribirse. */
   suscribir(quedadaId: string, fn: (ev: Evento) => void): () => void;
   publicar(ev: Evento): void;
+  /** Suscriptores activos de una quedada (para comprobar que el SSE se desuscribe). */
+  suscriptores(quedadaId: string): number;
 }
 
 export function crearBus(): Bus {
@@ -25,6 +27,7 @@ export function crearBus(): Bus {
         if (set.size === 0 && subs.get(quedadaId) === set) subs.delete(quedadaId);
       };
     },
+    suscriptores: (quedadaId) => subs.get(quedadaId)?.size ?? 0,
     publicar(ev) {
       for (const fn of [...(subs.get(ev.quedada_id) ?? [])]) {
         try {
