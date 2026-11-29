@@ -2,6 +2,7 @@ import { Hono, type Context } from 'hono';
 import type { DatabaseSync } from 'node:sqlite';
 import type { Config } from './config.js';
 import { a2aRoutes } from './a2a/servidor.js';
+import { crearLogger, type Logger } from './log.js';
 import { cargarCatalogo, cargarPersonas, cargarVoces } from './contenido/cargar.js';
 import { sembrarPersonas } from './contenido/sembrar.js';
 import { securityHeaders } from './security-headers.js';
@@ -14,7 +15,9 @@ export interface Deps {
   now: () => Date;
   /** IP del cliente (en el servidor, getConnInfo); para límites de envío y auditoría. */
   clientIp: (c: Context) => string;
-  config: Pick<Config, 'webDir' | 'baseUrl' | 'llmProvider'>;
+  config: Pick<Config, 'webDir' | 'baseUrl' | 'llmProvider' | 'maxRondas' | 'turnoPausaMs' | 'turnoTimeoutMs' | 'mesaAprueba'>;
+  /** Logger de peticiones y avisos (src/log.ts); por defecto, a consola. */
+  log?: Logger;
   /** Commit servido, inyectado por el arranque (SF_COMMIT vía loadConfig); /health lo devuelve. */
   commit?: string | null;
   /** Directorio del catálogo; por defecto `content/catalogo`. Los tests pasan uno temporal. */
@@ -23,6 +26,10 @@ export interface Deps {
 
 export function createApp(deps: Deps): Hono {
   const app = new Hono();
+  const log = deps.log ?? crearLogger();
+
+  // Primero el log, para que cubra todas las peticiones (patrón de ruta, estado y ms; nada más).
+  app.use('*', log.middleware);
 
   // Antes de las rutas, para que cubra /api, /health, la web y los 404. HSTS solo si se sirve por https.
   const https = deps.config.baseUrl.startsWith('https://');
