@@ -205,7 +205,7 @@ describe('Temporal', () => {
  * producto es 40; los 6 verificados restantes están en el `followup` (ver `docs/catalog-verification.md`). Subir
  * a 36 al añadirlos; no bajar de 30.
  */
-const MIN_CATALOGO = 30;
+const MIN_CATALOGO = 36;
 
 describe('catálogo real', () => {
   const planes = cargarCatalogo();
