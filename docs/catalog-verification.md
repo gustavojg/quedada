@@ -1,6 +1,6 @@
 # Verificación del catálogo
 
-Registro de fecha y fuente de cada plan de `content/catalogo/`. Los datos de los planes con web oficial los verificó la persona el 2026-11-29 en las webs oficiales (ver `docs/catalog-verificado.json`). El mínimo de planes es provisional (30; objetivo del producto: 40): faltan 6 planes verificados por incorporar (c32, c34–c38, ver «Pendientes de verificar»).
+Registro de fecha y fuente de cada plan de `content/catalogo/`. Los datos de los planes con web oficial los verificó la persona el 2026-11-29 en las webs oficiales (ver `docs/catalog-verificado.json`). El mínimo de planes es provisional (36; objetivo del producto: 40) y ya no quedan planes pendientes de verificar.
 
 ## Planes del catálogo
 
@@ -10,7 +10,10 @@ Registro de fecha y fuente de cada plan de `content/catalogo/`. Los datos de los
 | bolera | c46 | 2026-11-29 | plan tipo: búsqueda sugerida | precio y horario orientativos |
 | cafe-juegos-mesa | c45 | 2026-11-29 | plan tipo: búsqueda sugerida | precio y horario orientativos |
 | cata-vermut | c49 | 2026-11-29 | plan tipo: búsqueda sugerida | precio y horario orientativos |
+| cines-renoir-princesa | c36 | 2026-11-29 | https://www.cinesrenoir.com/cine/cines-princesa/precios-promociones/ | Tarifa de fin de semana en taquilla 9,80 €; laboral 8,50 €, día del espectador 5,50 €. Horario según primera y última sesión de la cartelera del domingo; varía con la programación. |
+| cines-verdi-madrid | c35 | 2026-11-29 | https://madrid.cines-verdi.com/precios | Entrada general de fin de semana 10 € (gestión incluida); laborables 8,50 €, lunes 5,90 €, matinal 7 €. Horas según sesiones de la cartelera, cambian cada semana. Versión original subtitulada. |
 | cocinar-juntos | c40 | 2026-11-29 | plan en casa: estimación propia | precio y horario orientativos |
+| el-rastro | c38 | 2026-11-29 | https://www.esmadrid.com/que-hacer-en-el-rastro | Solo domingos y festivos, 9:00-15:00 según esMadrid. Gratuito; gasto típico 5-15 € (estimación propia). Menos puestos con frío o lluvia. |
 | escape-room | c43 | 2026-11-29 | plan tipo: búsqueda sugerida | precio y horario orientativos |
 | excursion-alcala-de-henares | c24 | 2026-11-29 | https://www.renfe.com/es/es/cercanias/cercanias-madrid/tarifas/billetes https://www.crtm.es/billetes-y-tarifas_old/billetes-y-abonos/cercanias-ferroviarias/?idPestana=3 https://www.comunidad.madrid/node/6316 | Cercanías sencillo 3,40 € x2 (5 zonas) = 6,80 €; museo gratuito. Casa Natal: sábados, domingos y festivos 10:00-19:00, última visita 18:30; cerrado lunes y festivos señalados. |
 | excursion-aranjuez | c25 | 2026-11-29 | https://www.renfe.com/es/es/cercanias/cercanias-madrid/tarifas/billetes https://www.crtm.es/billetes-y-tarifas_old/billetes-y-abonos/cercanias-ferroviarias/?idPestana=3 https://tickets.patrimonionacional.es/en/tickets/palacio-aranjuez | Cercanías sencillo 4,05 € x2 (6 zonas) = 8,10 € + entrada básica del palacio 9 € = 17,10 €. Palacio oct-mar martes a domingo 10-18, abr-sep 10-19; taquilla cierra una hora antes; lunes cerrado. Mejor en primavera y otoño. |
@@ -34,21 +37,11 @@ Registro de fecha y fuente de cada plan de `content/catalogo/`. Los datos de los
 | real-jardin-botanico | c08 | 2026-11-29 | https://rjb.csic.es/el-jardin/guia-practica/ | Horario de noviembre-diciembre 10:00-18:00; cierre varía por mes (hasta 21:00 en verano); taquillas cierran 30 min antes. General 4 €, reducida 1 €, martes gratis 10:00-13:30. Cierra 25 dic y 1 ene. |
 | rocodromo | c48 | 2026-11-29 | plan tipo: búsqueda sugerida | precio y horario orientativos |
 | taller-ceramica | c50 | 2026-11-29 | plan tipo: búsqueda sugerida | precio y horario orientativos |
+| teatro-espanol | c37 | 2026-11-29 | https://www.teatroespanol.es/yerma | Precio variable por obra (6-23 € en la temporada en curso); 16 € es una media orientativa. Funciones de tarde a las 19:00-19:30; sin programación habitual en julio y agosto. Descuentos martes y miércoles. |
 | teatro-gran-via | c47 | 2026-11-29 | plan tipo: búsqueda sugerida | precio y horario orientativos |
 | templo-de-debod | c10 | 2026-11-29 | https://www.esmadrid.com/node/69340 | Gratuito; reserva recomendada para el interior (aforo reducido); jardines de acceso libre. Invierno martes a domingo 10:00-20:00; del 15 jun al 15 sep 10:00-19:00. Cierra lunes y festivos señalados. Ideal al atardecer. |
-
-## Pendientes de verificar
-
-Verificados en `docs/catalog-verificado.json` pero aún sin fichero en `content/catalogo/` (siguiente entrega).
-
-| candidato | motivo |
-|---|---|
-| c32 | sin acceso a la fuente oficial al construir; verificar URL, precio, horario y temporada contra la web oficial y registrar la fecha |
-| c34 | sin acceso a la fuente oficial al construir; verificar URL, precio, horario y temporada contra la web oficial y registrar la fecha |
-| c35 | sin acceso a la fuente oficial al construir; verificar URL, precio, horario y temporada contra la web oficial y registrar la fecha |
-| c36 | sin acceso a la fuente oficial al construir; verificar URL, precio, horario y temporada contra la web oficial y registrar la fecha |
-| c37 | sin acceso a la fuente oficial al construir; verificar URL, precio, horario y temporada contra la web oficial y registrar la fecha |
-| c38 | sin acceso a la fuente oficial al construir; verificar URL, precio, horario y temporada contra la web oficial y registrar la fecha |
+| tour-bernabeu | c34 | 2026-11-29 | https://ticketstourbernabeu.realmadrid.com/es/511-web-individual/8626-classic-tour-bernabeu/info | Classic Tour desde 37 € online (precio dinámico por fecha). Lunes-sábado 9:00-18:30, domingos 9:30-18:00 (última entrada). Cierra 1 ene y 25 dic; en día de partido, acceso limitado y sin vestuarios. |
+| zoo-aquarium-madrid | c32 | 2026-11-29 | https://www.zoomadrid.com/horarios-y-precios/horarios | Tarifa general en taquilla 29,50 € (online con fecha desde 19,90 €). Horario de fin de semana en invierno 11:00-18:00; cambia por temporada (calendario oficial). El acceso cierra una hora antes. |
 
 ## Fuera por trayecto
 
@@ -80,6 +73,6 @@ La fuente oficial no respondió o no publica el dato: no entran en el catálogo.
 
 ## Ajustes
 
-- Ningún valor de `docs/catalog-verificado.json` hubo que tocar para validar con `Plan`: los 18 ficheros copian los datos sin redondeos.
+- Ningún valor de `docs/catalog-verificado.json` hubo que tocar para validar con `Plan`: los 24 ficheros copian los datos sin redondeos.
 - Mercado de San Miguel: el JSON de docs ya trae el cierre como «23:59» (recorte por el esquema de horas); se copia tal cual.
 - `zona` no viene en el JSON de docs: se toma de la columna zona de `docs/catalog-candidates.md`. Conviene que la persona la revise.

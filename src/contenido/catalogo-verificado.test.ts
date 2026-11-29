@@ -26,6 +26,12 @@ const IDS_ENTREGADOS = [
   'faro-de-moncloa',
   'excursion-alcala-de-henares',
   'excursion-aranjuez',
+  'zoo-aquarium-madrid',
+  'tour-bernabeu',
+  'cines-verdi-madrid',
+  'cines-renoir-princesa',
+  'teatro-espanol',
+  'el-rastro',
 ];
 
 const CAMPOS = [

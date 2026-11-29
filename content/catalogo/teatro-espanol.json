@@ -1,0 +1,47 @@
+{
+  "id": "teatro-espanol",
+  "nombre": "Teatro Español",
+  "tipo": "teatro",
+  "intereses": [
+    "cultura",
+    "tranquilo"
+  ],
+  "zona": "Huertas",
+  "como_llegar": "Metro Sol (L1, L2, L3) o Sevilla (L2); se baja por la calle del Príncipe hasta la plaza de Santa Ana en unos cinco minutos a pie.",
+  "trayecto_min": 8,
+  "requiere_coche": false,
+  "coste_pp": 16,
+  "duracion_min": 90,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "19:00",
+        "hasta": "21:00"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "19:00",
+        "hasta": "21:00"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 1,
+  "plan_tipo": false,
+  "en_casa": false,
+  "url_oficial": "https://www.teatroespanol.es/",
+  "revisado_el": "2026-11-29"
+}

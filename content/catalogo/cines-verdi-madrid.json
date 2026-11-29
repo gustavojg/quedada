@@ -1,0 +1,49 @@
+{
+  "id": "cines-verdi-madrid",
+  "nombre": "Cines Verdi Madrid",
+  "tipo": "cine",
+  "intereses": [
+    "cultura",
+    "tranquilo"
+  ],
+  "zona": "Malasaña",
+  "como_llegar": "Metro Quevedo (L2, directo desde Sol) o Canal (L2 y L7); el cine está en Bravo Murillo 28, en Chamberí.",
+  "trayecto_min": 15,
+  "requiere_coche": false,
+  "coste_pp": 10,
+  "duracion_min": 120,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "11:30",
+        "hasta": "22:45"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "11:30",
+        "hasta": "22:45"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 1,
+  "plan_tipo": false,
+  "en_casa": false,
+  "url_oficial": "https://madrid.cines-verdi.com/precios",
+  "revisado_el": "2026-11-29"
+}
