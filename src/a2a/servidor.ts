@@ -13,9 +13,13 @@ import { LegacyJsonRpcTransportHandler } from '@a2a-js/sdk/compat/v0_3/server';
 import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import type { Deps } from '../app.js';
-import { Personalidad } from '../contenido/esquemas.js';
+import { decidirTurno } from '../agentes/cerebro.js';
+import { crearProveedor, type Proveedor } from '../agentes/proveedores/index.js';
+import { cargarCatalogo, cargarVoces } from '../contenido/cargar.js';
+import { Personalidad, Preferencias, type Persona, type Plan } from '../contenido/esquemas.js';
+import { mulberry32 } from '../motor/prng.js';
 import { construirCard, construirCardSdk } from './card.js';
-import { LIMITE_CUERPO } from './mensajes.js';
+import { leerTurno, LIMITE_CUERPO, Respuesta } from './mensajes.js';
 import { verificarToken } from './tokens.js';
 
 /**
@@ -27,29 +31,51 @@ import { verificarToken } from './tokens.js';
  */
 
 export { LIMITE_CUERPO };
-/** Texto fijo del spike: el proveedor de voz/decisión llega en el corte 1. */
-export const RESPUESTA_FIJA = 'Recibido. Estoy pensando mi propuesta.';
 
 const usuarioModerador: User = { isAuthenticated: true, userName: 'moderador' };
 
-/** Ejecutor mínimo: responde a cada turno con un mensaje de texto fijo (sin tarea). */
-const ejecutorFijo: AgentExecutor = {
-  async execute(ctx, bus) {
-    const respuesta: Message = {
-      messageId: randomUUID(),
-      contextId: ctx.contextId,
-      taskId: '',
-      role: Role.ROLE_AGENT,
-      parts: [{ content: { $case: 'text', value: RESPUESTA_FIJA }, metadata: undefined, filename: '', mediaType: 'text/plain' }],
-      metadata: undefined,
-      extensions: [],
-      referenceTaskIds: [],
-    };
-    bus.publish({ kind: 'message', data: respuesta });
-    bus.finished();
-  },
-  async cancelTask() {},
-};
+/** Lo que el ejecutor deja al handler: si falló, el handler sustituye la respuesta del SDK por un error. */
+type Estado = { fallo: null | 'turno' | 'interno' };
+
+/**
+ * Ejecutor de una petición: lee el Turno (JSON en la primera parte de texto), decide con el cerebro y publica
+ * la Respuesta validada como un único mensaje de texto. Nunca lanza (el SDK registraría el error con el
+ * contenido): un fallo se anota en `estado` y el handler responde el error JSON-RPC sin eco del contenido.
+ */
+function crearEjecutor(persona: Persona, catalogo: Plan[], proveedor: Proveedor, estado: Estado): AgentExecutor {
+  return {
+    async execute(ctx, bus) {
+      let texto = '';
+      try {
+        const parte = ctx.userMessage.parts[0]?.content;
+        const leido = parte?.$case === 'text' ? leerTurno(parte.value) : null;
+        if (!leido?.ok) estado.fallo = 'turno';
+        else {
+          const { turno } = leido;
+          const prng = mulberry32(turno.semilla + turno.ronda);
+          const r = Respuesta.safeParse(decidirTurno({ turno, persona, catalogo, proveedor, prng }));
+          if (r.success) texto = JSON.stringify(r.data);
+          else estado.fallo = 'interno';
+        }
+      } catch {
+        estado.fallo = 'interno';
+      }
+      const respuesta: Message = {
+        messageId: randomUUID(),
+        contextId: ctx.contextId,
+        taskId: '',
+        role: Role.ROLE_AGENT,
+        parts: [{ content: { $case: 'text', value: texto }, metadata: undefined, filename: '', mediaType: 'application/json' }],
+        metadata: undefined,
+        extensions: [],
+        referenceTaskIds: [],
+      };
+      bus.publish({ kind: 'message', data: respuesta });
+      bus.finished();
+    },
+    async cancelTask() {},
+  };
+}
 
 type ErrorRpc = { jsonrpc: '2.0'; id: null; error: { code: number; message: string } };
 const errorRpc = (code: number, message: string): ErrorRpc => ({ jsonrpc: '2.0', id: null, error: { code, message } });
@@ -67,9 +93,25 @@ function leerPersonalidad(deps: Deps, id: string) {
   return Personalidad.parse(JSON.parse(fila.personalidad_json));
 }
 
+/** Fila completa del agente como Persona; null si no existe, lanza si está corrupta. */
+function leerPersona(deps: Deps, id: string): Persona | null {
+  const fila = deps.db.prepare('SELECT personalidad_json, preferencias_json FROM agente WHERE id = ?').get(id) as
+    | { personalidad_json: string; preferencias_json: string }
+    | undefined;
+  if (!fila) return null;
+  return {
+    id,
+    personalidad: Personalidad.parse(JSON.parse(fila.personalidad_json)),
+    preferencias: Preferencias.parse(JSON.parse(fila.preferencias_json)),
+  };
+}
+
 export function a2aRoutes(deps: Deps): Hono {
   const app = new Hono();
   const tareas = new InMemoryTaskStore();
+  // Una sola vez por app: un catálogo o unas voces rotas impiden arrancar.
+  const catalogo = cargarCatalogo(deps.catalogoDir);
+  const proveedor = crearProveedor(deps.config.llmProvider, console.warn, cargarVoces());
 
   app.get('/:id/.well-known/agent-card.json', (c) => {
     const id = c.req.param('id');
@@ -92,8 +134,9 @@ export function a2aRoutes(deps: Deps): Hono {
     }),
     async (c) => {
       const id = c.req.param('id');
-      const personalidad = leerPersonalidad(deps, id);
-      if (!personalidad) return noAutorizado(c);
+      const persona = leerPersona(deps, id);
+      if (!persona) return noAutorizado(c);
+      const { personalidad } = persona;
 
       let cuerpo: Record<string, unknown>;
       try {
@@ -106,15 +149,22 @@ export function a2aRoutes(deps: Deps): Hono {
 
       const version = c.req.header(A2A_VERSION_HEADER) || '0.3';
       const card = construirCardSdk({ id, personalidad }, deps.config.baseUrl);
-      const handler = new DefaultRequestHandler(card, tareas, ejecutorFijo);
+      const estado: Estado = { fallo: null };
+      const handler = new DefaultRequestHandler(card, tareas, crearEjecutor(persona, catalogo, proveedor, estado));
       const idPeticion = (cuerpo.id ?? null) as string | number | null;
       // Solo la versión pedida llega al contexto del SDK: ni Authorization ni el resto de cabeceras.
       const contexto = new ServerCallContext({ user: usuarioModerador, requestedVersion: version });
+      // Si el ejecutor falló, la respuesta del SDK se descarta: error JSON-RPC sin eco del contenido.
+      const responder = (respuesta: unknown) => {
+        if (estado.fallo === 'turno') return c.json({ jsonrpc: '2.0', id: idPeticion, error: { code: -32602, message: 'Turno no válido' } });
+        if (estado.fallo === 'interno') return c.json({ jsonrpc: '2.0', id: idPeticion, error: { code: -32603, message: 'Error interno' } });
+        return c.json(respuesta);
+      };
 
       if (version === '0.3') {
         const respuesta = await new LegacyJsonRpcTransportHandler(handler).handle(cuerpo, contexto);
         if (Symbol.asyncIterator in respuesta) return c.json({ ...errorRpc(-32004, 'Streaming no soportado'), id: idPeticion });
-        return c.json(respuesta);
+        return responder(respuesta);
       }
       try {
         validateVersion(version, card, 'JSONRPC');
@@ -123,7 +173,7 @@ export function a2aRoutes(deps: Deps): Hono {
       }
       const respuesta = await new JsonRpcTransportHandler(handler).handle(cuerpo, contexto);
       if (Symbol.asyncIterator in respuesta) return c.json({ ...errorRpc(-32004, 'Streaming no soportado'), id: idPeticion });
-      return c.json(respuesta);
+      return responder(respuesta);
     },
   );
 

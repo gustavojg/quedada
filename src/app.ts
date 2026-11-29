@@ -16,7 +16,7 @@ export interface Deps {
   now: () => Date;
   /** IP del cliente (en el servidor, getConnInfo); para límites de envío y auditoría. */
   clientIp: (c: Context) => string;
-  config: Pick<Config, 'webDir' | 'baseUrl'>;
+  config: Pick<Config, 'webDir' | 'baseUrl' | 'llmProvider'>;
   /** Commit servido, inyectado por el arranque (SF_COMMIT vía loadConfig); /health lo devuelve. */
   commit?: string | null;
   /** Directorio del catálogo; por defecto `content/catalogo`. Los tests pasan uno temporal. */
