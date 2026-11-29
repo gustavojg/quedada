@@ -49,6 +49,43 @@ function restar(tramos: Tramo[], quitar: Tramo): Tramo[] {
 
 const DIA_TEXTO: Record<Dia, string> = { sabado: 'sábado', domingo: 'domingo' };
 
+/**
+ * Texto breve de lo que impone una categoría a una persona, con el valor de su línea roja o temporal
+ * («coste máx. 10 €», «solo exterior»…). Lo usa el resumen de `factibilidad.ts`.
+ */
+export function textoCategoria(categoria: Categoria, prefs: Preferencias, temporales: Temporal[] = []): string {
+  const lr = prefs.lineas_rojas;
+  const min = (xs: number[]) => num(Math.min(...xs));
+  switch (categoria) {
+    case 'distancia_max':
+      return `trayecto máx. ${min(lr.flatMap((l) => (l.tipo === 'distancia_max' ? [l.minutos] : [])))} min`;
+    case 'sin_coche':
+      return 'sin coche';
+    case 'tipos_excluidos':
+      return `sin ${[...new Set(lr.flatMap((l) => (l.tipo === 'tipos_excluidos' ? l.tipos : [])))].join(', ')}`;
+    case 'coste_max':
+      return `coste máx. ${min(lr.flatMap((l) => (l.tipo === 'coste_max' ? [l.euros] : [])))} €`;
+    case 'ambiente_obligatorio': {
+      const l = lr.find((x) => x.tipo === 'ambiente_obligatorio');
+      return `solo ${l && l.tipo === 'ambiente_obligatorio' ? l.ambiente : 'un ambiente'}`;
+    }
+    case 'presupuesto':
+      return `presupuesto ${num(prefs.presupuesto_max)} €`;
+    case 'franja':
+      return 'franjas';
+    case 'temporal_excluir_opcion':
+      return 'no ese plan/hora';
+    case 'temporal_coste':
+      return `hoy máx. ${min(temporales.flatMap((t) => (t.tipo === 'coste_max' ? [t.euros] : [])))} €`;
+    case 'temporal_trayecto':
+      return `hoy trayecto máx. ${min(temporales.flatMap((t) => (t.tipo === 'trayecto_max' ? [t.minutos] : [])))} min`;
+    case 'temporal_franja':
+      return 'hoy sin ese tramo';
+    case 'temporal_tipo':
+      return `hoy sin ${[...new Set(temporales.flatMap((t) => (t.tipo === 'excluir_tipo' ? [t.tipo_plan] : [])))].join(', ')}`;
+  }
+}
+
 /** Comprueba la opción contra las preferencias y temporales de UNA persona. Devuelve todas las violaciones. */
 export function cumple(opcion: Opcion, prefs: Preferencias, temporales: Temporal[] = []): Resultado {
   const { plan, dia, inicio } = opcion;
