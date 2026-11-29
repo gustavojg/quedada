@@ -164,6 +164,12 @@ export function eventosDesde(db: DatabaseSync, quedadaId: string, desde: number)
   return filas.map(({ payload_json, ...e }) => ({ ...e, payload: JSON.parse(payload_json) as unknown }));
 }
 
+/** `token_version` vigente del agente (1 si ya no existe: el agente responderá 401). */
+export function versionToken(db: DatabaseSync, agenteId: string): number {
+  const f = db.prepare('SELECT token_version FROM agente WHERE id = ?').get(agenteId) as { token_version: number } | undefined;
+  return f?.token_version ?? 1;
+}
+
 /** Mayor `seq` de los eventos de versiones anteriores a `version` (0 si no hay): base de la negociación. */
 export function ultimoSeqAntesDe(db: DatabaseSync, quedadaId: string, version: number): number {
   const f = db
