@@ -15,6 +15,7 @@ const Env = z.object({
   SMTP_URL: z.string().optional(),
   MAIL_FROM: z.string().default('quedada <no-reply@localhost>'),
   SF_COMMIT: z.string().optional(),
+  /** Proveedor de voz/decisión de los agentes; en el MVP solo `scripted` (otro valor avisa y usa scripted). */
   LLM_PROVIDER: z.string().default('scripted'),
 });
 
@@ -27,7 +28,7 @@ export interface Config {
   mail: { transport: 'file' | 'smtp'; smtpUrl?: string; from: string };
   /** Commit servido (SF_COMMIT, lo inyecta el arranque del staging); null si no se inyecta. */
   commit: string | null;
-  /** Motor de los agentes: en el MVP solo `scripted` (PRD §94, ADR 0003). */
+  /** Motor de los agentes: en el MVP solo `scripted` (PRD §94, ADR 0003); se pasa a `crearProveedor`. */
   llmProvider: 'scripted';
   /** Avisos de configuración no fatales (p. ej. LLM_PROVIDER no disponible); el arranque los escribe en el log. */
   warnings: string[];

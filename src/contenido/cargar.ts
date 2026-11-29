@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { z } from 'zod';
-import { Persona, Plan } from './esquemas.js';
+import { Persona, Plan, Voces } from './esquemas.js';
 
 /** `content/personas` resuelto desde este módulo (src/contenido → raíz del repo), no desde el cwd. */
 export const DIR_PERSONAS = fileURLToPath(new URL('../../content/personas/', import.meta.url));
@@ -44,6 +44,27 @@ function cargarDir<T extends { id: string }>(dir: string, esquema: z.ZodType<T>)
 /** Personas de `content/personas`. */
 export function cargarPersonas(dir: string = DIR_PERSONAS): Persona[] {
   return cargarDir(dir, Persona);
+}
+
+/** `content/voces` resuelto igual que `DIR_PERSONAS`. */
+export const DIR_VOCES = fileURLToPath(new URL('../../content/voces/', import.meta.url));
+export const FICHERO_VOCES = path.join(DIR_VOCES, 'scripted.json');
+
+/** Plantillas de voz de `scripted`. Un error lanza «<fichero>: <campo>: <motivo>», como `cargarDir`. */
+export function cargarVoces(fichero: string = FICHERO_VOCES): Voces {
+  const nombre = path.basename(fichero);
+  let datos: unknown;
+  try {
+    datos = JSON.parse(fs.readFileSync(fichero, 'utf8'));
+  } catch (e) {
+    throw new Error(`${nombre}: (json): ${e instanceof Error ? e.message : 'JSON ilegible'}`);
+  }
+  const r = Voces.safeParse(datos);
+  if (!r.success) {
+    const issue = r.error.issues[0]!;
+    throw new Error(`${nombre}: ${issue.path.map(String).join('.') || '(raíz)'}: ${issue.message}`);
+  }
+  return r.data;
 }
 
 /** Planes de `content/catalogo`. Si el directorio no existe lanza «catalogo: <dir>: no existe». */

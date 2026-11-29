@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { cargarCatalogo, cargarPersonas } from './cargar.js';
-import { Plan, Temporal } from './esquemas.js';
+import { cargarCatalogo, cargarPersonas, cargarVoces, FICHERO_VOCES } from './cargar.js';
+import { Plan, SITUACIONES, Temporal, Tono } from './esquemas.js';
 import { enTemporada, proximosFines } from '../motor/calendario.js';
 import { aMinutos, generarOpciones } from '../motor/opciones.js';
 
@@ -258,5 +258,74 @@ describe('catálogo real', () => {
 
   it('planes tipo y en casa no llevan URL', () => {
     for (const p of planes.filter((x) => x.plan_tipo || x.en_casa)) expect(JSON.stringify(p)).not.toContain('http');
+  });
+});
+
+describe('cargarVoces', () => {
+  const real = () => JSON.parse(fs.readFileSync(FICHERO_VOCES, 'utf8')) as any;
+  const ficheroCon = (f: (v: any) => void): string => {
+    const v = real();
+    f(v);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'voces-'));
+    const fichero = path.join(dir, 'scripted.json');
+    fs.writeFileSync(fichero, JSON.stringify(v));
+    return fichero;
+  };
+
+  it('el content/voces/scripted.json real carga con todas las situaciones y tonos', () => {
+    const voces = cargarVoces();
+    expect(Object.keys(voces).sort()).toEqual([...SITUACIONES].sort());
+    for (const s of SITUACIONES)
+      for (const t of Tono.options) expect(voces[s][t].length, `${s}.${t}`).toBeGreaterThanOrEqual(2);
+  });
+
+  it('falta una situación → error con fichero y campo', () => {
+    expect(() => cargarVoces(ficheroCon((v) => delete v.veto))).toThrow(/^scripted\.json: veto: .+/);
+  });
+
+  it('falta un tono → error con fichero y campo', () => {
+    expect(() => cargarVoces(ficheroCon((v) => delete v.apertura.perezoso))).toThrow(/^scripted\.json: apertura\.perezoso: .+/);
+  });
+
+  it('situación o tono desconocido → error', () => {
+    expect(() => cargarVoces(ficheroCon((v) => (v.despedida = v.apertura)))).toThrow(/^scripted\.json: .+: .+/);
+    expect(() => cargarVoces(ficheroCon((v) => (v.apertura.gruñon = ['Hola.'])))).toThrow(/^scripted\.json: .+: .+/);
+  });
+
+  it('hueco {foo} → error', () => {
+    expect(() => cargarVoces(ficheroCon((v) => (v.acepta.neutro = ['Vale, {foo}.'])))).toThrow(
+      /^scripted\.json: acepta\.neutro\.0: .*\{foo\}/,
+    );
+  });
+
+  it('plantilla de más de 280 caracteres → error', () => {
+    expect(() => cargarVoces(ficheroCon((v) => (v.rechaza.neutro = ['a'.repeat(281)])))).toThrow(
+      /^scripted\.json: rechaza\.neutro\.0: .+/,
+    );
+  });
+
+  it('plantilla que con los huecos en su peor caso pasa de 280 caracteres → error', () => {
+    // 200 + nombre de plan de 80 + muletilla de 60 > 280.
+    expect(() => cargarVoces(ficheroCon((v) => (v.rechaza.neutro = [`${'a'.repeat(200)} {plan} {muletilla}`])))).toThrow(
+      /^scripted\.json: rechaza\.neutro\.0: .+/,
+    );
+  });
+
+  it('plantilla de más de 3 frases → error', () => {
+    expect(() => cargarVoces(ficheroCon((v) => (v.cede.neutro = ['Uno. Dos. Tres. Cuatro.'])))).toThrow(
+      /^scripted\.json: cede\.neutro\.0: .+/,
+    );
+  });
+
+  it('array vacío → error', () => {
+    expect(() => cargarVoces(ficheroCon((v) => (v.puntua_alto.entusiasta = [])))).toThrow(
+      /^scripted\.json: puntua_alto\.entusiasta: .+/,
+    );
+  });
+
+  it('JSON roto → error con el fichero', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'voces-'));
+    fs.writeFileSync(path.join(dir, 'scripted.json'), '{ roto');
+    expect(() => cargarVoces(path.join(dir, 'scripted.json'))).toThrow(/^scripted\.json: \(json\): /);
   });
 });

@@ -3,7 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { Config } from './config.js';
 import type { Mailer } from './mailer.js';
 import { a2aRoutes } from './a2a/servidor.js';
-import { cargarCatalogo, cargarPersonas } from './contenido/cargar.js';
+import { cargarCatalogo, cargarPersonas, cargarVoces } from './contenido/cargar.js';
 import { sembrarPersonas } from './contenido/sembrar.js';
 import { securityHeaders } from './security-headers.js';
 import { mountWeb } from './web.js';
@@ -16,7 +16,7 @@ export interface Deps {
   now: () => Date;
   /** IP del cliente (en el servidor, getConnInfo); para límites de envío y auditoría. */
   clientIp: (c: Context) => string;
-  config: Pick<Config, 'webDir' | 'baseUrl'>;
+  config: Pick<Config, 'webDir' | 'baseUrl' | 'llmProvider'>;
   /** Commit servido, inyectado por el arranque (SF_COMMIT vía loadConfig); /health lo devuelve. */
   commit?: string | null;
   /** Directorio del catálogo; por defecto `content/catalogo`. Los tests pasan uno temporal. */
@@ -39,6 +39,8 @@ export function createApp(deps: Deps): Hono {
   cargarCatalogo(deps.catalogoDir);
   // Personas de ejemplo: un fichero roto lanza «<fichero>: <campo>: <motivo>» y la app no arranca.
   sembrarPersonas(deps.db, cargarPersonas(), deps.now());
+  // Voces de `scripted`: una plantilla rota lanza «scripted.json: <campo>: <motivo>» y la app no arranca.
+  cargarVoces();
   // Agentes A2A locales (ADR 0002); su propio 404 JSON evita que /agents/* caiga en la web estática.
   app.route('/agents', a2aRoutes(deps));
 

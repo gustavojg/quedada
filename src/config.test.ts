@@ -15,6 +15,18 @@ describe('loadConfig: commit servido', () => {
   });
 });
 
+describe('loadConfig: LLM_PROVIDER', () => {
+  it('por defecto scripted', () => {
+    expect(loadConfig({}).llmProvider).toBe('scripted');
+  });
+
+  it('un valor no disponible no lanza y cae a scripted con aviso (la caída la hace loadConfig, ADR 0003)', () => {
+    const c = loadConfig({ LLM_PROVIDER: 'ollama' });
+    expect(c.llmProvider).toBe('scripted');
+    expect(c.warnings.some((w) => w.includes('ollama'))).toBe(true);
+  });
+});
+
 describe('loadConfig: valores por defecto y BASE_URL (zod 4)', () => {
   it('aplica los defaults con el entorno vacío', () => {
     const c = loadConfig({});
