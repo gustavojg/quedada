@@ -33,3 +33,25 @@ describe('loadConfig: valores por defecto y BASE_URL (zod 4)', () => {
     expect(() => loadConfig({ BASE_URL: 'no es una url' })).toThrow(/BASE_URL[\s\S]*Invalid URL/);
   });
 });
+
+describe('loadConfig: LLM_PROVIDER (MVP solo scripted, ADR 0003)', () => {
+  it('sin LLM_PROVIDER usa scripted y no avisa', () => {
+    const c = loadConfig({});
+    expect(c.llmProvider).toBe('scripted');
+    expect(c.warnings).toEqual([]);
+  });
+
+  it('LLM_PROVIDER=scripted usa scripted y no avisa', () => {
+    const c = loadConfig({ LLM_PROVIDER: 'scripted' });
+    expect(c.llmProvider).toBe('scripted');
+    expect(c.warnings).toEqual([]);
+  });
+
+  it('LLM_PROVIDER=ollama cae a scripted y avisa nombrando el valor, sin lanzar', () => {
+    const c = loadConfig({ LLM_PROVIDER: 'ollama' });
+    expect(c.llmProvider).toBe('scripted');
+    expect(c.warnings).toHaveLength(1);
+    expect(c.warnings[0]).toContain('ollama');
+    expect(c.warnings[0]).toContain('scripted');
+  });
+});
