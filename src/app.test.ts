@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { testApp } from './testing.js';
@@ -62,5 +63,25 @@ describe('app', () => {
     const api = await app.request('/api/nada');
     expect(api.status).toBe(404);
     expect(await api.json()).toEqual({ error: 'not_found' });
+  });
+});
+
+describe('catálogo al arranque', () => {
+  it('arranca con el catálogo real', () => {
+    expect(() => testApp()).not.toThrow();
+  });
+
+  it('un plan roto impide arrancar con fichero y campo', () => {
+    const catalogoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'catalogo-'));
+    fs.writeFileSync(path.join(catalogoDir, 'plan.json'), JSON.stringify({ id: 'plan', coste_pp: -1 }));
+    expect(() => testApp({ catalogoDir })).toThrow(/^plan\.json: /);
+    const real = JSON.parse(fs.readFileSync(path.join('content/catalogo', 'padel.json'), 'utf8'));
+    fs.writeFileSync(path.join(catalogoDir, 'plan.json'), JSON.stringify({ ...real, id: 'plan', coste_pp: -1 }));
+    expect(() => testApp({ catalogoDir })).toThrow(/^plan\.json: coste_pp: /);
+  });
+
+  it('un directorio inexistente impide arrancar', () => {
+    const catalogoDir = path.join(os.tmpdir(), 'no-existe-catalogo-app-xyz');
+    expect(() => testApp({ catalogoDir })).toThrow(`catalogo: ${catalogoDir}: no existe`);
   });
 });
