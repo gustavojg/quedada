@@ -28,6 +28,15 @@ export type Interes = z.infer<typeof Interes>;
 export const Tono = z.enum(['entusiasta', 'perezoso', 'ahorrador', 'aventurero', 'neutro']);
 export type Tono = z.infer<typeof Tono>;
 
+/** Límites de una voz de agente (ARCHITECTURE §4.2): ≤ 280 caracteres y ≤ 3 frases. */
+export const MAX_VOZ = 280;
+export const MAX_FRASES = 3;
+
+/** Frases contadas por cortes `[.!?…]+`; un trozo final sin signo también cuenta. */
+export function contarFrases(texto: string): number {
+  return texto.split(/[.!?…]+/).filter((t) => t.trim().length > 0).length;
+}
+
 export const Personalidad = z.strictObject({
   nombre: z.string().trim().min(1).max(40),
   /** Id del SVG propio; que el fichero exista se valida en el corte de interfaz. */
@@ -123,3 +132,65 @@ export const Temporal = z.discriminatedUnion('tipo', [
   z.strictObject({ tipo: z.literal('energia_delta'), delta: z.union([z.literal(-1), z.literal(1)]) }),
 ]);
 export type Temporal = z.infer<typeof Temporal>;
+
+/** Situaciones de `content/voces/scripted.json` (ARCHITECTURE §3.1). */
+export const SITUACIONES = ['apertura', 'puntua_alto', 'puntua_bajo', 'acepta', 'contraoferta', 'rechaza', 'cede', 'veto'] as const;
+export type Situacion = (typeof SITUACIONES)[number];
+
+/** Únicos huecos permitidos en una plantilla de voz. */
+export const HUECOS = ['plan', 'muletilla', 'dia', 'hora'] as const;
+export type Hueco = (typeof HUECOS)[number];
+
+/** Sustituye cada `{hueco}` por su valor; los huecos desconocidos se dejan tal cual. */
+export function rellenar(plantilla: string, valores: Record<Hueco, string>): string {
+  return plantilla.replace(/\{([^{}]*)\}/g, (todo, h: string) => ((HUECOS as readonly string[]).includes(h) ? valores[h as Hueco] : todo));
+}
+
+/**
+ * Peor caso razonable de cada hueco para validar las plantillas: el nombre de plan más largo que admite `Plan`
+ * (80), una muletilla de 60 que es una frase exclamativa entera, el día más largo y una hora.
+ */
+const PEOR_CASO: Record<Hueco, string> = {
+  plan: 'P'.repeat(80),
+  muletilla: `¡${'m'.repeat(58)}!`,
+  dia: 'domingo',
+  hora: '23:59',
+};
+
+const Plantilla = z
+  .string()
+  .trim()
+  .min(1)
+  .superRefine((p, ctx) => {
+    const desconocidos = [...p.matchAll(/\{([^{}]*)\}/g)].map((m) => m[1]!).filter((h) => !(HUECOS as readonly string[]).includes(h));
+    if (desconocidos.length)
+      ctx.addIssue({ code: 'custom', message: `hueco desconocido {${desconocidos[0]}}; solo ${HUECOS.map((h) => `{${h}}`).join(', ')}` });
+    const lleno = rellenar(p, PEOR_CASO);
+    if (lleno.length > MAX_VOZ)
+      ctx.addIssue({ code: 'custom', message: `con los huecos en su peor caso ocupa ${lleno.length} caracteres (máx. ${MAX_VOZ})` });
+    if (contarFrases(lleno) > MAX_FRASES)
+      ctx.addIssue({ code: 'custom', message: `con los huecos rellenos tiene más de ${MAX_FRASES} frases` });
+  });
+
+const Plantillas = z.array(Plantilla).min(1, 'al menos una plantilla');
+
+const PorTono = z.strictObject({
+  entusiasta: Plantillas,
+  perezoso: Plantillas,
+  ahorrador: Plantillas,
+  aventurero: Plantillas,
+  neutro: Plantillas,
+} satisfies Record<Tono, typeof Plantillas>);
+
+/** `content/voces/scripted.json`: situación → tono → plantillas; todas las combinaciones obligatorias. */
+export const Voces = z.strictObject({
+  apertura: PorTono,
+  puntua_alto: PorTono,
+  puntua_bajo: PorTono,
+  acepta: PorTono,
+  contraoferta: PorTono,
+  rechaza: PorTono,
+  cede: PorTono,
+  veto: PorTono,
+} satisfies Record<Situacion, typeof PorTono>);
+export type Voces = z.infer<typeof Voces>;

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Dia, Temporal } from '../contenido/esquemas.js';
+import { contarFrases, Dia, MAX_FRASES, MAX_VOZ, Temporal } from '../contenido/esquemas.js';
 import { CATEGORIAS } from '../motor/filtro.js';
 
 /**
@@ -10,9 +10,8 @@ import { CATEGORIAS } from '../motor/filtro.js';
 
 /** Tamaño máximo del cuerpo A2A (413 si se supera). */
 export const LIMITE_CUERPO = 16 * 1024;
-/** Límites de la voz (F5): ≤ 280 caracteres y ≤ 3 frases. */
-export const MAX_VOZ = 280;
-export const MAX_FRASES = 3;
+/** Límites de la voz (F5): ≤ 280 caracteres y ≤ 3 frases; los mismos que validan las plantillas de voz. */
+export { contarFrases, MAX_FRASES, MAX_VOZ };
 /** Máximo de propuestas vivas (§4.1 paso 6). */
 export const MAX_PROPUESTAS = 6;
 
@@ -29,11 +28,6 @@ const SabadoISO = z
     const f = new Date(Date.UTC(a, m - 1, d));
     return f.getUTCFullYear() === a && f.getUTCMonth() === m - 1 && f.getUTCDate() === d && f.getUTCDay() === 6;
   }, 'debe ser un sábado real');
-
-/** Frases contadas por cortes `[.!?…]+`; un trozo final sin signo también cuenta. */
-export function contarFrases(texto: string): number {
-  return texto.split(/[.!?…]+/).filter((t) => t.trim().length > 0).length;
-}
 
 export const Voz = z
   .string()
