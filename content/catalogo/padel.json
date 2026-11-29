@@ -1,0 +1,44 @@
+{
+  "id": "padel",
+  "nombre": "Partido de pádel",
+  "tipo": "padel",
+  "intereses": [
+    "deporte"
+  ],
+  "zona": "Varias zonas",
+  "como_llegar": "Hay pistas de pádel repartidas por la ciudad; suele bastar un trayecto en metro o cercanías desde Sol hasta el club más cercano al grupo.",
+  "trayecto_min": 35,
+  "requiere_coche": false,
+  "coste_pp": 8,
+  "duracion_min": 90,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "10:00",
+        "hasta": "22:00"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "10:00",
+        "hasta": "22:00"
+      }
+    ]
+  },
+  "temporada": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "ambiente": "exterior",
+  "energia": 3,
+  "plan_tipo": true,
+  "en_casa": false,
+  "busqueda_sugerida": "pistas de pádel cerca de mí",
+  "revisado_el": "2026-11-29"
+}

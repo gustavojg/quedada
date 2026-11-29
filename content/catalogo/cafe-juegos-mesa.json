@@ -1,0 +1,49 @@
+{
+  "id": "cafe-juegos-mesa",
+  "nombre": "Tarde en un café de juegos de mesa",
+  "tipo": "cafe-juegos-mesa",
+  "intereses": [
+    "tranquilo",
+    "fiesta"
+  ],
+  "zona": "Centro",
+  "como_llegar": "Cafés de juegos de mesa en el centro; desde Sol, a pie o en metro unas paradas.",
+  "trayecto_min": 15,
+  "requiere_coche": false,
+  "coste_pp": 6,
+  "duracion_min": 120,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "12:00",
+        "hasta": "22:00"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "12:00",
+        "hasta": "22:00"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 1,
+  "plan_tipo": true,
+  "en_casa": false,
+  "busqueda_sugerida": "café de juegos de mesa cerca de mí",
+  "revisado_el": "2026-11-29"
+}

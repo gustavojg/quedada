@@ -1,0 +1,48 @@
+{
+  "id": "rocodromo",
+  "nombre": "Tarde de escalada en rocódromo",
+  "tipo": "rocodromo",
+  "intereses": [
+    "deporte"
+  ],
+  "zona": "Varias zonas",
+  "como_llegar": "Rocódromos en varios barrios; desde Sol, metro o cercanías hasta el más cercano.",
+  "trayecto_min": 35,
+  "requiere_coche": false,
+  "coste_pp": 12,
+  "duracion_min": 120,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "10:00",
+        "hasta": "21:00"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "10:00",
+        "hasta": "21:00"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 3,
+  "plan_tipo": true,
+  "en_casa": false,
+  "busqueda_sugerida": "rocódromo cerca de mí",
+  "revisado_el": "2026-11-29"
+}

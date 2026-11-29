@@ -1,0 +1,49 @@
+{
+  "id": "cata-vermut",
+  "nombre": "Cata de vermut",
+  "tipo": "cata-vermut",
+  "intereses": [
+    "comida",
+    "tranquilo"
+  ],
+  "zona": "Centro",
+  "como_llegar": "Vermuterías y bodegas del centro; desde Sol se llega a pie o con un par de paradas de metro.",
+  "trayecto_min": 15,
+  "requiere_coche": false,
+  "coste_pp": 15,
+  "duracion_min": 90,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "12:00",
+        "hasta": "15:30"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "12:00",
+        "hasta": "15:30"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 1,
+  "plan_tipo": true,
+  "en_casa": false,
+  "busqueda_sugerida": "cata de vermut Madrid centro",
+  "revisado_el": "2026-11-29"
+}

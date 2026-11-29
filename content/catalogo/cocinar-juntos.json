@@ -1,0 +1,48 @@
+{
+  "id": "cocinar-juntos",
+  "nombre": "Cocinar juntos una receta nueva",
+  "tipo": "cocinar-juntos",
+  "intereses": [
+    "comida",
+    "tranquilo"
+  ],
+  "zona": "Casa",
+  "como_llegar": "Sin desplazamiento: en la cocina de alguien del grupo.",
+  "trayecto_min": 0,
+  "requiere_coche": false,
+  "coste_pp": 8,
+  "duracion_min": 150,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "10:00",
+        "hasta": "23:00"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "10:00",
+        "hasta": "23:00"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 1,
+  "plan_tipo": false,
+  "en_casa": true,
+  "revisado_el": "2026-11-29"
+}

@@ -1,0 +1,49 @@
+{
+  "id": "taller-ceramica",
+  "nombre": "Taller de cerámica",
+  "tipo": "taller-ceramica",
+  "intereses": [
+    "cultura",
+    "tranquilo"
+  ],
+  "zona": "Varias zonas",
+  "como_llegar": "Talleres de cerámica en distintos barrios; desde Sol, metro hasta el más cercano.",
+  "trayecto_min": 30,
+  "requiere_coche": false,
+  "coste_pp": 30,
+  "duracion_min": 120,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "10:00",
+        "hasta": "20:00"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "10:00",
+        "hasta": "20:00"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 1,
+  "plan_tipo": true,
+  "en_casa": false,
+  "busqueda_sugerida": "taller de cerámica para grupos cerca de mí",
+  "revisado_el": "2026-11-29"
+}
