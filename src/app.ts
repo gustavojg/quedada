@@ -1,7 +1,6 @@
 import { Hono, type Context } from 'hono';
 import type { DatabaseSync } from 'node:sqlite';
 import type { Config } from './config.js';
-import type { Mailer } from './mailer.js';
 import { a2aRoutes } from './a2a/servidor.js';
 import { cargarCatalogo, cargarPersonas, cargarVoces } from './contenido/cargar.js';
 import { sembrarPersonas } from './contenido/sembrar.js';
@@ -9,10 +8,9 @@ import { securityHeaders } from './security-headers.js';
 import { mountWeb } from './web.js';
 import { APP_NAME } from '../web/src/lib/site.js';
 
-/** Todo lo que la app necesita del exterior, por parámetro: los tests pasan BD ':memory:', mailer falso y reloj fijo. */
+/** Todo lo que la app necesita del exterior, por parámetro: los tests pasan BD ':memory:' y reloj fijo. */
 export interface Deps {
   db: DatabaseSync;
-  mailer: Mailer;
   now: () => Date;
   /** IP del cliente (en el servidor, getConnInfo); para límites de envío y auditoría. */
   clientIp: (c: Context) => string;

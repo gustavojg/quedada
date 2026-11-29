@@ -5,7 +5,6 @@ import { getConnInfo } from '@hono/node-server/conninfo';
 import { createApp } from './app.js';
 import { loadConfig } from './config.js';
 import { openDb } from './db.js';
-import { createMailer } from './mailer.js';
 
 const config = loadConfig();
 for (const aviso of config.warnings) console.warn(`aviso: ${aviso}`);
@@ -14,7 +13,6 @@ if (!fs.existsSync(path.join(config.webDir, 'index.html'))) {
 }
 const app = createApp({
   db: openDb(path.join(config.dataDir, 'app.db')),
-  mailer: createMailer(config),
   now: () => new Date(),
   clientIp: (c) => getConnInfo(c).remote.address ?? 'desconocida',
   config,

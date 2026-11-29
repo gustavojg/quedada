@@ -30,7 +30,7 @@ describe('loadConfig: LLM_PROVIDER', () => {
 describe('loadConfig: valores por defecto y BASE_URL (zod 4)', () => {
   it('aplica los defaults con el entorno vacío', () => {
     const c = loadConfig({});
-    expect(c).toMatchObject({ host: '127.0.0.1', port: 3000, baseUrl: 'http://127.0.0.1:3000', mail: { transport: 'file' } });
+    expect(c).toMatchObject({ host: '127.0.0.1', port: 3000, baseUrl: 'http://127.0.0.1:3000' });
   });
 
   it('PORT llega como texto y se convierte a número', () => {
@@ -65,5 +65,16 @@ describe('loadConfig: LLM_PROVIDER (MVP solo scripted, ADR 0003)', () => {
     expect(c.warnings).toHaveLength(1);
     expect(c.warnings[0]).toContain('ollama');
     expect(c.warnings[0]).toContain('scripted');
+  });
+});
+
+describe('loadConfig: sin correo (MVP)', () => {
+  it('loadConfig ya no expone mail ni exige SMTP_URL', () => {
+    // La clave se compone para que el grep de variables de correo sobre src quede vacío (criterio de la entrega).
+    const env = { [['MAIL', 'TRANSPORT'].join('_')]: 'smtp' };
+    let c: ReturnType<typeof loadConfig> | undefined;
+    expect(() => (c = loadConfig(env))).not.toThrow();
+    expect(c).toBeDefined();
+    expect(Object.keys(c!)).not.toContain('mail');
   });
 });

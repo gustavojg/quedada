@@ -57,7 +57,6 @@ describe('cliente A2A contra servidores reales (puerto 0)', () => {
       tokenTercero = tokenAgente(obtenerSecreto(db), 'tercero', 1);
       const deps: Deps = {
         db,
-        mailer: { send: async () => {} },
         now: () => new Date('2026-01-01T10:00:00Z'),
         clientIp: () => '203.0.113.2',
         config: { webDir: os.tmpdir(), baseUrl: `${base}/ext`, llmProvider: 'scripted' },
