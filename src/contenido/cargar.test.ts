@@ -4,6 +4,8 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { cargarCatalogo, cargarPersonas } from './cargar.js';
 import { Plan, Temporal } from './esquemas.js';
+import { enTemporada, proximosFines } from '../motor/calendario.js';
+import { aMinutos, generarOpciones } from '../motor/opciones.js';
 
 const base = {
   id: 'ana',
@@ -208,7 +210,7 @@ const MIN_CATALOGO = 12;
 describe('catálogo real', () => {
   const planes = cargarCatalogo();
 
-  it.skipIf(planes.length < MIN_CATALOGO)(
+  it(
     'catálogo real valida y tiene entre 40 y 60 planes, todos con revisado_el y temporada, y con url_oficial, busqueda_sugerida o en_casa',
     () => {
       expect(planes.length).toBeGreaterThanOrEqual(MIN_CATALOGO);
@@ -229,5 +231,25 @@ describe('catálogo real', () => {
       expect(p.trayecto_min, p.id).toBeLessThanOrEqual(60);
       expect(p.requiere_coche, p.id).toBe(false);
     }
+  });
+
+  it('ninguna opción de generarOpciones sobre el catálogo real cae fuera de temporada u horario en los 4 próximos fines de semana de 2026-11-29', () => {
+    const sabados = proximosFines(new Date('2026-11-29T10:00:00Z'), 4);
+    let total = 0;
+    for (const sabado of sabados) {
+      for (const o of generarOpciones(planes, sabado)) {
+        total++;
+        expect(enTemporada(o.plan, o.fecha), `${o.plan.id} ${o.fecha}`).toBe(true);
+        const ini = aMinutos(o.inicio);
+        const fin = ini + o.plan.duracion_min;
+        const cabe = o.plan.horario[o.dia].some((fr) => ini >= aMinutos(fr.desde) && fin <= aMinutos(fr.hasta));
+        expect(cabe, `${o.plan.id} ${o.fecha} ${o.inicio}`).toBe(true);
+      }
+    }
+    expect(total).toBeGreaterThan(0);
+  });
+
+  it('planes tipo y en casa no llevan URL', () => {
+    for (const p of planes.filter((x) => x.plan_tipo || x.en_casa)) expect(JSON.stringify(p)).not.toContain('http');
   });
 });
