@@ -1,0 +1,44 @@
+{
+  "id": "mercado-de-la-cebada",
+  "nombre": "Mercado de la Cebada",
+  "tipo": "mercado",
+  "intereses": [
+    "comida",
+    "cultura"
+  ],
+  "zona": "La Latina",
+  "como_llegar": "Metro La Latina (L5) sale justo a la plaza del mercado; desde Sol, también L1 hasta Tirso de Molina y cinco minutos a pie.",
+  "trayecto_min": 10,
+  "requiere_coche": false,
+  "coste_pp": 0,
+  "duracion_min": 75,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "09:00",
+        "hasta": "18:00"
+      }
+    ],
+    "domingo": []
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 2,
+  "plan_tipo": false,
+  "en_casa": false,
+  "url_oficial": "https://www.mercadodelacebada.com/mercado/#horarios",
+  "revisado_el": "2026-11-29"
+}

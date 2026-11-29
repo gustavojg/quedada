@@ -1,0 +1,49 @@
+{
+  "id": "mercado-de-san-anton",
+  "nombre": "Mercado de San Antón",
+  "tipo": "mercado",
+  "intereses": [
+    "comida",
+    "fiesta"
+  ],
+  "zona": "Chueca",
+  "como_llegar": "Metro Chueca (L5), a dos minutos del mercado en la calle Augusto Figueroa; desde Sol, L1 hasta Gran Vía y L5 una parada, o un paseo de doce minutos.",
+  "trayecto_min": 12,
+  "requiere_coche": false,
+  "coste_pp": 0,
+  "duracion_min": 90,
+  "horario": {
+    "sabado": [
+      {
+        "desde": "09:30",
+        "hasta": "21:30"
+      }
+    ],
+    "domingo": [
+      {
+        "desde": "12:00",
+        "hasta": "23:59"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "interior",
+  "energia": 2,
+  "plan_tipo": false,
+  "en_casa": false,
+  "url_oficial": "https://www.mercadosananton.com/",
+  "revisado_el": "2026-11-29"
+}

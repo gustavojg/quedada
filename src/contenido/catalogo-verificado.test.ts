@@ -14,6 +14,12 @@ const IDS_ENTREGADOS = [
   'museo-arqueologico-nacional',
   'real-jardin-botanico',
   'parque-del-retiro',
+  'templo-de-debod',
+  'palacio-real-de-madrid',
+  'basilica-san-francisco-el-grande',
+  'mercado-de-san-miguel',
+  'mercado-de-san-anton',
+  'mercado-de-la-cebada',
 ];
 
 const CAMPOS = [
