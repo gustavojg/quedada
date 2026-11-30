@@ -130,12 +130,15 @@ describe('marco ligero', () => {
   // la mesa; lo cargan diferido con import(). EstadoAprobacion.tsx (votos por agente y voto desde la mesa),
   // EnlacesAprobacion.tsx («Copiar enlace», tokens solo en sessionStorage) y BotonesAccion.tsx («Copiar para
   // WhatsApp» y «Añadir al calendario») son composiciones de la aprobación que la isla de la mesa pide con import().
+  // historial/HistorialIsla.tsx es la isla de /historial/ (lista de quedadas: tabla en escritorio y tarjetas
+  // en móvil); /historial/<id>/ reutiliza la isla de la mesa en solo lectura.
   const ISLANDS = [
     'src/app/BotonesPortada.tsx',
     'src/app/agentes/AgentesIsla.tsx',
     'src/app/agentes/editar/EditarAgenteIsla.tsx',
     'src/app/agentes/nuevo/NuevoAgenteIsla.tsx',
     'src/app/aprobar/AprobarIsla.tsx',
+    'src/app/historial/HistorialIsla.tsx',
     'src/app/mesa/MesaIsla.tsx',
     'src/app/nueva/NuevaIsla.tsx',
     'src/ui/AstryxMarco.tsx',

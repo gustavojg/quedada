@@ -1,0 +1,154 @@
+/*
+ * Historial (src/app/historial/HistorialIsla.tsx; docs/design/mockups/historial.html de main). Lo importa la
+ * isla de /historial/, así que solo se enlaza en esa ruta. Solo tokens: superficie blanca con borde de 1 px
+ * sobre crema, sin sombras. El estado va en texto con icono; el color solo refuerza.
+ */
+.sf-historial {
+  --sf-historial-mini: calc(var(--spacing-12) * 3); /* mini línea de rondas: 144 px */
+  --sf-historial-fecha: calc(var(--spacing-12) * 2.5); /* columna de fecha: 120 px */
+  --sf-historial-ilustracion: calc(var(--spacing-12) * 4); /* ilustración de la mesa: 192 px */
+}
+.sf-historial p { margin: 0; }
+/* El <h1> de la page de servidor, con los tokens de Heading de nivel 1. */
+.sf-historial__titulo {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.sf-historial__icono {
+  flex: none;
+  inline-size: var(--sf-icono);
+  block-size: var(--sf-icono);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Carga: tres filas con la altura de una tarjeta, para no mover nada al llegar los datos. */
+.sf-historial__esqueletos,
+.sf-historial__tarjetas {
+  display: grid;
+  gap: var(--spacing-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sf-historial__esqueleto,
+.sf-historial__tarjeta {
+  display: grid;
+  gap: var(--spacing-2);
+  padding: var(--spacing-3) var(--spacing-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+}
+.sf-historial__esqueleto figcaption { visibility: hidden; }
+
+/* Mini línea de rondas: la misma de la mesa, en pequeño (mesa.css no se enlaza en esta ruta). */
+.sf-historial .sf-rondas { display: grid; gap: var(--spacing-1); margin: 0; }
+.sf-historial .sf-linea-rondas { display: block; inline-size: var(--sf-historial-mini); block-size: auto; }
+.sf-historial .sf-linea--hecha { fill: none; stroke: var(--color-text-primary); stroke-width: 4; }
+.sf-historial .sf-linea--pendiente { fill: none; stroke: var(--color-border); stroke-width: 2; stroke-dasharray: 4 6; }
+.sf-historial .sf-estacion--hecha { fill: var(--color-text-primary); }
+.sf-historial .sf-estacion--actual { fill: var(--color-accent); stroke: var(--color-text-primary); stroke-width: 2; }
+.sf-historial .sf-estacion--libre { fill: var(--color-background-surface); stroke: var(--color-border); stroke-width: 2; }
+.sf-historial .sf-destino { fill: var(--color-background-surface); stroke: var(--color-border); stroke-width: 2; }
+.sf-historial .sf-destino--llegado { fill: var(--color-accent); stroke: var(--color-text-primary); }
+
+/* Fila: fecha, plan con quién se sentó, cómo acabó y sus rondas. */
+.sf-historial__fecha {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+.sf-historial__plan { display: grid; gap: var(--spacing-2); }
+.sf-historial__enlace {
+  color: var(--color-accent);
+  font-weight: var(--font-weight-bold);
+  text-decoration: underline;
+  text-underline-offset: calc(var(--border-width) * 3);
+}
+.sf-historial__enlace:focus-visible {
+  outline: var(--sf-borde-fuerte) solid var(--color-accent);
+  outline-offset: var(--sf-borde-fuerte);
+  border-radius: var(--radius-element);
+}
+.sf-historial__personas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.sf-historial__estado {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-weight: var(--font-weight-bold);
+}
+.sf-historial__estado--ok { color: var(--color-success); }
+.sf-historial__estado--falta { color: var(--color-text-secondary); }
+
+/* Tarjeta (móvil): el enlace del título cubre toda la tarjeta (un solo destino, sin otros controles). */
+.sf-historial__tarjeta { position: relative; }
+.sf-historial__tarjeta h2 { font-size: var(--font-size-base); }
+.sf-historial__tarjeta .sf-historial__enlace::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-element);
+}
+.sf-historial__tarjeta:hover { border-color: var(--color-text-primary); }
+
+/* Escritorio o móvil según el ancho del contenedor, no del viewport (guía responsive-table). */
+.sf-historial__lista { container-type: inline-size; }
+.sf-historial__tabla {
+  display: none;
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+}
+.sf-historial__tabla th,
+.sf-historial__tabla td {
+  padding: var(--spacing-3) var(--spacing-4);
+  border-block-start: var(--border-width) solid var(--color-border);
+  text-align: start;
+  vertical-align: middle;
+  font-weight: inherit;
+}
+.sf-historial__tabla thead th {
+  border-block-start: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+.sf-historial__tabla tbody tr:hover { background: var(--color-background-muted); }
+@container (inline-size > 45rem) {
+  .sf-historial__tabla { display: table; }
+  .sf-historial__tarjetas { display: none; }
+  .sf-historial__tabla tbody td:first-child { inline-size: var(--sf-historial-fecha); }
+}
+
+/* Vacío y error. */
+.sf-historial__ilustracion { inline-size: min(100%, var(--sf-historial-ilustracion)); block-size: auto; }
+.sf-historial__tablero { fill: var(--color-background-surface); stroke: var(--color-text-primary); stroke-width: 2; }
+.sf-historial__silla { fill: var(--color-background-surface); stroke: var(--color-border); stroke-width: 2; stroke-dasharray: 4 4; }
+.sf-historial__error {
+  display: flex;
+  align-items: start;
+  gap: var(--spacing-2);
+  padding: var(--spacing-2) var(--spacing-3);
+  border: var(--border-width) solid var(--color-text-primary);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+  font-weight: var(--font-weight-bold);
+}
