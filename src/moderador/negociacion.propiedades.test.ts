@@ -6,7 +6,10 @@ import { cargarCatalogo } from '../contenido/cargar.js';
 import type { Dia, Franja, Interes, LineaRoja, Persona, Temporal, Tono } from '../contenido/esquemas.js';
 import { cumple } from '../motor/filtro.js';
 import { mulberry32 } from '../motor/prng.js';
-import { crearQuedada, eventosDesde, leerQuedada, type Evento, type Quedada } from '../quedadas/repo.js';
+import { MOTIVOS, type MotivoRechazo } from '../motor/rechazo.js';
+import { votar } from '../quedadas/aprobacion.js';
+import { crearQuedada, eventosDesde, leerQuedada, listarParticipantes, type Evento, type Quedada } from '../quedadas/repo.js';
+import { esperarNegociacion, lanzarNegociacion } from '../routes/quedadas.js';
 import { testApp } from '../testing.js';
 import { crearBus } from './bus.js';
 import { aOpcionesMotor } from './guardia.js';
@@ -274,5 +277,94 @@ describe('propiedades de la negociación (semillas 1..200)', () => {
     }
     // El detector no es trivial.
     expect(filtrados(`x ${[...prohibidos][0]} y`)).toBe(true);
+  });
+});
+
+type PlanFinalMin = { plan_id: string; plan_id_2?: string; dia: Dia; hora_inicio: string; coste_pp: number };
+
+describe('reapertura tras un rechazo', () => {
+  it('escenario «rechazo por caro y reapertura»: plan nuevo distinto, ≥ 1 € más barato y el log sigue con seq creciente', async () => {
+    const id = 'escenario-caro';
+    crearQuedada(db, { id, sabado: SABADO, semilla: 42, maxRondas: 6, rapida: true, now: t.deps.now(), participantes: ['lucia', 'marcos', 'dani'] });
+    await lanzarNegociacion(t.deps, (req) => t.app.fetch(req), CATALOGO, id);
+    const rechazado = leerQuedada(db, id)!.plan_final as PlanFinalMin;
+    expect(rechazado.coste_pp).toBeGreaterThanOrEqual(1);
+    const mesa = (body: unknown) =>
+      t.app.request(`/api/quedadas/${id}/votos`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    expect((await mesa({ agente_id: 'lucia', decision: 'si' })).status).toBe(200);
+    expect((await mesa({ agente_id: 'dani', decision: 'si' })).status).toBe(200);
+    const antes = eventosDesde(db, id, 0);
+    expect(await (await mesa({ agente_id: 'marcos', decision: 'no', motivos: ['muy_caro'] })).json()).toEqual({ estado: 'negociando', reabre: true });
+    await esperarNegociacion(t.deps, id);
+
+    const q = leerQuedada(db, id)!;
+    expect(q).toMatchObject({ estado: 'esperando_aprobaciones', version_plan: 2, reaperturas: 1 });
+    const nuevo = q.plan_final as PlanFinalMin;
+    const clave = (p: PlanFinalMin) => `${p.plan_id}|${p.plan_id_2 ?? ''}|${p.dia}|${p.hora_inicio}`;
+    expect(clave(nuevo)).not.toBe(clave(rechazado));
+    expect(nuevo.coste_pp).toBeLessThanOrEqual(rechazado.coste_pp - 1);
+
+    const despues = eventosDesde(db, id, 0);
+    expect(despues.slice(0, antes.length)).toEqual(antes);
+    expect(despues.map((e) => e.seq)).toEqual(despues.map((_, i) => i + 1));
+    const nuevos = despues.slice(antes.length);
+    expect(nuevos.slice(0, 2).map((e) => e.tipo)).toEqual(['voto', 'reapertura']);
+    expect(nuevos.filter((e) => e.tipo === 'plan_final')).toHaveLength(1);
+    expect(nuevos.at(-1)).toMatchObject({ tipo: 'cierre', version_plan: 1, payload: { estado: 'esperando_aprobaciones' } });
+  });
+
+  it('semillas 1..200: tras la reapertura, ningún plan final viola líneas rojas ni temporales de nadie', async () => {
+    let reabiertas = 0;
+    let conPlan = 0;
+    for (const [semilla, r] of resultados) {
+      const q0 = leerQuedada(db, r.principal.quedada.id)!;
+      if (q0.estado !== 'esperando_aprobaciones') continue;
+      const prng = mulberry32(semilla * 7919);
+      const quien = r.personas[Math.floor(prng() * r.personas.length)]!.id;
+      const motivos = [...new Set([0, 1].slice(0, 1 + Math.floor(prng() * 2)).map(() => MOTIVOS[Math.floor(prng() * MOTIVOS.length)]!))] as MotivoRechazo[];
+      const res = votar(db, { now: t.deps.now, bus: crearBus(), catalogo: CATALOGO }, {
+        quedadaId: q0.id,
+        agenteId: quien,
+        decision: 'no',
+        motivos,
+        comentario: null,
+        via: 'mesa',
+      });
+      expect(res.reabre).toBe(true);
+      reabiertas++;
+      const q1 = leerQuedada(db, q0.id)!;
+      await negociar({
+        db,
+        bus: crearBus(),
+        fetch: (req) => t.app.fetch(req),
+        config: t.deps.config,
+        catalogo: CATALOGO,
+        now: t.deps.now,
+        log: t.deps.log!,
+        quedadaId: q0.id,
+        semilla: res.reabre ? res.semilla : semilla,
+        version: q1.version_plan,
+      });
+      const q2 = leerQuedada(db, q0.id)!;
+      const participantes = listarParticipantes(db, q0.id);
+      // Las temporales del rechazo se suman a las del que rechaza, y solo a las suyas.
+      for (const p of participantes)
+        if (p.agente_id !== quien) expect(p.temporales, `semilla ${semilla}`).toEqual(r.temporales[p.agente_id]);
+      if (q2.estado === 'sin_acuerdo') {
+        expect(q2.motivo_cierre, `semilla ${semilla}`).toBe('sin_plan_reapertura');
+        continue;
+      }
+      expect(q2.estado, `semilla ${semilla}`).toBe('esperando_aprobaciones');
+      conPlan++;
+      const plan = q2.plan_final as PlanFinalMin;
+      const ops = aOpcionesMotor({ ...plan, duracion_min: 1, coste_pp: 0, zona: 'x' }, CATALOGO, SABADO)!;
+      for (const p of participantes)
+        for (const o of ops) expect(cumple(o, p.persona.preferencias, p.temporales).ok, `semilla ${semilla}, ${p.agente_id}`).toBe(true);
+      const rechazado = q0.plan_final as PlanFinalMin;
+      expect(`${plan.plan_id}|${plan.dia}|${plan.hora_inicio}`).not.toBe(`${rechazado.plan_id}|${rechazado.dia}|${rechazado.hora_inicio}`);
+    }
+    // No es trivial: la mayoría reabre y vuelve a tener plan.
+    expect(reabiertas).toBeGreaterThan(100);
+    expect(conPlan).toBeGreaterThan(50);
   });
 });

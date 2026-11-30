@@ -2,7 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import type { Respuesta, Turno } from '../a2a/mensajes.js';
 import { cargarCatalogo, cargarPersonas } from '../contenido/cargar.js';
-import type { Persona, Preferencias } from '../contenido/esquemas.js';
+import type { Persona, Preferencias, Temporal } from '../contenido/esquemas.js';
 import { cumple } from '../motor/filtro.js';
 import { generarOpciones } from '../motor/opciones.js';
 import { crearQuedada, eventosDesde, leerQuedada, type Evento } from '../quedadas/repo.js';
@@ -274,5 +274,48 @@ describe('negociar: escenarios', () => {
     const inicio = performance.now();
     const { eventos } = await correr(t, ['lucia', 'marcos']);
     expect(performance.now() - inicio).toBeGreaterThanOrEqual(5 * (eventos.length - 1) - 1);
+  });
+});
+
+describe('negociar: reapertura', () => {
+  const TODO_EL_DIA: Temporal[] = [
+    { tipo: 'quitar_franja', dia: 'sabado', desde: '00:00', hasta: '23:59' },
+    { tipo: 'quitar_franja', dia: 'domingo', desde: '00:00', hasta: '23:59' },
+  ];
+  async function conTemporales(version: number) {
+    const t = montar();
+    const id = `reap${++contador}`;
+    const { db } = t.deps;
+    crearQuedada(db, { id, sabado: SABADO, semilla: 7, maxRondas: 6, rapida: false, now: t.deps.now(), participantes: ['lucia', 'marcos'] });
+    db.prepare('UPDATE quedada SET version_plan = ?, reaperturas = ? WHERE id = ?').run(version, version, id);
+    db.prepare('UPDATE participante SET temporales_json = ? WHERE quedada_id = ? AND agente_id = ?').run(JSON.stringify(TODO_EL_DIA), id, 'marcos');
+    await negociar({
+      db,
+      bus: crearBus(),
+      fetch: t.fetch,
+      config: t.deps.config,
+      catalogo: CATALOGO,
+      now: t.deps.now,
+      log: t.deps.log!,
+      quedadaId: id,
+      semilla: 8,
+      version,
+    });
+    return { eventos: eventosDesde(db, id, 0), quedada: leerQuedada(db, id)!, posts: t.posts };
+  }
+
+  it('reapertura sin plan posible: texto exacto y cierre sin_plan_reapertura', async () => {
+    const { eventos, quedada, posts } = await conTemporales(1);
+    expect(quedada).toMatchObject({ estado: 'sin_acuerdo', motivo_cierre: 'sin_plan_reapertura' });
+    expect(quedada.cerrada_el).toBe('2026-01-01T10:00:00.000Z');
+    expect(posts).toHaveLength(0);
+    expect(textos(eventos)).toEqual(['Con este cambio no queda ningún plan que os valga a todos']);
+    expect(eventos.at(-1)).toMatchObject({ tipo: 'cierre', version_plan: 1, payload: { estado: 'sin_acuerdo', motivo: 'sin_plan_reapertura' } });
+  });
+
+  it('con version = 0 no cambia nada: sin_plan y su texto de siempre', async () => {
+    const { eventos, quedada } = await conTemporales(0);
+    expect(quedada).toMatchObject({ estado: 'sin_acuerdo', motivo_cierre: 'sin_plan' });
+    expect(textos(eventos)).toEqual(['No hay ningún plan que cumpla las líneas rojas de todos']);
   });
 });

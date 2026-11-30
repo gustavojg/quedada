@@ -5,6 +5,7 @@ import { a2aRoutes } from './a2a/servidor.js';
 import { crearLogger, type Logger } from './log.js';
 import type { Bus } from './moderador/bus.js';
 import { agentesRoutes, lineasRojasRoutes, plantillasRoutes } from './routes/agentes.js';
+import { aprobarRoutes } from './routes/aprobar.js';
 import { quedadasRoutes } from './routes/quedadas.js';
 import { cargarCatalogo, cargarPersonas, cargarVoces } from './contenido/cargar.js';
 import { sembrarPersonas } from './contenido/sembrar.js';
@@ -52,6 +53,8 @@ export function createApp(deps: Deps): Hono {
   app.route('/api/agentes', agentesRoutes(deps));
   app.route('/api/plantillas', plantillasRoutes(deps));
   app.route('/api/lineas-rojas', lineasRojasRoutes(deps));
+  // Enlaces de aprobación con token (ADR 0004).
+  app.route('/api/aprobar', aprobarRoutes(deps, (req) => app.fetch(req)));
   app.all('/api/*', (c) => c.json({ error: 'not_found' }, 404));
 
   // Catálogo: un plan roto lanza «<fichero>: <campo>: <motivo>» y la app no arranca.

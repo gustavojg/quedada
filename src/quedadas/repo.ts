@@ -131,6 +131,7 @@ export interface CambioEstado {
   motivo_cierre?: MotivoCierre | null;
   plan_final?: unknown;
   version_plan?: number;
+  reaperturas?: number;
   cerrada_el?: string | null;
 }
 
@@ -146,6 +147,7 @@ export function actualizarEstado(db: DatabaseSync, id: string, cambio: CambioEst
   if (cambio.motivo_cierre !== undefined) poner('motivo_cierre', cambio.motivo_cierre);
   if (cambio.plan_final !== undefined) poner('plan_final_json', cambio.plan_final === null ? null : JSON.stringify(cambio.plan_final));
   if (cambio.version_plan !== undefined) poner('version_plan', cambio.version_plan);
+  if (cambio.reaperturas !== undefined) poner('reaperturas', cambio.reaperturas);
   if (cambio.cerrada_el !== undefined) poner('cerrada_el', cambio.cerrada_el);
   if (sets.length === 0) return;
   db.prepare(`UPDATE quedada SET ${sets.join(', ')} WHERE id = ?`).run(...vals, id);
@@ -170,12 +172,106 @@ export function versionToken(db: DatabaseSync, agenteId: string): number {
   return f?.token_version ?? 1;
 }
 
-/** Mayor `seq` de los eventos de versiones anteriores a `version` (0 si no hay): base de la negociación. */
+/**
+ * Mayor `seq` de lo anterior a la negociación de `version` (0 si no hay): base de la negociación. Cuenta los
+ * eventos de versiones anteriores y los `voto` y `reapertura` de la propia `version` (los votos sobre el plan
+ * `version` que la reabrieron van antes que la renegociación, con el mismo `version_plan`).
+ */
 export function ultimoSeqAntesDe(db: DatabaseSync, quedadaId: string, version: number): number {
   const f = db
-    .prepare('SELECT COALESCE(MAX(seq), 0) AS n FROM evento WHERE quedada_id = ? AND version_plan < ?')
-    .get(quedadaId, version) as { n: number };
+    .prepare(
+      `SELECT COALESCE(MAX(seq), 0) AS n FROM evento
+       WHERE quedada_id = ? AND (version_plan < ? OR (version_plan = ? AND tipo IN ('voto', 'reapertura')))`,
+    )
+    .get(quedadaId, version, version) as { n: number };
   return f.n;
+}
+
+/** Mayor `seq` de la quedada (0 si no hay eventos). */
+export function ultimoSeq(db: DatabaseSync, quedadaId: string): number {
+  const f = db.prepare('SELECT COALESCE(MAX(seq), 0) AS n FROM evento WHERE quedada_id = ?').get(quedadaId) as { n: number };
+  return f.n;
+}
+
+// --- Enlaces de aprobación (ADR 0004): solo el hash SHA-256 del token, nunca el token. ---
+
+export interface TokenParticipante {
+  agente_id: string;
+  token_hash: string | null;
+  token_emitido_el: string | null;
+}
+
+export function leerTokens(db: DatabaseSync, quedadaId: string): TokenParticipante[] {
+  return db
+    .prepare('SELECT agente_id, token_hash, token_emitido_el FROM participante WHERE quedada_id = ? ORDER BY orden, agente_id')
+    .all(quedadaId) as unknown as TokenParticipante[];
+}
+
+/** Sobrescribe el hash del participante (regenerar invalida el anterior). */
+export function guardarTokenHash(db: DatabaseSync, quedadaId: string, agenteId: string, hash: string, emitidoEl: string): void {
+  db.prepare('UPDATE participante SET token_hash = ?, token_emitido_el = ? WHERE quedada_id = ? AND agente_id = ?').run(
+    hash,
+    emitidoEl,
+    quedadaId,
+    agenteId,
+  );
+}
+
+/** Anula todos los enlaces de la quedada (al cerrarla). */
+export function anularTokens(db: DatabaseSync, quedadaId: string): void {
+  db.prepare('UPDATE participante SET token_hash = NULL, token_emitido_el = NULL WHERE quedada_id = ?').run(quedadaId);
+}
+
+// --- Votos ---
+
+export type Decision = 'si' | 'no';
+export type ViaVoto = 'enlace' | 'mesa';
+
+export interface Voto {
+  quedada_id: string;
+  agente_id: string;
+  version_plan: number;
+  decision: Decision;
+  motivos: string[];
+  /** Privado: no va a ningún agente, a `evento` ni a la API de la mesa. */
+  comentario: string | null;
+  via: ViaVoto;
+  creado_el: string;
+}
+
+export function leerVotos(db: DatabaseSync, quedadaId: string, versionPlan: number): Voto[] {
+  const filas = db
+    .prepare(
+      `SELECT quedada_id, agente_id, version_plan, decision, motivos_json, comentario, via, creado_el
+       FROM voto WHERE quedada_id = ? AND version_plan = ? ORDER BY creado_el, agente_id`,
+    )
+    .all(quedadaId, versionPlan) as (Omit<Voto, 'motivos'> & { motivos_json: string })[];
+  return filas.map(({ motivos_json, ...v }) => ({ ...v, motivos: JSON.parse(motivos_json) as string[] }));
+}
+
+/** Inserta el voto; false si ya había uno de ese agente para esa versión (PK). */
+export function guardarVoto(db: DatabaseSync, v: Voto): boolean {
+  const r = db
+    .prepare(
+      `INSERT INTO voto (quedada_id, agente_id, version_plan, decision, motivos_json, comentario, via, creado_el)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(quedada_id, agente_id, version_plan) DO NOTHING`,
+    )
+    .run(v.quedada_id, v.agente_id, v.version_plan, v.decision, JSON.stringify(v.motivos), v.comentario, v.via, v.creado_el);
+  return Number(r.changes) === 1;
+}
+
+/** Añade temporales a las del participante, sin duplicar las que ya tiene. */
+export function anadirTemporales(db: DatabaseSync, quedadaId: string, agenteId: string, nuevas: Temporal[]): Temporal[] {
+  const f = db.prepare('SELECT temporales_json FROM participante WHERE quedada_id = ? AND agente_id = ?').get(quedadaId, agenteId) as
+    | { temporales_json: string }
+    | undefined;
+  if (!f) throw new Error('participante inexistente');
+  const actuales = (JSON.parse(f.temporales_json) as unknown[]).map((t) => Temporal.parse(t));
+  const vistas = new Set(actuales.map((t) => JSON.stringify(t)));
+  const todas = [...actuales, ...nuevas.filter((t) => !vistas.has(JSON.stringify(t)))];
+  db.prepare('UPDATE participante SET temporales_json = ? WHERE quedada_id = ? AND agente_id = ?').run(JSON.stringify(todas), quedadaId, agenteId);
+  return todas;
 }
 
 /** Inserción idempotente por PK `(quedada_id, seq)`: true si la fila es nueva. */
