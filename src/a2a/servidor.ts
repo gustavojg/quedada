@@ -16,6 +16,7 @@ import type { Deps } from '../app.js';
 import { decidirTurno } from '../agentes/cerebro.js';
 import { crearProveedor, type Proveedor } from '../agentes/proveedores/index.js';
 import { cargarCatalogo, cargarVoces } from '../contenido/cargar.js';
+import { crearLogger } from '../log.js';
 import { Personalidad, Preferencias, type Persona, type Plan } from '../contenido/esquemas.js';
 import { mulberry32 } from '../motor/prng.js';
 import { construirCard, construirCardSdk } from './card.js';
@@ -111,7 +112,9 @@ export function a2aRoutes(deps: Deps): Hono {
   const tareas = new InMemoryTaskStore();
   // Una sola vez por app: un catálogo o unas voces rotas impiden arrancar.
   const catalogo = cargarCatalogo(deps.catalogoDir);
-  const proveedor = crearProveedor(deps.config.llmProvider, console.warn, cargarVoces());
+  // El aviso de LLM_PROVIDER va por el logger (src/log.ts), no por console.warn.
+  const log = deps.log ?? crearLogger();
+  const proveedor = crearProveedor(deps.config.llmProvider, (m) => log.warn(m), cargarVoces());
 
   app.get('/:id/.well-known/agent-card.json', (c) => {
     const id = c.req.param('id');

@@ -27,6 +27,28 @@ al servidor Hono en :3001).
 Pruebas: `pnpm typecheck && pnpm test`; tras `pnpm build`, `pnpm test:build`. E2E con Chromium:
 `pnpm exec playwright install chromium` (una vez) y `pnpm e2e`. Variables de entorno en `.env.example`.
 
+## Verificación manual de la negociación
+
+Sin interfaz todavía: la API y el SSE se prueban con `curl`. Con `pnpm start` en marcha:
+
+```bash
+curl -XPOST localhost:3000/api/quedadas/rapida            # → {"id":"<id>"} (Lucía, Marcos y Dani, próximo finde)
+curl -N localhost:3000/api/quedadas/<id>/eventos          # SSE: id: <seq>, event: <tipo>, data: {...}; acaba en «cierre»
+curl -N -H 'Last-Event-ID: 5' localhost:3000/api/quedadas/<id>/eventos   # reanuda desde seq > 5 (o ?desde=5)
+curl localhost:3000/api/quedadas/<id>                     # estado, plan final y participantes
+```
+
+Si el proceso se reinicia a mitad, al arrancar se reanudan las quedadas en `negociando` sin duplicar eventos.
+
+Medición de duración (informativa, sin umbral que bloquee; objetivo del MVP < 30 s):
+
+| Fecha | Comando | Escenario | Resultado |
+|---|---|---|---|
+| 2026-11-29 | `POST /api/quedadas/rapida` en proceso con `testApp({config: {turnoPausaMs: 400}})` y espera a la promesa (`pnpm vitest run` de un test temporal; `pnpm start` no se pudo lanzar en el sandbox de la fábrica) | 3 agentes, 6 rondas, `TURNO_PAUSA_MS=400`, 26 eventos | 10,5 s · 10,6 s · 10,6 s (3 ejecuciones, Node 24.22, 16 CPU) |
+
+Para repetirla contra el servidor real: `TURNO_PAUSA_MS=400 pnpm start` y
+`time curl -sN localhost:3000/api/quedadas/<id>/eventos` cortando en el `cierre`.
+
 ## Presupuesto de bundle
 
 `pnpm test:build` falla si alguna ruta de `web/out` carga más JS o CSS del que permite `perf-budget.json`

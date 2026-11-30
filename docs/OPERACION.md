@@ -42,27 +42,23 @@ código de desarrollo en los chunks de producción.
 
 ## Variables y secretos
 
-Los valores por defecto están en `.env.example` y los valida `src/config.ts`. El único secreto es `SMTP_URL`,
-opcional (solo con `MAIL_TRANSPORT=smtp`): se carga en el almacén de la fábrica con
-`sf secret set <producto> SMTP_URL` y nunca se escribe en el repo. `SF_COMMIT` no se configura a mano: lo
+Los valores por defecto están en `.env.example` y los valida `src/config.ts`. No hay secretos en el MVP (el
+correo se quitó). `SF_COMMIT` no se configura a mano: lo
 inyecta el arranque de staging con el commit desplegado.
 
 | Nombre | Para qué | Secreto |
 | --- | --- | --- |
 | `HOST` | Interfaz en la que escucha el servidor (en un contenedor o detrás de un proxy, `0.0.0.0`). | no |
 | `PORT` | Puerto HTTP de la API, que también sirve la web. | no |
-| `DATA_DIR` | Directorio de datos: `app.db`, correos guardados (`mail/`) y ficheros subidos. Tiene que persistir. | no |
+| `DATA_DIR` | Directorio de datos: `app.db`. Tiene que persistir. | no |
 | `WEB_DIR` | Exportación estática que sirve Hono (por defecto `./web/out`, la que genera `pnpm build`). | no |
-| `BASE_URL` | URL pública: sitemap, robots y enlaces de los correos. | no |
-| `MAIL_TRANSPORT` | `file` (por defecto, `.eml` en `DATA_DIR/mail`, sin red) o `smtp`. | no |
-| `MAIL_FROM` | Remitente de los correos. | no |
+| `BASE_URL` | URL pública: sitemap, robots, agent cards y enlaces de aprobación. | no |
 | `API_URL` | Solo para `pnpm dev`: adónde reenvía Next `/api` y `/health`. | no |
 | `LLM_PROVIDER` | Motor de los agentes; por defecto `scripted`, el único del MVP. `ollama` y `claude-cli` llegan después del MVP; cualquier otro valor arranca con `scripted` y avisa en el log. | no |
 | `MAX_RONDAS` | Rondas máximas de la negociación en la mesa: entero de 2 a 12; por defecto `6`. | no |
 | `TURNO_PAUSA_MS` | Pausa entre turnos de los agentes, en milisegundos; por defecto `400` (`0` en tests). | no |
 | `TURNO_TIMEOUT_MS` | Tiempo máximo que tiene un agente para responder en su turno, en milisegundos; por defecto `5000`. | no |
 | `MESA_APRUEBA` | `on` (por defecto) o `off`: con `on` y todos los agentes locales, la mesa muestra los botones de voto; con `off` solo los enlaces de aprobación. | no |
-| `SMTP_URL` | Servidor SMTP con credenciales, solo con `MAIL_TRANSPORT=smtp`. | sí (opcional) |
 
 ## Instalación inicial
 
