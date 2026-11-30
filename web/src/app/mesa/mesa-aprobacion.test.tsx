@@ -113,6 +113,14 @@ describe('la mesa con la aprobación', () => {
     expect(conVoto).toContain('Generar enlaces');
   });
 
+  it('tras releer la quedada por un 409, «No me vale» usa las reaperturas releídas aunque el SSE no las traiga', async () => {
+    const q = quedada({ reaperturas: 2 });
+    const e: EstadoMesa = { ...mesa(quedada()).estado(), reaperturas: 1 };
+    const h = await pintar(q, e);
+    expect(h).toMatch(/<button[^>]*disabled[^>]*>(?:(?!<\/button>)[\s\S])*No me vale<\/button>/);
+    expect(h).toContain('Ya se ha renegociado dos veces: solo queda decir si te vale.');
+  });
+
   it('(b) un `voto` por SSE pasa la tarjeta a «Ha aprobado» sin recargar', async () => {
     const q = quedada();
     const m = mesa(q);

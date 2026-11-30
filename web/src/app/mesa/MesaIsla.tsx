@@ -154,7 +154,9 @@ export function FinalMesa({ id, q, e, ui, onVotar }: FinalMesaProps) {
           <ui.EstadoAprobacion
             participantes={participantes}
             votos={e.votos}
-            reaperturas={e.reaperturas}
+            // Tras un 409 «no quedan reaperturas» la isla relee la quedada pero el reducer no cambia hasta la
+            // siguiente `reapertura`: manda el mayor de los dos para que «No me vale» se desactive ya.
+            reaperturas={Math.max(e.reaperturas, q.reaperturas)}
             puedeVotarEnMesa={q.puede_votar_en_mesa && estado === 'esperando_aprobaciones'}
             onVotar={onVotar}
           />
