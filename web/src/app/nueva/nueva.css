@@ -86,22 +86,38 @@
   font-weight: var(--font-weight-bold);
 }
 .sf-chip--esqueleto { inline-size: calc(var(--spacing-12) * 2.5); }
+/*
+ * Barra en una sola fila también a 360 px (el contador se encoge, «Empezar» no), para que no tape la leyenda
+ * ni los chips. Su alto: botón (--sf-control) + padding + bordes. scroll-padding reserva ese alto abajo para
+ * que el foco por teclado nunca quede debajo de la barra (WCAG 2.4.11; guía form-factor-adaptation).
+ */
+/* En html solo hay --spacing-* (astryx.css los pone en :root; --sf-control y --border-width viven en el tema):
+ * 48 px de botón + 2 × 8 px de padding + bordes, con holgura de --spacing-3. */
+html {
+  scroll-padding-block-end: calc(var(--spacing-12) + 2 * var(--spacing-2) + var(--spacing-0-5) + var(--spacing-3));
+}
 .sf-barra {
   position: sticky;
   inset-block-end: 0;
   z-index: 1;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-3);
-  padding: var(--spacing-3) var(--spacing-4);
+  padding: var(--spacing-2) var(--spacing-3);
   border: var(--border-width) solid var(--color-text-primary);
   border-radius: var(--radius-element);
   background: var(--color-background-surface);
 }
+/* Con error, el aviso ocupa su propia fila encima; contador y «Empezar» siguen juntos en la de abajo. */
+.sf-barra:has(.sf-barra__error) { flex-wrap: wrap; }
+.sf-barra > .sf-boton { flex: none; }
 .sf-barra__estado {
+  flex: 1;
+  min-inline-size: 0;
   margin: 0;
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
 }

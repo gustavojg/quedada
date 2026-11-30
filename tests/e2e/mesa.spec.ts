@@ -121,6 +121,36 @@ test('reconexión: sin red a mitad de la negociación, aviso «Reconectando…»
   expect(new Set(ids).size).toBe(ids.length);
 });
 
+test('a 360 px la barra de /nueva/ va en una fila y no tapa la leyenda del fin de semana ni los chips', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/nueva/');
+  await expect(page.getByRole('checkbox').first()).toBeVisible();
+
+  const barra = page.locator('.sf-barra');
+  const empezar = page.getByRole('button', { name: 'Empezar' });
+  const contador = page.locator('#nueva-contador');
+  const cajaBarra = (await barra.boundingBox())!;
+  const cajaBoton = (await empezar.boundingBox())!;
+  const cajaContador = (await contador.boundingBox())!;
+  // Una fila: el contador y «Empezar» comparten franja y la barra mide poco más que el botón.
+  expect(cajaContador.y, 'contador en la misma fila que «Empezar»').toBeLessThan(cajaBoton.y + cajaBoton.height);
+  expect(cajaBoton.y, '«Empezar» en la misma fila que el contador').toBeLessThan(cajaContador.y + cajaContador.height);
+  expect(cajaBarra.height, `alto de la barra ${cajaBarra.height}`).toBeLessThan(cajaBoton.height * 1.6);
+
+  // El foco por teclado en los chips los deja por encima de la barra, con la leyenda visible.
+  const radios = page.getByRole('radio');
+  for (let i = 0; i < (await radios.count()); i++) {
+    await radios.nth(i).focus();
+    const tope = (await barra.boundingBox())!.y;
+    const chip = (await page.locator('.sf-chip').nth(i).boundingBox())!;
+    expect(chip.y + chip.height, `chip ${i} bajo la barra`).toBeLessThanOrEqual(tope);
+  }
+  await radios.first().focus();
+  const leyenda = (await page.getByText('¿Qué fin de semana?').boundingBox())!;
+  expect(leyenda.y).toBeGreaterThanOrEqual(0);
+  expect(leyenda.y + leyenda.height).toBeLessThanOrEqual((await barra.boundingBox())!.y);
+});
+
 for (const ancho of [320, 360, 1280, 1440]) {
   test(`sin scroll horizontal a ${ancho} px, botones de 44 × 44 px y cuerpo de 16 px en /nueva/ y la mesa`, async ({ page }) => {
     await page.setViewportSize({ width: ancho, height: 900 });
