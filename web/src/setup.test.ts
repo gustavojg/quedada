@@ -1,6 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { createElement, type ReactElement } from 'react';
+import { prerender } from 'react-dom/static';
 import { describe, expect, it } from 'vitest';
+import { APP_NAME, NAV } from './config';
+import { Frame } from './ui/Frame';
 
 // vitest corre desde web/: las rutas se resuelven contra el cwd para no depender de import.meta.
 const web = process.cwd();
@@ -114,7 +118,19 @@ describe('marco ligero', () => {
   // Lista blanca de islas: añadir otra es una decisión visible en este test (y en el presupuesto de bundle).
   // AstryxMarco.tsx es el reexportador del marco de cliente de Astryx (solo pesa si alguien lo importa) y
   // NavDiferido.tsx la plantilla de isla diferida con next/dynamic (la portada no la usa).
-  const ISLANDS = ['src/ui/AstryxMarco.tsx', 'src/ui/Nav.tsx', 'src/ui/NavDiferido.tsx'];
+  // MesaIsla.tsx y NuevaIsla.tsx son las islas de /mesa/<id>/ y /nueva/. Hilo.tsx, Marcador.tsx y Billete.tsx
+  // son composiciones sin estado que pinta la isla de la mesa con lo que llega por SSE: al importarlas una
+  // isla viajan al cliente, así que llevan 'use client' (frontera explícita; tests/build/islas.test.ts).
+  const ISLANDS = [
+    'src/app/mesa/MesaIsla.tsx',
+    'src/app/nueva/NuevaIsla.tsx',
+    'src/ui/AstryxMarco.tsx',
+    'src/ui/Billete.tsx',
+    'src/ui/Hilo.tsx',
+    'src/ui/Marcador.tsx',
+    'src/ui/Nav.tsx',
+    'src/ui/NavDiferido.tsx',
+  ];
 
   it('Frame.tsx es un componente de servidor sin AppShell, TopNav ni proveedores de cliente de Astryx', () => {
     const src = read('src/ui/Frame.tsx');
@@ -145,6 +161,61 @@ describe('marco ligero', () => {
     expect(read('src/ui/NavDiferido.tsx')).toMatch(/from\s+['"]next\/dynamic['"]/);
     expect(read('src/ui/NavDiferido.tsx')).toMatch(/import\(['"]\.\/Nav['"]\)/);
     for (const f of ['src/app/layout.tsx', 'src/app/page.tsx', 'src/ui/Frame.tsx']) expect(read(f), f).not.toMatch(/from\s+['"][^'"]*(NavDiferido|AstryxMarco)['"]/);
+  });
+});
+
+describe('páginas /nueva/ y /mesa/<id>/', () => {
+  // Las islas cargan Heading, Text y las composiciones con React.lazy: prerender (react-dom/static) espera a
+  // que se resuelvan, como el export estático del build; renderToStaticMarkup pintaría solo los fallbacks.
+  const pagina = async (ruta: 'nueva' | 'mesa') => {
+    const { default: Page } = (await import(`./app/${ruta}/page.tsx`)) as { default: () => ReactElement };
+    const { prelude } = await prerender(createElement(Frame, { brand: APP_NAME, nav: NAV, children: createElement(Page) }));
+    return new Response(prelude).text();
+  };
+
+  it('NAV lleva «Nueva quedada» a /nueva/', () => {
+    expect(NAV).toContainEqual({ href: '/nueva/', label: 'Nueva quedada' });
+  });
+
+  it.each(['nueva', 'mesa'] as const)('/%s/ es de servidor, se pinta bajo Frame y sin estilos sueltos', async (ruta) => {
+    expect(read(`src/app/${ruta}/page.tsx`)).not.toMatch(/^\s*['"]use client['"]/);
+    const html = await pagina(ruta);
+    expect(html).toMatch(/<main[^>]*id="contenido"/);
+    expect(html).toContain('href="/nueva/"');
+    expect(html).not.toContain('style=');
+    expect(html).not.toContain('<style');
+  });
+
+  it('/nueva/ arranca con esqueletos de agentes y de fines de semana, y «Empezar» desactivado', async () => {
+    const html = await pagina('nueva');
+    expect(html).toMatch(/<h1[^>]*>(?:(?!<\/h1>).)*Nueva quedada/s);
+    expect(html).toContain('sf-elegir--cargando');
+    expect(html).toContain('Empezar');
+    expect(html).toMatch(/<button[^>]*aria-disabled="true"[^>]*>|<button[^>]*disabled=""/);
+  });
+
+  it('/mesa/ arranca en carga: «Preparando la mesa…» y línea de rondas en gris', async () => {
+    const html = await pagina('mesa');
+    expect(html).toContain('Preparando la mesa…');
+    expect(html).toContain('sf-linea-rondas');
+  });
+
+  it('validación de la selección: 2 o 3 agentes', async () => {
+    const { estadoSeleccion } = await import('./app/nueva/NuevaIsla');
+    expect(estadoSeleccion(0)).toEqual({ valida: false, texto: 'Elige 2 o 3 agentes (llevas 0)' });
+    expect(estadoSeleccion(1)).toEqual({ valida: false, texto: 'Elige 2 o 3 agentes (llevas 1)' });
+    expect(estadoSeleccion(2)).toEqual({ valida: true, texto: '2 de 3 elegidos' });
+    expect(estadoSeleccion(3)).toEqual({ valida: true, texto: '3 de 3 elegidos' });
+    expect(estadoSeleccion(4)).toEqual({ valida: false, texto: 'Elige 2 o 3 agentes (llevas 4)' });
+  });
+
+  it('la isla de la mesa lee el id de /mesa/<id>/', async () => {
+    const { idDeRuta } = await import('./app/mesa/MesaIsla');
+    expect(idDeRuta('/mesa/abc_-1/')).toBe('abc_-1');
+    expect(idDeRuta('/mesa/abc')).toBe('abc');
+    expect(idDeRuta('/historial/abc/')).toBe('abc');
+    expect(idDeRuta('/mesa/')).toBeNull();
+    expect(idDeRuta('/mesa/a/b/')).toBeNull();
   });
 });
 

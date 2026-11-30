@@ -1,12 +1,20 @@
+'use client';
+
 import { Text } from '@astryxdesign/core/Text';
 import type { ReactNode } from 'react';
+import './hilo.css';
 import { cuando, cuanto, nombrePlan, type Nota, type Opcion, type VarianteRotulo } from '../lib/mesa-estado';
 
 /**
  * Hilo de la mesa (brain/design-brief.md, «Plantillas UI/UX»; docs/design/mockups/mesa-id.html): todos los
  * agentes a la izquierda con avatar, nombre y una franja de su color; el moderador no es una burbuja sino un
- * rótulo centrado en mono sobre crema, como la pizarra del camarero. Composiciones sin estado: las pinta la
- * isla de la mesa con lo que llega por SSE. Estilos solo con clases `sf-*` de globals.css (tokens).
+ * rótulo centrado en mono sobre crema, como la pizarra del camarero. Estilos solo con clases `sf-*` de
+ * globals.css (tokens).
+ *
+ * Composiciones sin estado ni efectos: las pinta la isla de la mesa (src/app/mesa/MesaIsla.tsx) con lo que
+ * llega por SSE, así que viajan al cliente con ella. Por eso llevan 'use client' y están en la lista blanca de
+ * islas (src/setup.test.ts): la frontera queda explícita y tests/build/islas.test.ts no ve un componente de
+ * servidor colado en un chunk de cliente.
  */
 
 /** Agentes con color de ejemplo en globals.css (`--color-agente-<id>`); el resto lleva la franja neutra. */

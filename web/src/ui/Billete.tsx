@@ -1,6 +1,10 @@
+'use client';
+
+// Composición sin estado que pinta la isla de la mesa: ver la nota de frontera en ./Hilo.tsx.
 import { Heading } from '@astryxdesign/core/Heading';
 import { Text } from '@astryxdesign/core/Text';
 import type { ReactNode } from 'react';
+import './billete.css';
 import { cuanto, fechaLarga, franja, nombreDia, type PlanFinal, type SinPlanInfo } from '../lib/mesa-estado';
 
 /**

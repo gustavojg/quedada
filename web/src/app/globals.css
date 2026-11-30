@@ -239,172 +239,70 @@
 }
 
 /*
- * La mesa (web/src/ui/Hilo.tsx y Marcador.tsx; docs/design/mockups/mesa-id.html). Todos los agentes a la
- * izquierda con la franja de su color; el moderador es un rótulo en mono centrado sobre crema. Cuerpo de
- * 16 px o más; los controles miden al menos 44 × 44 px. Solo tokens.
+ * Piezas comunes de las páginas de la quedada. Lo de cada pantalla va aparte para no cargarlo en todas las
+ * rutas (perf-budget.json): src/app/mesa/mesa.css y src/app/nueva/nueva.css (lo que se ve al cargar, enlazado
+ * solo en su ruta) y src/ui/hilo.css, marcador.css y billete.css (lo que se pinta cuando llegan los datos;
+ * viaja con el chunk diferido de su componente).
  */
-.sf-agente--lucia { --sf-agente-color: var(--color-agente-lucia); }
-.sf-agente--marcos { --sf-agente-color: var(--color-agente-marcos); }
-.sf-agente--ana { --sf-agente-color: var(--color-agente-ana); }
-.sf-agente--dani { --sf-agente-color: var(--color-agente-dani); }
-.sf-agente--otro { --sf-agente-color: var(--color-border); }
-
-.sf-avatar {
-  flex: none;
-  inline-size: var(--sf-avatar);
-  block-size: var(--sf-avatar);
-  color: var(--color-text-primary);
-}
-.sf-avatar--sm {
-  inline-size: var(--sf-avatar-sm);
-  block-size: var(--sf-avatar-sm);
-}
-.sf-avatar__franja { fill: var(--sf-agente-color, var(--color-border)); }
-.sf-avatar__cara { fill: var(--color-background-surface); stroke: currentColor; stroke-width: 1.5; }
-.sf-avatar__trazo { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.sf-avatar__trazo--grueso { stroke-width: 3; }
-.sf-avatar__ojo, .sf-avatar__relleno { fill: currentColor; }
-.sf-avatar__flor { fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2; stroke-dasharray: 2.4 1.4; }
-
-.sf-icono {
-  flex: none;
-  inline-size: var(--sf-icono);
-  block-size: var(--sf-icono);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* Hilo: flujo de bloque; 12 px entre burbujas y 24 px alrededor de cada rótulo, sin sumar huecos. */
-.sf-hilo {
-  display: flow-root;
-  max-inline-size: var(--sf-hilo-ancho);
-}
-.sf-hilo > * { margin-block: var(--spacing-3); }
-.sf-hilo > .sf-rotulo { margin-block: var(--spacing-6); }
-.sf-hilo > :first-child { margin-block-start: 0; }
-.sf-hilo > :last-child { margin-block-end: 0; }
-
-.sf-burbuja {
+.sf-pagina {
   display: grid;
-  grid-template-columns: var(--sf-avatar) minmax(0, 1fr);
-  gap: var(--spacing-3);
-  align-items: start;
+  gap: var(--spacing-4);
+  max-inline-size: var(--sf-lectura-ancho);
+  margin-inline: auto;
 }
-.sf-burbuja__cuerpo {
-  display: grid;
-  gap: var(--spacing-2);
-  min-inline-size: 0;
-  padding: var(--spacing-3) var(--spacing-4);
-  border: var(--border-width) solid var(--color-border);
-  border-inline-start: var(--sf-franja) solid var(--sf-agente-color, var(--color-border));
-  border-radius: var(--radius-element);
-  background: var(--color-background-surface);
+.sf-oculto {
+  position: absolute;
+  inline-size: var(--border-width);
+  block-size: var(--border-width);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.sf-burbuja__quien {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--spacing-2);
-  margin: 0;
-}
-.sf-voz {
-  margin: 0;
-  font-size: var(--font-size-lg);
-  line-height: 1.45;
-  overflow-wrap: break-word;
-}
-.sf-propuesta > summary {
-  display: flex;
-  align-items: center;
-  min-block-size: var(--sf-control);
-  color: var(--color-text-accent);
-  font-weight: var(--font-weight-bold);
-  cursor: pointer;
-}
-.sf-propuesta[open] > summary { margin-block-end: var(--spacing-2); }
-
-.sf-ficha {
-  display: grid;
-  gap: var(--spacing-2);
-  margin: 0;
-}
-.sf-ficha__fila {
-  display: grid;
-  grid-template-columns: minmax(0, calc(var(--spacing-12) * 2)) minmax(0, 1fr);
-  gap: var(--spacing-3);
-}
-.sf-ficha dt {
-  color: var(--color-text-secondary);
-  font-weight: var(--font-weight-bold);
-}
-.sf-ficha dd {
-  margin: 0;
-  min-inline-size: 0;
-  overflow-wrap: break-word;
-  font-variant-numeric: tabular-nums;
-}
-.sf-notas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-1) var(--spacing-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* Rótulo del moderador: la pizarra del camarero. Mono, centrado, sobre crema, con raya a los lados. */
-.sf-rotulo {
-  display: flex;
+.sf-boton,
+.sf-enlace-boton {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  justify-self: start;
   gap: var(--spacing-2);
-  margin: 0;
-  padding: var(--spacing-2) var(--spacing-3);
+  min-block-size: var(--sf-control);
+  min-inline-size: var(--sf-control);
+  padding: var(--spacing-2) var(--spacing-6);
+  border: var(--sf-borde-fuerte) solid var(--color-text-primary);
   border-radius: var(--radius-element);
-  background: var(--color-background-muted);
+  background: var(--color-background-surface);
   color: var(--color-text-primary);
-  font-family: var(--font-family-code);
-  font-size: var(--font-size-base);
+  font: inherit;
   font-weight: var(--font-weight-bold);
-  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
 }
-.sf-rotulo--ronda::before,
-.sf-rotulo--ronda::after {
-  content: "";
-  flex: 1 1 var(--spacing-6);
-  border-block-start: var(--border-width) solid var(--color-border);
+.sf-boton:hover,
+.sf-enlace-boton:hover { background: var(--color-background-muted); }
+.sf-boton--primario,
+.sf-boton--primario:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
-.sf-rotulo--acuerdo { color: var(--color-text-success); }
-.sf-rotulo--votacion { color: var(--color-text-accent); }
-/* Aviso: icono, palabra y borde completo; nunca solo color. */
-.sf-rotulo--aviso {
-  border: var(--border-width) solid var(--color-text-primary);
-  color: var(--color-text-warning);
-}
-
-.sf-pensando {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-2);
-  margin: 0;
+.sf-boton[aria-disabled="true"] {
+  border-color: var(--color-border);
+  background: var(--color-background-muted);
   color: var(--color-text-secondary);
+  cursor: not-allowed;
 }
-.sf-pensando__puntos {
-  inline-size: var(--spacing-6);
-  block-size: var(--spacing-2);
-  fill: var(--color-text-secondary);
+.sf-vacio,
+.sf-aviso {
+  display: grid;
+  gap: var(--spacing-3);
+  justify-items: start;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .sf-pensando__puntos circle { animation: sf-latido 1.2s ease-in-out infinite; }
-  .sf-pensando__puntos circle:nth-child(2) { animation-delay: 0.2s; }
-  .sf-pensando__puntos circle:nth-child(3) { animation-delay: 0.4s; }
-  .sf-esqueleto { animation: sf-latido 1.6s ease-in-out infinite; }
-}
-@keyframes sf-latido {
-  50% { opacity: 0.35; }
+.sf-vacio p,
+.sf-aviso p { margin: 0; }
+.sf-esqueleto--avatar-sm {
+  inline-size: var(--sf-avatar-sm);
+  block-size: var(--sf-avatar-sm);
+  border-radius: var(--sf-pill);
 }
 
 .sf-esqueleto {
@@ -420,156 +318,14 @@
 .sf-esqueleto--linea { block-size: var(--spacing-4); }
 .sf-esqueleto--corta { inline-size: 60%; }
 
-/* Línea de rondas: hechas llenas, la actual más grande con anillo, libres huecas; destino cuadrado. */
-.sf-rondas {
-  display: grid;
-  gap: var(--spacing-2);
-  margin: 0;
+@media (prefers-reduced-motion: no-preference) {
+  .sf-esqueleto { animation: sf-latido 1.6s ease-in-out infinite; }
 }
-.sf-linea-rondas {
-  display: block;
-  inline-size: min(100%, calc(var(--spacing-12) * 6.5));
-  block-size: auto;
-}
-.sf-linea--hecha { fill: none; stroke: var(--color-text-primary); stroke-width: 4; }
-.sf-linea--pendiente { fill: none; stroke: var(--color-border); stroke-width: 2; stroke-dasharray: 4 6; }
-.sf-estacion--hecha { fill: var(--color-text-primary); }
-.sf-estacion--actual { fill: var(--color-accent); stroke: var(--color-text-primary); stroke-width: 2; }
-.sf-estacion--libre { fill: var(--color-background-surface); stroke: var(--color-border); stroke-width: 2; }
-.sf-destino { fill: var(--color-background-surface); stroke: var(--color-border); stroke-width: 2; }
-.sf-destino--llegado { fill: var(--color-accent); stroke: var(--color-text-primary); }
-
-/* Marcador: tabla agentes × propuestas en cifras; el veto, tachado y con su motivo. */
-.sf-marcador {
-  display: grid;
-  gap: var(--spacing-3);
-  align-content: start;
-  min-inline-size: 0;
-  padding: var(--spacing-4);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-element);
-  background: var(--color-background-surface);
-}
-.sf-tabla-scroll { overflow-x: auto; }
-.sf-tabla-marcador {
-  inline-size: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-.sf-tabla-marcador :is(th, td) {
-  padding: var(--spacing-2);
-  border-block-end: var(--border-width) solid var(--color-border);
-  text-align: end;
-  vertical-align: top;
-}
-.sf-tabla-marcador :is(thead th:first-child, th[scope="row"]) {
-  padding-inline-start: 0;
-  text-align: start;
-}
-.sf-tabla-marcador thead th { color: var(--color-text-secondary); }
-.sf-marcador__autor, .sf-marcador__veto { color: var(--color-text-secondary); }
-.sf-marcador__elegida :is(th, td) { color: var(--color-text-accent); }
-
-/* Billete del plan final (web/src/ui/Billete.tsx): borde troquelado y sello girado. */
-.sf-billete {
-  --sf-muesca: var(--spacing-4);
-  position: relative;
-  display: grid;
-  gap: 0;
-  border: var(--sf-borde-fuerte) solid var(--color-text-primary);
-  border-radius: var(--radius-element);
-  background: var(--color-background-surface);
-}
-.sf-billete__cabeza {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: start;
-  justify-content: space-between;
-  gap: var(--spacing-3);
-  padding: var(--spacing-4);
-}
-.sf-billete__titulo {
-  display: grid;
-  gap: var(--spacing-2);
-  min-inline-size: 0;
-}
-.sf-billete__sello {
-  margin: 0;
-  padding: var(--spacing-2) var(--spacing-3);
-  border: calc(var(--border-width) * 4) double var(--color-text-success);
-  color: var(--color-text-success);
-  font-family: var(--font-family-heading);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-  rotate: -4deg;
-}
-.sf-billete__sello--votacion {
-  border-color: var(--color-text-accent);
-  color: var(--color-text-accent);
-}
-.sf-billete__troquel {
-  position: relative;
-  margin-inline: var(--spacing-4);
-  border-block-start: var(--sf-borde-fuerte) dashed var(--color-border);
-}
-.sf-billete__troquel::before,
-.sf-billete__troquel::after {
-  content: "";
-  position: absolute;
-  inset-block-start: calc(var(--sf-muesca) / -2 - var(--border-width));
-  inline-size: var(--sf-muesca);
-  block-size: var(--sf-muesca);
-  border: var(--sf-borde-fuerte) solid var(--color-text-primary);
-  border-radius: var(--sf-pill);
-  background: var(--color-background-body);
-}
-.sf-billete__troquel::before { inset-inline-start: calc(var(--spacing-4) * -1 - var(--sf-muesca) / 2 - var(--sf-borde-fuerte)); }
-.sf-billete__troquel::after { inset-inline-end: calc(var(--spacing-4) * -1 - var(--sf-muesca) / 2 - var(--sf-borde-fuerte)); }
-/* Las muescas tapan el borde lateral: recortadas para no salirse del billete (sin scroll horizontal). */
-.sf-billete { overflow: clip; }
-.sf-billete__cuerpo { padding: var(--spacing-4); }
-.sf-billete__pie {
-  margin: 0;
-  padding: 0 var(--spacing-4) var(--spacing-4);
-}
-.sf-billete__pie a {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--sf-control);
-  color: var(--color-text-accent);
+@keyframes sf-latido {
+  50% { opacity: 0.35; }
 }
 
-.sf-billete--roto {
-  gap: var(--spacing-3);
-  padding: var(--spacing-4);
-  border-style: dashed;
-}
-.sf-billete__roto {
-  inline-size: calc(var(--spacing-12) * 2.5);
-  block-size: auto;
-  fill: var(--color-background-muted);
-  stroke: var(--color-text-primary);
-  stroke-width: 2;
-  stroke-linejoin: round;
-}
-.sf-billete__error {
-  display: flex;
-  align-items: start;
-  gap: var(--spacing-2);
-  margin: 0;
-  padding: var(--spacing-2) var(--spacing-3);
-  border: var(--border-width) solid var(--color-text-primary);
-  border-radius: var(--radius-element);
-  color: var(--color-text-error);
-  font-weight: var(--font-weight-bold);
-}
-.sf-billete__choques {
-  margin: 0;
-  padding-inline-start: var(--spacing-6);
-}
-.sf-billete--roto p { margin: 0; }
-
-:where(.sf-propuesta > summary):focus-visible {
+:where(.sf-boton, .sf-enlace-boton):focus-visible {
   outline: var(--spacing-0-5) solid var(--color-accent);
   outline-offset: var(--spacing-0-5);
 }

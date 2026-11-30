@@ -1,0 +1,34 @@
+/*
+ * Marcador (src/ui/Marcador.tsx): lo importa Marcador.tsx, que se carga diferido con los datos de la mesa. La
+ * línea de rondas, que se ve al cargar, está en src/app/mesa/mesa.css. Solo tokens.
+ */
+/* Marcador: tabla agentes × propuestas en cifras; el veto, tachado y con su motivo. */
+.sf-marcador {
+  display: grid;
+  gap: var(--spacing-3);
+  align-content: start;
+  min-inline-size: 0;
+  padding: var(--spacing-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+}
+.sf-tabla-scroll { overflow-x: auto; }
+.sf-tabla-marcador {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.sf-tabla-marcador :is(th, td) {
+  padding: var(--spacing-2);
+  border-block-end: var(--border-width) solid var(--color-border);
+  text-align: end;
+  vertical-align: top;
+}
+.sf-tabla-marcador :is(thead th:first-child, th[scope="row"]) {
+  padding-inline-start: 0;
+  text-align: start;
+}
+.sf-tabla-marcador thead th { color: var(--color-text-secondary); }
+.sf-marcador__autor, .sf-marcador__veto { color: var(--color-text-secondary); }
+.sf-marcador__elegida :is(th, td) { color: var(--color-text-accent); }

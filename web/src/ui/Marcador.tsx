@@ -1,5 +1,9 @@
+'use client';
+
+// Composición sin estado que pinta la isla de la mesa: ver la nota de frontera en ./Hilo.tsx.
 import { Heading } from '@astryxdesign/core/Heading';
 import { Text } from '@astryxdesign/core/Text';
+import './marcador.css';
 import { nombrePlan, type Nota, type PropuestaMesa } from '../lib/mesa-estado';
 import { TextoNota } from './Hilo';
 
