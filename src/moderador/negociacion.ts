@@ -46,6 +46,8 @@ const MAX_VOCES_PREVIAS = 6;
 
 export const TEXTO_RONDA_1 = 'Ronda 1. Cada uno trae su propuesta.';
 export const TEXTO_SIN_PLAN = 'No hay ningún plan que cumpla las líneas rojas de todos';
+/** Tras una reapertura (version > 0), las temporales del rechazo dejan sin plan posible. */
+export const TEXTO_SIN_PLAN_REAPERTURA = 'Con este cambio no queda ningún plan que os valga a todos';
 export const ETIQUETA_VOTACION = 'Elegido por votación';
 export const noResponde = (nombre: string) => `${nombre} no responde`;
 
@@ -140,8 +142,13 @@ export async function negociar(ctx: ContextoNegociacion): Promise<ResultadoNegoc
     opciones,
   );
   if (!factibilidad.factible) {
-    await evento('moderador', { texto: TEXTO_SIN_PLAN, resumen: factibilidad.resumen, choques: factibilidad.choques });
-    return cerrar('sin_acuerdo', 'sin_plan');
+    const reapertura = version > 0;
+    await evento('moderador', {
+      texto: reapertura ? TEXTO_SIN_PLAN_REAPERTURA : TEXTO_SIN_PLAN,
+      resumen: factibilidad.resumen,
+      choques: factibilidad.choques,
+    });
+    return cerrar('sin_acuerdo', reapertura ? 'sin_plan_reapertura' : 'sin_plan');
   }
 
   // Cliente A2A, cards y tokens (HMAC en proceso: nunca salen a logs ni a eventos).
