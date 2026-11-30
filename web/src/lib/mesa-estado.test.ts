@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aplicar, estadoInicial, type EstadoMesa, type PlanFinal } from './mesa-estado.js';
+import { aplicar, cuando, cuanto, estadoInicial, fechaLarga, nombrePlan, type EstadoMesa, type PlanFinal } from './mesa-estado.js';
 import type { EventoMesa } from './sse.js';
 
 let seq = 0;
@@ -178,5 +178,17 @@ describe('aplicar (reducer de la mesa)', () => {
       ev('agente', 1, { nombre: 'Lucía', voz: 'Hola', puntuaciones: [], decision: { tipo: 'rechaza' }, preferencias: { presupuesto_max: 30 } }, 'lucia'),
     ]);
     expect(JSON.stringify(e)).not.toContain('presupuesto');
+  });
+});
+
+describe('textos de la mesa', () => {
+  it('nombrePlan, cuando, cuanto y fechaLarga', () => {
+    expect(nombrePlan('museo-del-prado')).toBe('Museo del prado');
+    expect(cuando('sabado', '11:00', 180)).toBe('Sábado, 11:00 a 14:00');
+    expect(cuando('domingo', '08:12', 528)).toBe('Domingo, 8:12 a 17:00');
+    expect(cuando('sabado', '22:30', 120)).toBe('Sábado, 22:30 a 0:30');
+    expect(cuanto(0)).toBe('Gratis');
+    expect(cuanto(12.5)).toBe('12,5 € por persona');
+    expect(fechaLarga('2026-11-20')).toBe('20 de noviembre de 2026');
   });
 });

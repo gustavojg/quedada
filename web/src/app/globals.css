@@ -54,6 +54,23 @@
   --color-text-error: #9F1239;
   --color-text-success: #1E7A3C;
   --font-family-code: "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  /* Color de cada persona de ejemplo (brain/design-brief.md, «Paleta»): solo gráfico, nunca lleva texto. */
+  --color-agente-lucia: #A86F00;
+  --color-agente-marcos: #3B4F8F;
+  --color-agente-ana: #6E4A9E;
+  --color-agente-dani: #13707A;
+
+  /* Medidas de la mesa (docs/design/mockups/mesa-id.html), derivadas de los tokens de espaciado. */
+  --sf-control: var(--spacing-12); /* alto mínimo de botón: 48 px (≥ 44 px táctiles) */
+  --sf-avatar: calc(var(--spacing-4) * 2.5); /* 40 px */
+  --sf-avatar-sm: calc(var(--spacing-4) * 2); /* 32 px */
+  --sf-icono: calc(var(--spacing-4) * 1.25); /* 20 px */
+  --sf-hilo-ancho: 42.5rem; /* medida máxima del hilo: 680 px */
+  --sf-lectura-ancho: 70rem; /* ancho máximo de la mesa: 1120 px */
+  --sf-franja: calc(var(--border-width) * 4);
+  --sf-borde-fuerte: calc(var(--border-width) * 2);
+  --sf-pill: calc(var(--spacing-12) * 20);
 }
 
 /*
@@ -217,6 +234,243 @@
 }
 
 :where(.sf-skip, .sf-brand, .sf-nav__toggle, .sf-nav__link):focus-visible {
+  outline: var(--spacing-0-5) solid var(--color-accent);
+  outline-offset: var(--spacing-0-5);
+}
+
+/*
+ * La mesa (web/src/ui/Hilo.tsx y Marcador.tsx; docs/design/mockups/mesa-id.html). Todos los agentes a la
+ * izquierda con la franja de su color; el moderador es un rótulo en mono centrado sobre crema. Cuerpo de
+ * 16 px o más; los controles miden al menos 44 × 44 px. Solo tokens.
+ */
+.sf-agente--lucia { --sf-agente-color: var(--color-agente-lucia); }
+.sf-agente--marcos { --sf-agente-color: var(--color-agente-marcos); }
+.sf-agente--ana { --sf-agente-color: var(--color-agente-ana); }
+.sf-agente--dani { --sf-agente-color: var(--color-agente-dani); }
+.sf-agente--otro { --sf-agente-color: var(--color-border); }
+
+.sf-avatar {
+  flex: none;
+  inline-size: var(--sf-avatar);
+  block-size: var(--sf-avatar);
+  color: var(--color-text-primary);
+}
+.sf-avatar--sm {
+  inline-size: var(--sf-avatar-sm);
+  block-size: var(--sf-avatar-sm);
+}
+.sf-avatar__franja { fill: var(--sf-agente-color, var(--color-border)); }
+.sf-avatar__cara { fill: var(--color-background-surface); stroke: currentColor; stroke-width: 1.5; }
+.sf-avatar__trazo { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.sf-avatar__trazo--grueso { stroke-width: 3; }
+.sf-avatar__ojo, .sf-avatar__relleno { fill: currentColor; }
+.sf-avatar__flor { fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2; stroke-dasharray: 2.4 1.4; }
+
+.sf-icono {
+  flex: none;
+  inline-size: var(--sf-icono);
+  block-size: var(--sf-icono);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Hilo: flujo de bloque; 12 px entre burbujas y 24 px alrededor de cada rótulo, sin sumar huecos. */
+.sf-hilo {
+  display: flow-root;
+  max-inline-size: var(--sf-hilo-ancho);
+}
+.sf-hilo > * { margin-block: var(--spacing-3); }
+.sf-hilo > .sf-rotulo { margin-block: var(--spacing-6); }
+.sf-hilo > :first-child { margin-block-start: 0; }
+.sf-hilo > :last-child { margin-block-end: 0; }
+
+.sf-burbuja {
+  display: grid;
+  grid-template-columns: var(--sf-avatar) minmax(0, 1fr);
+  gap: var(--spacing-3);
+  align-items: start;
+}
+.sf-burbuja__cuerpo {
+  display: grid;
+  gap: var(--spacing-2);
+  min-inline-size: 0;
+  padding: var(--spacing-3) var(--spacing-4);
+  border: var(--border-width) solid var(--color-border);
+  border-inline-start: var(--sf-franja) solid var(--sf-agente-color, var(--color-border));
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+}
+.sf-burbuja__quien {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-2);
+  margin: 0;
+}
+.sf-voz {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+.sf-propuesta > summary {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--sf-control);
+  color: var(--color-text-accent);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+.sf-propuesta[open] > summary { margin-block-end: var(--spacing-2); }
+
+.sf-ficha {
+  display: grid;
+  gap: var(--spacing-2);
+  margin: 0;
+}
+.sf-ficha__fila {
+  display: grid;
+  grid-template-columns: minmax(0, calc(var(--spacing-12) * 2)) minmax(0, 1fr);
+  gap: var(--spacing-3);
+}
+.sf-ficha dt {
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-bold);
+}
+.sf-ficha dd {
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: break-word;
+  font-variant-numeric: tabular-nums;
+}
+.sf-notas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1) var(--spacing-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Rótulo del moderador: la pizarra del camarero. Mono, centrado, sobre crema, con raya a los lados. */
+.sf-rotulo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-element);
+  background: var(--color-background-muted);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+.sf-rotulo--ronda::before,
+.sf-rotulo--ronda::after {
+  content: "";
+  flex: 1 1 var(--spacing-6);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+.sf-rotulo--acuerdo { color: var(--color-text-success); }
+.sf-rotulo--votacion { color: var(--color-text-accent); }
+/* Aviso: icono, palabra y borde completo; nunca solo color. */
+.sf-rotulo--aviso {
+  border: var(--border-width) solid var(--color-text-primary);
+  color: var(--color-text-warning);
+}
+
+.sf-pensando {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+.sf-pensando__puntos {
+  inline-size: var(--spacing-6);
+  block-size: var(--spacing-2);
+  fill: var(--color-text-secondary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sf-pensando__puntos circle { animation: sf-latido 1.2s ease-in-out infinite; }
+  .sf-pensando__puntos circle:nth-child(2) { animation-delay: 0.2s; }
+  .sf-pensando__puntos circle:nth-child(3) { animation-delay: 0.4s; }
+  .sf-esqueleto { animation: sf-latido 1.6s ease-in-out infinite; }
+}
+@keyframes sf-latido {
+  50% { opacity: 0.35; }
+}
+
+.sf-esqueleto {
+  display: block;
+  border-radius: var(--radius-element);
+  background: var(--color-background-muted);
+}
+.sf-esqueleto--avatar {
+  inline-size: var(--sf-avatar);
+  block-size: var(--sf-avatar);
+  border-radius: var(--sf-pill);
+}
+.sf-esqueleto--linea { block-size: var(--spacing-4); }
+.sf-esqueleto--corta { inline-size: 60%; }
+
+/* Línea de rondas: hechas llenas, la actual más grande con anillo, libres huecas; destino cuadrado. */
+.sf-rondas {
+  display: grid;
+  gap: var(--spacing-2);
+  margin: 0;
+}
+.sf-linea-rondas {
+  display: block;
+  inline-size: min(100%, calc(var(--spacing-12) * 6.5));
+  block-size: auto;
+}
+.sf-linea--hecha { fill: none; stroke: var(--color-text-primary); stroke-width: 4; }
+.sf-linea--pendiente { fill: none; stroke: var(--color-border); stroke-width: 2; stroke-dasharray: 4 6; }
+.sf-estacion--hecha { fill: var(--color-text-primary); }
+.sf-estacion--actual { fill: var(--color-accent); stroke: var(--color-text-primary); stroke-width: 2; }
+.sf-estacion--libre { fill: var(--color-background-surface); stroke: var(--color-border); stroke-width: 2; }
+.sf-destino { fill: var(--color-background-surface); stroke: var(--color-border); stroke-width: 2; }
+.sf-destino--llegado { fill: var(--color-accent); stroke: var(--color-text-primary); }
+
+/* Marcador: tabla agentes × propuestas en cifras; el veto, tachado y con su motivo. */
+.sf-marcador {
+  display: grid;
+  gap: var(--spacing-3);
+  align-content: start;
+  min-inline-size: 0;
+  padding: var(--spacing-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+}
+.sf-tabla-scroll { overflow-x: auto; }
+.sf-tabla-marcador {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.sf-tabla-marcador :is(th, td) {
+  padding: var(--spacing-2);
+  border-block-end: var(--border-width) solid var(--color-border);
+  text-align: end;
+  vertical-align: top;
+}
+.sf-tabla-marcador :is(thead th:first-child, th[scope="row"]) {
+  padding-inline-start: 0;
+  text-align: start;
+}
+.sf-tabla-marcador thead th { color: var(--color-text-secondary); }
+.sf-marcador__autor, .sf-marcador__veto { color: var(--color-text-secondary); }
+.sf-marcador__elegida :is(th, td) { color: var(--color-text-accent); }
+
+:where(.sf-propuesta > summary):focus-visible {
   outline: var(--spacing-0-5) solid var(--color-accent);
   outline-offset: var(--spacing-0-5);
 }

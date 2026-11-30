@@ -108,6 +108,39 @@ export interface EstadoMesa {
   ultimoSeq: number;
 }
 
+// --- Textos de la mesa (puros): los usan el hilo, el marcador y el billete. ---
+
+/** Nombre legible de un plan a partir de su slug, cuando no hay otro (la mesa no carga el catálogo). */
+export function nombrePlan(slug: string): string {
+  const t = slug.replace(/-/g, ' ').trim();
+  return t ? t[0]!.toUpperCase() + t.slice(1) : slug;
+}
+
+const DIAS: Record<Dia, string> = { sabado: 'Sábado', domingo: 'Domingo' };
+const sinCero = (h: string) => h.replace(/^0(\d)/, '$1');
+
+/** «Sábado, 11:00 a 14:00» (la hora de fin, módulo 24 h). */
+export function cuando(dia: Dia, hora_inicio: string, duracion_min: number): string {
+  const [h, m] = hora_inicio.split(':').map(Number) as [number, number];
+  const fin = (((h * 60 + m + duracion_min) % 1440) + 1440) % 1440;
+  const hhmm = `${Math.floor(fin / 60)}:${String(fin % 60).padStart(2, '0')}`;
+  return `${DIAS[dia] ?? dia}, ${sinCero(hora_inicio)} a ${hhmm}`;
+}
+
+const EUROS = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
+/** «15 € por persona» o «Gratis». */
+export function cuanto(coste_pp: number): string {
+  return coste_pp <= 0 ? 'Gratis' : `${EUROS.format(coste_pp)} € por persona`;
+}
+
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+/** «20 de noviembre de 2026» de una fecha civil YYYY-MM-DD (sin zona: es una fecha, no un instante). */
+export function fechaLarga(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if (!m) return iso;
+  return `${Number(m[3])} de ${MESES[Number(m[2]) - 1] ?? m[2]} de ${m[1]}`;
+}
+
 export function estadoInicial(maxRondas = 6): EstadoMesa {
   return { hilo: [], ronda: 0, maxRondas, propuestas: [], plan: null, sinPlan: null, cierre: null, ultimoSeq: 0 };
 }
