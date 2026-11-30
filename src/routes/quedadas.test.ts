@@ -231,9 +231,12 @@ describe('GET /api/quedadas/:id/eventos (SSE)', () => {
 
   it('con ?desde=N, que manda sobre Last-Event-ID', async () => {
     const { t, id, total } = await terminada();
-    const evs = await leerSSE(await t.app.request(`/api/quedadas/${id}/eventos?desde=8`));
-    expect(evs.map((e) => Number(e.id))).toEqual(total.filter((e) => e.seq > 8).map((e) => e.seq));
-    const ambos = await leerSSE(await t.app.request(`/api/quedadas/${id}/eventos?desde=3`, { headers: { 'Last-Event-ID': '9' } }));
+    // La semilla es aleatoria: una negociación puede acabar en 8 eventos (acuerdo en la ronda 2). `desde` se
+    // toma por debajo del total para que siempre quede el `cierre` por leer.
+    const desde = total.length - 3;
+    const evs = await leerSSE(await t.app.request(`/api/quedadas/${id}/eventos?desde=${desde}`));
+    expect(evs.map((e) => Number(e.id))).toEqual(total.filter((e) => e.seq > desde).map((e) => e.seq));
+    const ambos = await leerSSE(await t.app.request(`/api/quedadas/${id}/eventos?desde=3`, { headers: { 'Last-Event-ID': String(desde + 1) } }));
     expect(ambos.map((e) => Number(e.id))).toEqual(total.filter((e) => e.seq > 3).map((e) => e.seq));
   });
 
