@@ -1,0 +1,214 @@
+/*
+ * Formulario de agente y etiquetas de líneas rojas (src/ui/FormAgente.tsx, EtiquetasLineasRojas.tsx;
+ * brain/design.md, «Crear agente»). Viaja con el chunk de esas composiciones. Solo variables del tema:
+ * controles nativos de ≥ 48 px (--sf-control), errores en vino con ✕ y palabra, chips de píldora.
+ */
+.sf-form-agente {
+  display: grid;
+  gap: var(--spacing-6);
+  max-inline-size: var(--sf-hilo-ancho);
+}
+.sf-bloque {
+  display: grid;
+  gap: var(--spacing-5);
+}
+.sf-campo {
+  display: grid;
+  gap: var(--spacing-1-5);
+  justify-items: start;
+  min-inline-size: 0;
+}
+.sf-campo > label,
+.sf-grupo > legend,
+.sf-lineas__anadir > label {
+  font-weight: var(--font-weight-bold);
+}
+.sf-grupo {
+  display: grid;
+  gap: var(--spacing-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sf-grupo > legend {
+  margin-block-end: var(--spacing-2);
+  padding: 0;
+}
+.sf-campo__ayuda {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.sf-control {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-block-size: var(--sf-control);
+  padding: var(--spacing-2) var(--spacing-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: max(1rem, 1em);
+}
+textarea.sf-control { resize: vertical; }
+.sf-control--corto { inline-size: calc(var(--spacing-12) * 3); }
+.sf-control--color {
+  inline-size: calc(var(--sf-control) * 2);
+  padding: var(--spacing-1);
+  cursor: pointer;
+}
+.sf-control:focus-visible,
+.sf-etiqueta__quitar:focus-visible,
+.sf-ajustes > summary:focus-visible,
+.sf-chip:has(input:focus-visible) {
+  outline: var(--spacing-0-5) solid var(--color-accent);
+  outline-offset: var(--spacing-0-5);
+}
+.sf-control[aria-invalid="true"] {
+  border: var(--sf-borde-fuerte) solid var(--color-error);
+}
+.sf-campo__error,
+.sf-form-agente__red {
+  display: flex;
+  gap: var(--spacing-2);
+  margin: 0;
+  color: var(--color-text-error);
+  font-weight: var(--font-weight-bold);
+}
+.sf-form-agente__resumen {
+  margin: 0;
+  padding: var(--spacing-3);
+  border: var(--border-width) solid var(--color-text-error);
+  border-radius: var(--radius-element);
+  color: var(--color-text-error);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Chips de casillas y radios (intereses, energía, ambiente): mismo patrón que /nueva/. */
+.sf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+.sf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-block-size: var(--sf-control);
+  padding: var(--spacing-2) var(--spacing-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--sf-pill);
+  background: var(--color-background-surface);
+  cursor: pointer;
+}
+.sf-chip input {
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+.sf-chip:has(input:checked) {
+  border: var(--sf-borde-fuerte) solid var(--color-accent);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Líneas rojas: etiqueta con su texto y botón «Quitar» de 48 × 48 px. */
+.sf-lineas {
+  display: grid;
+  gap: var(--spacing-3);
+  min-inline-size: 0;
+}
+.sf-etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sf-etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-block-size: var(--sf-control);
+  padding-inline-start: var(--spacing-4);
+  border: var(--sf-borde-fuerte) solid var(--color-text-primary);
+  border-radius: var(--sf-pill);
+  background: var(--color-background-muted);
+  font-weight: var(--font-weight-bold);
+}
+.sf-etiqueta__quitar {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--sf-control);
+  block-size: var(--sf-control);
+  padding: 0;
+  border: 0;
+  border-radius: var(--sf-pill);
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.sf-etiqueta__quitar:hover { background: var(--color-background-surface); }
+.sf-lineas__anadir {
+  display: grid;
+  gap: var(--spacing-2);
+}
+.sf-lineas__fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+.sf-lineas__fila > .sf-control:not(.sf-control--corto) {
+  flex: 1 1 calc(var(--spacing-12) * 4);
+  inline-size: auto;
+}
+
+/* Franjas: «Desde», «Hasta» y «Quitar» en una fila que se parte en móvil. */
+.sf-franjas { padding-inline-start: var(--spacing-3); border-inline-start: var(--sf-franja) solid var(--color-background-muted); }
+.sf-franja {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--spacing-3);
+}
+.sf-boton--terciario {
+  border-color: var(--color-border);
+}
+
+/* «Más ajustes»: <details> nativo; el marcador cambia de sentido al abrir. */
+.sf-ajustes {
+  border-block-start: var(--border-width) solid var(--color-border);
+  padding-block-start: var(--spacing-4);
+}
+/* display: list-item conserva el triángulo nativo de abierto/cerrado; el padding le da ≥ 48 px de alto. */
+.sf-ajustes > summary {
+  display: list-item;
+  min-block-size: var(--sf-control);
+  padding-block: var(--spacing-3);
+  border-radius: var(--radius-element);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+.sf-ajustes__cuerpo {
+  display: grid;
+  gap: var(--spacing-8);
+  padding-block-start: var(--spacing-4);
+}
+
+.sf-form-agente__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+.sf-form-agente__acciones > .sf-form-agente__red { flex-basis: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sf-control,
+  .sf-chip,
+  .sf-etiqueta__quitar { transition: border-color 120ms ease-out, background-color 120ms ease-out; }
+}
