@@ -106,6 +106,16 @@ export interface EstadoMesa {
   sinPlan: SinPlanInfo | null;
   cierre: PayloadCierre | null;
   ultimoSeq: number;
+  /** Voto de cada agente sobre el plan vigente (lo pinta la aprobación). */
+  votos: Record<string, 'si' | 'no'>;
+  /** Renegociaciones hechas tras un «no me vale» (máximo 2). */
+  reaperturas: number;
+}
+
+/** Lo que llega de GET /api/quedadas/:id para arrancar la aprobación. */
+export interface InicioAprobacion {
+  votos?: readonly { agente_id: string; decision: 'si' | 'no' }[];
+  reaperturas?: number;
 }
 
 // --- Textos de la mesa (puros): los usan el hilo, el marcador y el billete. ---
@@ -147,8 +157,13 @@ export function fechaLarga(iso: string): string {
   return `${Number(m[3])} de ${MESES[Number(m[2]) - 1] ?? m[2]} de ${m[1]}`;
 }
 
-export function estadoInicial(maxRondas = 6): EstadoMesa {
-  return { hilo: [], ronda: 0, maxRondas, propuestas: [], plan: null, sinPlan: null, cierre: null, ultimoSeq: 0 };
+const esDecision = (x: unknown): x is 'si' | 'no' => x === 'si' || x === 'no';
+
+export function estadoInicial(maxRondas = 6, inicio: InicioAprobacion = {}): EstadoMesa {
+  const votos: Record<string, 'si' | 'no'> = {};
+  for (const v of inicio.votos ?? []) if (typeof v.agente_id === 'string' && esDecision(v.decision)) votos[v.agente_id] = v.decision;
+  const reaperturas = Number.isInteger(inicio.reaperturas) ? Math.max(0, inicio.reaperturas!) : 0;
+  return { hilo: [], ronda: 0, maxRondas, propuestas: [], plan: null, sinPlan: null, cierre: null, ultimoSeq: 0, votos, reaperturas };
 }
 
 const esObjeto = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null;
@@ -272,12 +287,20 @@ export function aplicar(estado: EstadoMesa, ev: EventoMesa): EstadoMesa {
       return { ...s, cierre: { estado: texto(p.estado), motivo: texto(p.motivo) } };
     }
 
-    case 'reapertura':
-      // Renegociación: el plan anterior deja de valer y empieza otra versión con sus propias propuestas.
-      return { ...s, plan: null, cierre: null, sinPlan: null, propuestas: [], ronda: 0 };
+    case 'voto': {
+      // Solo quién y qué: ni motivos ni comentario (el comentario ni siquiera viaja en el evento).
+      if (!esObjeto(p) || !ev.agente_id || !esDecision(p.decision)) return s;
+      return { ...s, votos: { ...s.votos, [ev.agente_id]: p.decision } };
+    }
+
+    case 'reapertura': {
+      // Renegociación: el plan anterior deja de valer y empieza otra versión con sus propias propuestas y
+      // sin votos. Los motivos del payload no se copian.
+      const n = esObjeto(p) && Number.isInteger(p.reaperturas) ? Number(p.reaperturas) : s.reaperturas + 1;
+      return { ...s, plan: null, cierre: null, sinPlan: null, propuestas: [], ronda: 0, votos: {}, reaperturas: Math.max(s.reaperturas, n) };
+    }
 
     default:
-      // `voto`: lo pinta la aprobación (corte «aprobar-y-cerrar»).
       return s;
   }
 }

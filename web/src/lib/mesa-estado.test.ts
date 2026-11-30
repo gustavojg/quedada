@@ -181,6 +181,77 @@ describe('aplicar (reducer de la mesa)', () => {
   });
 });
 
+describe('aprobación en el reducer', () => {
+  const fin = () => {
+    const evs = negociacion();
+    evs.push(ev('plan_final', 2, plan('acuerdo')));
+    evs.push(ev('cierre', 2, { estado: 'esperando_aprobaciones', motivo: 'acuerdo' }));
+    return evs;
+  };
+
+  it('estadoInicial acepta votos y reaperturas del GET', () => {
+    expect(estadoInicial(6)).toMatchObject({ votos: {}, reaperturas: 0 });
+    const e = estadoInicial(6, { votos: [{ agente_id: 'lucia', decision: 'si' }], reaperturas: 1 });
+    expect(e).toMatchObject({ votos: { lucia: 'si' }, reaperturas: 1 });
+  });
+
+  it('`voto` marca el voto del agente y repetir el seq no lo duplica ni lo cambia', () => {
+    const evs = fin();
+    const voto = ev('voto', 0, { decision: 'si' }, 'lucia');
+    const e = reducir([...evs, voto]);
+    expect(e.votos).toEqual({ lucia: 'si' });
+    const repetido = aplicar(e, { ...voto, payload: { decision: 'no' } });
+    expect(repetido).toBe(e);
+    const otro = aplicar(e, ev('voto', 0, { decision: 'no' }, 'marcos'));
+    expect(otro.votos).toEqual({ lucia: 'si', marcos: 'no' });
+  });
+
+  it('un `voto` sin agente o con una decisión desconocida se ignora', () => {
+    const e = reducir([...fin(), ev('voto', 0, { decision: 'si' }), ev('voto', 0, { decision: 'quizá' }, 'dani')]);
+    expect(e.votos).toEqual({});
+  });
+
+  it('`reapertura` vacía los votos, fija reaperturas y retira el plan; no copia los motivos', () => {
+    const e = reducir([
+      ...fin(),
+      ev('voto', 0, { decision: 'si' }, 'lucia'),
+      ev('voto', 0, { decision: 'no' }, 'marcos'),
+      ev('reapertura', 0, { reaperturas: 1, motivos: ['muy_caro'] }, 'marcos'),
+    ]);
+    expect(e.votos).toEqual({});
+    expect(e.reaperturas).toBe(1);
+    expect(e.plan).toBeNull();
+    expect(e.cierre).toBeNull();
+    expect(JSON.stringify(e)).not.toContain('muy_caro');
+  });
+
+  it('`cierre` aprobada conserva los votos', () => {
+    const e = reducir([
+      ...fin(),
+      ev('voto', 0, { decision: 'si' }, 'lucia'),
+      ev('voto', 0, { decision: 'si' }, 'marcos'),
+      ev('cierre', 0, { estado: 'aprobada', motivo: 'acuerdo' }),
+    ]);
+    expect(e.cierre).toEqual({ estado: 'aprobada', motivo: 'acuerdo' });
+    expect(e.votos).toEqual({ lucia: 'si', marcos: 'si' });
+    expect(e.plan).not.toBeNull();
+  });
+
+  it('el estado nunca guarda tokens ni comentarios aunque el payload los traiga', () => {
+    const token = 'tok_SECRETO-123';
+    const comentario = 'Con 10 € llego, pero no me lo digas';
+    const e = reducir([
+      ...fin(),
+      ev('voto', 0, { decision: 'no', token, comentario, motivos: ['otro'] }, 'marcos'),
+      ev('reapertura', 0, { reaperturas: 1, motivos: ['otro'], token, comentario }, 'marcos'),
+    ]);
+    const s = JSON.stringify(e);
+    expect(s).not.toContain(token);
+    expect(s).not.toContain(comentario);
+    expect(s).not.toContain('#t=');
+  });
+});
+
 describe('textos de la mesa', () => {
   it('nombrePlan, cuando, cuanto y fechaLarga', () => {
     expect(nombrePlan('museo-del-prado')).toBe('Museo del prado');
