@@ -43,7 +43,8 @@ export const AGENTES_RAPIDA = ['lucia', 'marcos', 'dani'] as const;
 
 // Un bus y un registro de negociaciones en curso por `deps`: lo comparten las rutas y la reanudación.
 const buses = new WeakMap<Deps, Bus>();
-const enCurso = new WeakMap<Deps, Map<string, Promise<void>>>();
+/** Negociación en curso por quedada, con la versión del plan que negocia. */
+const enCurso = new WeakMap<Deps, Map<string, { version: number; promesa: Promise<void> }>>();
 
 /** Bus de eventos de esta app (`deps.bus` si se inyecta). */
 export function busDe(deps: Deps): Bus {
@@ -63,7 +64,7 @@ function logDe(deps: Deps): Logger {
 
 /** Promesa de la negociación en curso de una quedada (resuelta si no hay ninguna). Nunca rechaza. */
 export function esperarNegociacion(deps: Deps, id: string): Promise<void> {
-  return enCurso.get(deps)?.get(id) ?? Promise.resolve();
+  return enCurso.get(deps)?.get(id)?.promesa ?? Promise.resolve();
 }
 
 /**
@@ -83,48 +84,51 @@ export function lanzarNegociacion(
   const log = logDe(deps);
   let mapa = enCurso.get(deps);
   if (!mapa) enCurso.set(deps, (mapa = new Map()));
-  const yaEnCurso = mapa.get(id);
-  if (yaEnCurso) return yaEnCurso;
-  const promesa = negociar({
-    db: deps.db,
-    bus: busDe(deps),
-    fetch,
-    config: deps.config,
-    catalogo,
-    now: deps.now,
-    log,
-    quedadaId: id,
-    semilla: semilla ?? semillaDeVersion(q.semilla, q.version_plan),
-    version: q.version_plan,
-  })
-    .then(() => undefined)
-    .catch(() => {
-      // Sin el error: podría llevar contenido de agentes o del secreto.
-      log.warn('negociación interrumpida por un error interno; la quedada queda cancelada');
-      try {
-        const ahora = deps.now().toISOString();
-        actualizarEstado(deps.db, id, { estado: 'cancelada', cerrada_el: ahora });
-        // El contrato del SSE es que el flujo acaba en `cierre`: sin él, un cliente conectado esperaría siempre.
-        // El payload no lleva el error ni nada sensible.
-        const maxSeq = eventosDesde(deps.db, id, 0).at(-1)?.seq ?? 0;
-        emitir(deps.db, busDe(deps), {
-          quedada_id: id,
-          seq: maxSeq + 1,
-          tipo: 'cierre',
-          ronda: 0,
-          version_plan: q.version_plan,
-          agente_id: null,
-          payload: { estado: 'cancelada', motivo: 'error_interno' },
-          creado_el: ahora,
-        });
-      } catch {
-        log.warn('no se pudo marcar la quedada como cancelada');
-      }
+  const previa = mapa.get(id);
+  if (previa && previa.version === q.version_plan) return previa.promesa;
+  const correr = () =>
+    negociar({
+      db: deps.db,
+      bus: busDe(deps),
+      fetch,
+      config: deps.config,
+      catalogo,
+      now: deps.now,
+      log,
+      quedadaId: id,
+      semilla: semilla ?? semillaDeVersion(q.semilla, q.version_plan),
+      version: q.version_plan,
     })
-    .finally(() => {
-      if (mapa.get(id) === promesa) mapa.delete(id);
-    });
-  mapa.set(id, promesa);
+      .then(() => undefined)
+      .catch(() => {
+        // Sin el error: podría llevar contenido de agentes o del secreto.
+        log.warn('negociación interrumpida por un error interno; la quedada queda cancelada');
+        try {
+          const ahora = deps.now().toISOString();
+          actualizarEstado(deps.db, id, { estado: 'cancelada', cerrada_el: ahora });
+          // El contrato del SSE es que el flujo acaba en `cierre`: sin él, un cliente conectado esperaría siempre.
+          // El payload no lleva el error ni nada sensible.
+          const maxSeq = eventosDesde(deps.db, id, 0).at(-1)?.seq ?? 0;
+          emitir(deps.db, busDe(deps), {
+            quedada_id: id,
+            seq: maxSeq + 1,
+            tipo: 'cierre',
+            ronda: 0,
+            version_plan: q.version_plan,
+            agente_id: null,
+            payload: { estado: 'cancelada', motivo: 'error_interno' },
+            creado_el: ahora,
+          });
+        } catch {
+          log.warn('no se pudo marcar la quedada como cancelada');
+        }
+      });
+  // La negociación de la versión anterior puede seguir viva un momento tras su `cierre` (la pausa del último
+  // evento): un «no me vale» en esa ventana no debe perderse, así que la nueva arranca cuando aquella acaba.
+  const promesa: Promise<void> = (previa ? previa.promesa.then(correr) : correr()).finally(() => {
+    if (mapa.get(id)?.promesa === promesa) mapa.delete(id);
+  });
+  mapa.set(id, { version: q.version_plan, promesa });
   return promesa;
 }
 
