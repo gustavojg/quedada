@@ -55,6 +55,12 @@ describe('portada', () => {
     expect(src).not.toMatch(/≤ 6/);
   });
 
+  it('las cifras de garantías van en mono, con tamaño sobre un token', () => {
+    const css = readFileSync(join(process.cwd(), 'src/app/portada.css'), 'utf8');
+    expect(css).toMatch(/\.sf-portada__cifra\s*\{[^}]*font-family:\s*var\(--font-family-code\)/);
+    expect(css).toMatch(/\.sf-portada__cifra\s*\{[^}]*font-size:\s*calc\(var\(--font-size-2xl\)\s*\*\s*1\.43\)/);
+  });
+
   it('los cuatro personajes, en un carrusel con scroll-snap', () => {
     const carrusel = /<ul[^>]*class="[^"]*sf-portada__carrusel[^"]*"[^>]*>([\s\S]*?)<\/ul>/.exec(html);
     expect(carrusel, 'lista .sf-portada__carrusel').not.toBeNull();
