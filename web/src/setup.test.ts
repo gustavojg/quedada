@@ -127,7 +127,9 @@ describe('marco ligero', () => {
   // EtiquetasLineasRojas.tsx son composiciones que pintan esas islas (FormAgente, diferido con lazy).
   // aprobar/AprobarIsla.tsx es la isla de /aprobar/<id>/ (lee y borra el #t= del enlace y vota con Bearer).
   // FormMotivos.tsx es el formulario de «No me vale» (chips de motivo y comentario) que comparten /aprobar y
-  // la mesa; lo cargan diferido con import().
+  // la mesa; lo cargan diferido con import(). EstadoAprobacion.tsx (votos por agente y voto desde la mesa),
+  // EnlacesAprobacion.tsx («Copiar enlace», tokens solo en sessionStorage) y BotonesAccion.tsx («Copiar para
+  // WhatsApp» y «Añadir al calendario») son composiciones de la aprobación que la isla de la mesa pide con import().
   const ISLANDS = [
     'src/app/BotonesPortada.tsx',
     'src/app/agentes/AgentesIsla.tsx',
@@ -138,6 +140,9 @@ describe('marco ligero', () => {
     'src/app/nueva/NuevaIsla.tsx',
     'src/ui/AstryxMarco.tsx',
     'src/ui/Billete.tsx',
+    'src/ui/BotonesAccion.tsx',
+    'src/ui/EnlacesAprobacion.tsx',
+    'src/ui/EstadoAprobacion.tsx',
     'src/ui/EtiquetasLineasRojas.tsx',
     'src/ui/FormAgente.tsx',
     'src/ui/FormMotivos.tsx',

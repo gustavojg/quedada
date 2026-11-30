@@ -37,6 +37,8 @@ export interface FormMotivosProps {
   /** Leyenda del fieldset; en la mesa nombra al agente. */
   leyenda?: string;
   textoEnviar?: string;
+  /** Con comentario libre (en /aprobar). En la mesa no: el voto desde la mesa no lleva comentario. */
+  conComentario?: boolean;
   /** Solo para pintar un estado concreto (tests y estados del mockup). */
   comentarioInicial?: string;
   errorInicial?: string;
@@ -49,6 +51,7 @@ export function FormMotivos({
   enviando = false,
   leyenda = '¿Qué falla?',
   textoEnviar = 'Enviar «No me vale»',
+  conComentario = true,
   comentarioInicial = '',
   errorInicial,
 }: FormMotivosProps) {
@@ -104,6 +107,7 @@ export function FormMotivos({
         </div>
         {error?.campo === 'motivos' ? alerta : null}
       </fieldset>
+      {conComentario ? (
       <div className="sf-motivos__campo">
         <label htmlFor={idComentario}>Comentario (opcional)</label>
         <textarea
@@ -124,6 +128,7 @@ export function FormMotivos({
         </span>
         {error?.campo === 'comentario' ? alerta : null}
       </div>
+      ) : null}
       <button type="submit" className="sf-boton sf-motivos__enviar" disabled={enviando}>
         {textoEnviar}
       </button>

@@ -284,7 +284,7 @@ function votoPropio(
             <ui.FormMotivos id="aprobar-motivos" hidden={!vista.abierto || limite} enviando={vista.enviando === 'no'} onEnviar={onEnviarNo} />
           ) : null}
           <p className="sf-aprobar__meta">
-            Reaperturas: {vista.datos.reaperturas} de 2. Si no te vale, tu agente vuelve a la mesa con tu motivo.
+            {`Reaperturas: ${vista.datos.reaperturas} de 2. Si no te vale, tu agente vuelve a la mesa con tu motivo.`}
           </p>
         </>
       ) : null}
