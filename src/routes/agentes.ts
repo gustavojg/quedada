@@ -1,20 +1,14 @@
 import { Hono } from 'hono';
 import type { Deps } from '../app.js';
 import { Personalidad } from '../contenido/esquemas.js';
+import type { AgenteResumen } from '../../web/src/lib/api.js';
 
 /**
  * API de agentes (ARCHITECTURE §5.2). De momento solo la lista para elegir quién va a la mesa; el resto de
  * rutas (crear, editar, restaurar, borrar) llega con el corte «Mi propio agente» y se añade aquí.
  * Nunca expone preferencias, líneas rojas, tokens ni la personalidad entera (terquedad, muletillas).
+ * La forma de la respuesta (AgenteResumen) vive en el cliente, web/src/lib/api.ts, y se comparte desde allí.
  */
-export interface AgenteResumen {
-  id: string;
-  nombre: string;
-  avatar: string;
-  color: string;
-  tono: string;
-  origen: 'ejemplo' | 'propio';
-}
 
 export function agentesRoutes(deps: Deps): Hono {
   const app = new Hono();

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { testApp } from '../testing.js';
 
@@ -17,5 +18,12 @@ describe('GET /api/agentes', () => {
     const { app } = testApp();
     const texto = await (await app.request('/api/agentes')).text();
     for (const s of ['preferencias', 'lineas_rojas', 'presupuesto', 'token', 'muletillas', 'terquedad']) expect(texto).not.toContain(s);
+  });
+
+  it('AgenteResumen se define una sola vez, en web/src/lib/api.ts, y la ruta la importa con import type', () => {
+    const ruta = readFileSync('src/routes/agentes.ts', 'utf8');
+    expect(ruta).not.toMatch(/interface\s+AgenteResumen/);
+    expect(ruta).toMatch(/import type \{[^}]*AgenteResumen[^}]*\} from '\.\.\/\.\.\/web\/src\/lib\/api\.js'/);
+    expect(readFileSync('web/src/lib/api.ts', 'utf8')).toMatch(/export interface AgenteResumen/);
   });
 });
