@@ -184,10 +184,11 @@ textarea.sf-control { resize: vertical; }
   border-block-start: var(--border-width) solid var(--color-border);
   padding-block-start: var(--spacing-4);
 }
+/* display: list-item conserva el triángulo nativo de abierto/cerrado; el padding le da ≥ 48 px de alto. */
 .sf-ajustes > summary {
-  display: flex;
-  align-items: center;
+  display: list-item;
   min-block-size: var(--sf-control);
+  padding-block: var(--spacing-3);
   border-radius: var(--radius-element);
   font-weight: var(--font-weight-bold);
   cursor: pointer;

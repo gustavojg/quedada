@@ -11,7 +11,8 @@ import '../agentes.css';
 const Heading = lazy(() => import('@astryxdesign/core/Heading').then((m) => ({ default: m.Heading })));
 const Text = lazy(() => import('@astryxdesign/core/Text').then((m) => ({ default: m.Text })));
 const AvatarPersona = lazy(() => import('../../../ui/Hilo').then((m) => ({ default: m.AvatarPersona })));
-const FormAgente = lazy(() => import('../../../ui/FormAgente').then((m) => ({ default: m.FormAgente })));
+const cargarFormulario = () => import('../../../ui/FormAgente');
+const FormAgente = lazy(() => cargarFormulario().then((m) => ({ default: m.FormAgente })));
 const api = () => import('../../../lib/api');
 const esquema = () => import('../../../lib/agente');
 
@@ -63,6 +64,9 @@ export function NuevoAgenteIsla() {
         opciones.push({ id: BLANCO, avatar: null, titulo: 'En blanco', detalle: 'Todo desde cero: personalidad y preferencias.', entrada: e.agenteEnBlanco() });
         setCarga({ tipo: 'lista', opciones });
         setElegida((x) => x ?? opciones[0]!.id);
+        // Con el paso 1 ya pintado se trae el formulario del paso 2 (fuera de la carga de la ruta), para que al
+        // pulsar «Continuar» el foco y el Tab encuentren los campos sin esperar al chunk.
+        void cargarFormulario().catch(() => {});
       })
       .catch(() => setCarga({ tipo: 'error' }));
     // El catálogo solo hace falta para «Sin un tipo de plan»: si falla, ese tipo se queda sin opciones.

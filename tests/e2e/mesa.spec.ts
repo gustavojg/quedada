@@ -44,7 +44,9 @@ test('nueva quedada: elegir 2 agentes, empezar y seguir la mesa hasta el billete
   await page.goto('/nueva/');
   await expect(page.getByRole('heading', { level: 1, name: 'Nueva quedada' })).toBeVisible();
   const casillas = page.getByRole('checkbox');
-  await expect(casillas).toHaveCount(4);
+  // Las 4 de ejemplo van primero; tests/e2e/agentes.spec.ts, en paralelo, puede tener agentes propios creados.
+  await expect(casillas.nth(3)).toBeVisible();
+  expect(await casillas.count()).toBeGreaterThanOrEqual(4);
   // El primer fin de semana viene marcado.
   await expect(page.getByRole('radio').first()).toBeChecked();
 
