@@ -20,6 +20,8 @@ export interface AgenteResumen {
   color: string;
   tono: string;
   origen: 'ejemplo' | 'propio';
+  /** «Hasta 30 € · cultura, comida · sin coche» (resumenPreferencias de web/src/lib/agente.ts). */
+  resumen: string;
 }
 
 export interface ParticipanteVista {

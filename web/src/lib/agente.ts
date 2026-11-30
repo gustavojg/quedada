@@ -242,8 +242,8 @@ function validarLineaRoja(l: unknown, ruta: string, error: Anotar, sobran: Sobra
 const EUROS = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
 /** «20 €», «12,5 €». */
 export const euros = (n: number) => `${EUROS.format(n)} €`;
-/** `centro_comercial` → «centro comercial». */
-export const nombreTipoPlan = (t: string) => t.replaceAll('_', ' ');
+/** `centro_comercial`, `cafe-juegos-mesa` → «centro comercial», «cafe juegos mesa». */
+export const nombreTipoPlan = (t: string) => t.replace(/[_-]/g, ' ');
 
 /** Texto de un chip de línea roja: «Sin coche», «A menos de 60 min», «Sin museo», «Máx. 20 €», «Solo exterior». */
 export function etiquetaLineaRoja(l: LineaRojaEntrada): string {
