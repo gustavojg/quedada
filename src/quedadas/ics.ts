@@ -35,6 +35,22 @@ export function plegar(linea: string): string {
   return trozos.join(CRLF);
 }
 
+const CONTROL = /[\u0000-\u001f\u007f]/;
+const CONTROLES = /[\u0000-\u001f\u007f]/g;
+
+/**
+ * La URL solo se escribe si es `https:` y la cadena original no trae caracteres de control: el parser WHATWG
+ * descarta CR/LF al analizar, así que `z.url` del catálogo no garantiza que la cadena venga limpia.
+ */
+export function urlSegura(u: string | null | undefined): string | null {
+  if (!u || CONTROL.test(u)) return null;
+  try {
+    return new URL(u).protocol === 'https:' ? u : null;
+  } catch {
+    return null;
+  }
+}
+
 const dos = (n: number) => String(n).padStart(2, '0');
 
 /** Instante en UTC: `20260101T100000Z`. */
@@ -76,7 +92,7 @@ export function planIcs(quedadaId: string, plan: PlanFinal, now: Date): string {
     ...(plan.plan_tipo && plan.busqueda_sugerida ? [`Búsqueda sugerida: ${plan.busqueda_sugerida}`] : []),
   ].join('\n');
   // URL solo para un sitio concreto: ni plan tipo (va la búsqueda) ni en casa.
-  const url = !plan.plan_tipo && !plan.en_casa && plan.url_oficial ? plan.url_oficial : null;
+  const url = !plan.plan_tipo && !plan.en_casa ? urlSegura(plan.url_oficial) : null;
   const lineas = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -85,7 +101,7 @@ export function planIcs(quedadaId: string, plan: PlanFinal, now: Date): string {
     'METHOD:PUBLISH',
     ...VTIMEZONE,
     'BEGIN:VEVENT',
-    `UID:${quedadaId}@quedada.local`,
+    `UID:${quedadaId.replace(CONTROLES, '')}@quedada.local`,
     `DTSTAMP:${utc(now)}`,
     `DTSTART;TZID=Europe/Madrid:${inicio}`,
     `DURATION:${duracion(plan.duracion_min)}`,

@@ -92,6 +92,25 @@ describe('planIcs', () => {
     expect(ics).not.toMatch(/\r\nURL[:;]/);
   });
 
+  it('una url_oficial con CR/LF no inyecta propiedades ni escribe la línea URL', () => {
+    const ics = planIcs('q4', { ...PLAN, url_oficial: 'https://a.es/x\r\nATTENDEE:mailto:x@y' }, AHORA);
+    expect(lineas(ics).some((l) => l.startsWith('ATTENDEE'))).toBe(false);
+    expect(ics).not.toContain('\r\nURL:https://a.es/x');
+    expect(ics).not.toMatch(/\r\nURL[:;]/);
+  });
+
+  it('una url_oficial que no es https no escribe la línea URL', () => {
+    expect(planIcs('q5', { ...PLAN, url_oficial: 'http://a.es/x' }, AHORA)).not.toMatch(/\r\nURL[:;]/);
+    expect(planIcs('q5', { ...PLAN, url_oficial: 'javascript:alert(1)' }, AHORA)).not.toMatch(/\r\nURL[:;]/);
+    expect(planIcs('q5', { ...PLAN, url_oficial: 'no es una url' }, AHORA)).not.toMatch(/\r\nURL[:;]/);
+  });
+
+  it('un quedadaId con caracteres de control no inyecta líneas en UID', () => {
+    const ics = planIcs('q6\r\nATTENDEE:mailto:x@y', PLAN, AHORA);
+    expect(lineas(ics).some((l) => l.startsWith('ATTENDEE'))).toBe(false);
+    expect(ics).toContain('\r\nUID:q6ATTENDEE:mailto:x@y@quedada.local\r\n');
+  });
+
   it('DURATION en horas exactas o solo minutos', () => {
     expect(planIcs('q', { ...PLAN, duracion_min: 120 }, AHORA)).toContain('\r\nDURATION:PT2H\r\n');
     expect(planIcs('q', { ...PLAN, duracion_min: 45 }, AHORA)).toContain('\r\nDURATION:PT45M\r\n');
