@@ -189,3 +189,61 @@ for (const ancho of [320, 360, 1280, 1440]) {
     }
   });
 }
+
+test.describe('Quedada rápida en la portada', () => {
+  const ERROR_RAPIDA = 'No hemos podido empezar la quedada. Prueba otra vez.';
+
+  test('«Quedada rápida» lleva a la mesa y «Crear una quedada» a /nueva/', async ({ page }) => {
+    const errores: string[] = [];
+    page.on('console', (m) => m.type() === 'error' && errores.push(m.text()));
+    page.on('pageerror', (e) => errores.push(e.message));
+
+    for (const tam of [
+      { width: 360, height: 800 },
+      { width: 1280, height: 800 },
+    ]) {
+      await page.setViewportSize(tam);
+      await page.goto('/');
+      for (const nombre of ['Quedada rápida', 'Crear una quedada']) {
+        const caja = await page.getByText(nombre, { exact: true }).boundingBox();
+        expect(caja, `${nombre} a ${tam.width} px`).not.toBeNull();
+        expect(caja!.width).toBeGreaterThanOrEqual(44);
+        expect(caja!.height).toBeGreaterThanOrEqual(44);
+      }
+    }
+
+    await expect(page.getByRole('link', { name: 'Crear una quedada' })).toHaveAttribute('href', '/nueva/');
+
+    // Teclado: Tab llega a «Quedada rápida», después a «Crear una quedada», con el foco visible.
+    await page.goto('/');
+    const rapida = page.getByRole('button', { name: 'Quedada rápida' });
+    const crear = page.getByRole('link', { name: 'Crear una quedada' });
+    for (let i = 0; i < 20 && !(await rapida.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
+    await expect(rapida).toBeFocused();
+    expect(await rapida.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
+    await page.keyboard.press('Tab');
+    await expect(crear).toBeFocused();
+    expect(await crear.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
+
+    await rapida.click();
+    await page.waitForURL(/\/mesa\/[^/]+\/$/);
+    await expect(billete(page)).toContainText(/ACUERDO|ELEGIDO POR VOTACIÓN/, { timeout: NEGOCIACION_MS });
+    expect(errores).toEqual([]);
+  });
+
+  test('si falla, el aviso sale bajo el botón y otro clic funciona', async ({ page }) => {
+    await page.goto('/');
+    await page.route('**/api/quedadas/rapida', (r) => r.fulfill({ status: 500 }));
+    const boton = page.getByRole('button', { name: 'Quedada rápida' });
+    await boton.click();
+    const aviso = page.getByRole('alert').filter({ hasText: ERROR_RAPIDA });
+    await expect(aviso).toBeVisible();
+    expect((await aviso.boundingBox())!.y).toBeGreaterThan((await boton.boundingBox())!.y);
+    expect(new URL(page.url()).pathname).toBe('/');
+    await expect(boton).not.toHaveAttribute('aria-busy', 'true');
+
+    await page.unroute('**/api/quedadas/rapida');
+    await boton.click();
+    await page.waitForURL(/\/mesa\/[^/]+\/$/);
+  });
+});
