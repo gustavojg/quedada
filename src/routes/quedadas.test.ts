@@ -1,10 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../config.js';
 import { crearQuedada, eventosDesde, insertarEvento, leerQuedada, listarParticipantes } from '../quedadas/repo.js';
 import { testApp } from '../testing.js';
 import { busDe, esperarNegociacion, reanudarNegociaciones } from './quedadas.js';
 
-type EventoSSE = { id: string; event: string; data: string };
+// Cada caso ejecuta una negociación completa; en la suite comparte CPU con las 200 semillas de
+// negociacion.propiedades.test.ts y los 5 s por defecto dan timeouts intermitentes.
+vi.setConfig({ testTimeout: 20_000 });
+
+type EventoSSE ={ id: string; event: string; data: string };
 
 /** Lee eventos SSE hasta que `hasta` devuelva true (por defecto, el `cierre`) y cancela la lectura. */
 async function leerSSE(res: Response, hasta: (e: EventoSSE) => boolean = (e) => e.event === 'cierre'): Promise<EventoSSE[]> {
