@@ -119,12 +119,18 @@ export function nombrePlan(slug: string): string {
 const DIAS: Record<Dia, string> = { sabado: 'Sábado', domingo: 'Domingo' };
 const sinCero = (h: string) => h.replace(/^0(\d)/, '$1');
 
-/** «Sábado, 11:00 a 14:00» (la hora de fin, módulo 24 h). */
-export function cuando(dia: Dia, hora_inicio: string, duracion_min: number): string {
+/** «11:00 a 14:00» (la hora de fin, módulo 24 h). */
+export function franja(hora_inicio: string, duracion_min: number): string {
   const [h, m] = hora_inicio.split(':').map(Number) as [number, number];
   const fin = (((h * 60 + m + duracion_min) % 1440) + 1440) % 1440;
-  const hhmm = `${Math.floor(fin / 60)}:${String(fin % 60).padStart(2, '0')}`;
-  return `${DIAS[dia] ?? dia}, ${sinCero(hora_inicio)} a ${hhmm}`;
+  return `${sinCero(hora_inicio)} a ${Math.floor(fin / 60)}:${String(fin % 60).padStart(2, '0')}`;
+}
+
+export const nombreDia = (dia: Dia): string => DIAS[dia] ?? dia;
+
+/** «Sábado, 11:00 a 14:00». */
+export function cuando(dia: Dia, hora_inicio: string, duracion_min: number): string {
+  return `${nombreDia(dia)}, ${franja(hora_inicio, duracion_min)}`;
 }
 
 const EUROS = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
