@@ -1,0 +1,156 @@
+/*
+ * Mis agentes, Crear agente y Editar agente (src/app/agentes/*Isla.tsx, src/ui/TarjetaPersona.tsx;
+ * docs/design/screens.yaml, /agentes/ y /agentes/nuevo/). Lo importan las islas de /agentes/, así que solo se
+ * enlaza en esas rutas. Solo tokens: superficie blanca con borde de 1 px sobre crema, sin sombras.
+ */
+.sf-agentes__cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+}
+.sf-agentes__cabeza > .sf-enlace-boton { justify-self: auto; }
+.sf-agentes__aviso:empty { display: none; }
+.sf-agentes__aviso {
+  margin: 0;
+  padding: var(--spacing-3);
+  border: var(--border-width) solid var(--color-text-primary);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Rejilla: 1 columna en móvil, 2 en tableta y 3 en escritorio. */
+.sf-agentes__rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 40rem) {
+  .sf-agentes__rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 64rem) {
+  .sf-agentes__rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.sf-agentes__rejilla > li { display: grid; }
+/* Esqueleto de TarjetaPersona (la tarjeta y su CSS llegan con lazy: src/ui/tarjetapersona.css). */
+.sf-persona--esqueleto {
+  display: grid;
+  align-content: start;
+  gap: var(--spacing-3);
+  min-block-size: calc(var(--spacing-12) * 3.5);
+  padding: var(--spacing-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+}
+/* «Ejemplo» / «Tuyo» en texto (tarjeta y cabecera de editar). */
+.sf-origen {
+  flex: none;
+  align-self: start;
+  margin: 0;
+  padding: var(--spacing-1) var(--spacing-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--sf-pill);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+.sf-origen--tuyo {
+  border-color: var(--color-accent);
+  color: var(--color-text-accent);
+}
+
+/* Crear y editar: un paso por pantalla, tarjetas enteras pulsables (radios nativos) y un solo CTA. */
+.sf-crear__paso {
+  display: grid;
+  gap: var(--spacing-4);
+}
+.sf-crear__paso > p { margin: 0; }
+.sf-crear__progreso {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+}
+.sf-crear__progreso:focus-visible {
+  outline: var(--spacing-0-5) solid var(--color-accent);
+  outline-offset: var(--spacing-0-5);
+}
+.sf-crear__cargando {
+  display: grid;
+  gap: var(--spacing-3);
+  max-inline-size: var(--sf-hilo-ancho);
+}
+.sf-plantillas {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sf-plantillas__rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 40rem) {
+  .sf-plantillas__rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 64rem) {
+  .sf-plantillas__rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.sf-plantillas__rejilla > li { display: grid; }
+.sf-plantilla {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-block-size: calc(var(--spacing-12) * 2);
+  padding: var(--spacing-4);
+  border: var(--sf-borde-fuerte) solid var(--color-border);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+}
+label.sf-plantilla { cursor: pointer; }
+.sf-plantilla input {
+  flex: none;
+  inline-size: var(--spacing-6);
+  block-size: var(--spacing-6);
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+.sf-plantilla:has(input:checked) { border-color: var(--color-accent); }
+.sf-plantilla:has(input:focus-visible) {
+  outline: var(--spacing-0-5) solid var(--color-accent);
+  outline-offset: var(--spacing-0-5);
+}
+.sf-plantilla--esqueleto .sf-esqueleto--linea { flex: 1; }
+.sf-plantilla__texto {
+  display: grid;
+  gap: var(--spacing-1);
+  min-inline-size: 0;
+}
+.sf-plantilla__resumen {
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-sm);
+}
+.sf-plantilla__blanco {
+  flex: none;
+  inline-size: var(--sf-avatar);
+  block-size: var(--sf-avatar);
+  border: var(--sf-borde-fuerte) dashed var(--color-border);
+  border-radius: var(--sf-pill);
+}
+.sf-crear__acciones {
+  display: flex;
+  gap: var(--spacing-3);
+}
+

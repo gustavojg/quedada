@@ -4,7 +4,7 @@ import type { Config } from './config.js';
 import { a2aRoutes } from './a2a/servidor.js';
 import { crearLogger, type Logger } from './log.js';
 import type { Bus } from './moderador/bus.js';
-import { agentesRoutes } from './routes/agentes.js';
+import { agentesRoutes, lineasRojasRoutes, plantillasRoutes } from './routes/agentes.js';
 import { aprobarRoutes } from './routes/aprobar.js';
 import { quedadasRoutes } from './routes/quedadas.js';
 import { cargarCatalogo, cargarPersonas, cargarVoces } from './contenido/cargar.js';
@@ -51,6 +51,8 @@ export function createApp(deps: Deps): Hono {
   // El moderador habla con los agentes por HTTP contra esta misma app (A2A en proceso, ADR 0002).
   app.route('/api/quedadas', quedadasRoutes(deps, (req) => app.fetch(req)));
   app.route('/api/agentes', agentesRoutes(deps));
+  app.route('/api/plantillas', plantillasRoutes(deps));
+  app.route('/api/lineas-rojas', lineasRojasRoutes(deps));
   // Enlaces de aprobación con token (ADR 0004).
   app.route('/api/aprobar', aprobarRoutes(deps, (req) => app.fetch(req)));
   app.all('/api/*', (c) => c.json({ error: 'not_found' }, 404));
