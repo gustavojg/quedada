@@ -6,4 +6,5 @@ export { APP_NAME } from './lib/site';
 export const NAV: NavItem[] = [
   { href: '/', label: 'Inicio' },
   { href: '/nueva/', label: 'Nueva quedada' },
+  { href: '/agentes/', label: 'Mis agentes' },
 ];

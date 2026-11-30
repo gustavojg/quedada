@@ -1,0 +1,166 @@
+/*
+ * Mis agentes, Crear agente y Editar agente (src/app/agentes/*Isla.tsx, src/ui/TarjetaPersona.tsx;
+ * docs/design/screens.yaml, /agentes/ y /agentes/nuevo/). Lo importan las islas de /agentes/, así que solo se
+ * enlaza en esas rutas. Solo tokens: superficie blanca con borde de 1 px sobre crema, sin sombras.
+ */
+.sf-agentes__cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+}
+.sf-agentes__cabeza > .sf-enlace-boton { justify-self: auto; }
+.sf-agentes__aviso:empty { display: none; }
+.sf-agentes__aviso {
+  margin: 0;
+  padding: var(--spacing-3);
+  border: var(--border-width) solid var(--color-text-primary);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Rejilla: 1 columna en móvil, 2 en tableta y 3 en escritorio. */
+.sf-agentes__rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 40rem) {
+  .sf-agentes__rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 64rem) {
+  .sf-agentes__rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.sf-agentes__rejilla > li { display: grid; }
+
+/* TarjetaPersona: franja de su color arriba (gráfico, sin texto encima). */
+.sf-persona {
+  display: grid;
+  align-content: start;
+  gap: var(--spacing-3);
+  min-inline-size: 0;
+  padding: var(--spacing-4);
+  padding-block-start: 0;
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+}
+.sf-persona__franja {
+  display: block;
+  inline-size: calc(100% + 2 * var(--spacing-4));
+  block-size: var(--spacing-2);
+  margin-inline: calc(-1 * var(--spacing-4));
+}
+.sf-persona__cabeza {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-inline-size: 0;
+}
+.sf-persona__quien {
+  display: grid;
+  flex: 1;
+  gap: var(--spacing-1);
+  min-inline-size: 0;
+}
+.sf-persona__origen {
+  flex: none;
+  align-self: start;
+  margin: 0;
+  padding: var(--spacing-1) var(--spacing-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--sf-pill);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+.sf-persona__origen--tuyo {
+  border-color: var(--color-accent);
+  color: var(--color-text-accent);
+}
+.sf-persona__resumen {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+.sf-persona__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  margin-block-start: auto;
+}
+.sf-persona__acciones > * { justify-self: auto; }
+.sf-boton--terciario { border-color: var(--color-border); }
+.sf-persona--esqueleto {
+  padding-block-start: var(--spacing-4);
+  min-block-size: calc(var(--spacing-12) * 3.5);
+}
+
+/* Vacío: el velador visto desde arriba con una silla libre (trazo de 2 px, formas planas). */
+.sf-agentes__vacio {
+  padding: var(--spacing-4);
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+}
+.sf-mesa-vacia {
+  inline-size: calc(var(--spacing-12) * 2.5);
+  block-size: auto;
+}
+.sf-mesa-vacia__velador {
+  fill: var(--color-background-muted);
+  stroke: var(--color-border);
+  stroke-width: 2;
+}
+.sf-mesa-vacia__silla {
+  fill: var(--color-text-secondary);
+}
+.sf-mesa-vacia__silla--libre {
+  fill: var(--color-background-surface);
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+/* Diálogo de borrar: <dialog> nativo con showModal() (guía `dialog`: sin display fuera de [open]). */
+.sf-dialogo {
+  max-inline-size: min(28rem, calc(100vw - 2 * var(--spacing-4)));
+  padding: var(--spacing-6);
+  border: var(--sf-borde-fuerte) solid var(--color-text-primary);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+  color: var(--color-text-primary);
+}
+.sf-dialogo:modal { overscroll-behavior: contain; }
+.sf-dialogo::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: color-mix(in srgb, var(--color-text-primary) 45%, transparent);
+}
+.sf-dialogo__titulo {
+  margin: 0 0 var(--spacing-2);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-xl);
+}
+.sf-dialogo p { margin: 0; }
+.sf-dialogo__botones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: var(--spacing-3);
+  margin-block-start: var(--spacing-6);
+}
+.sf-boton--peligro,
+.sf-boton--peligro:hover {
+  border-color: var(--color-error);
+  background: var(--color-error);
+  color: var(--color-on-accent);
+}

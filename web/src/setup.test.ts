@@ -122,8 +122,10 @@ describe('marco ligero', () => {
   // MesaIsla.tsx y NuevaIsla.tsx son las islas de /mesa/<id>/ y /nueva/. Hilo.tsx, Marcador.tsx y Billete.tsx
   // son composiciones sin estado que pinta la isla de la mesa con lo que llega por SSE: al importarlas una
   // isla viajan al cliente, así que llevan 'use client' (frontera explícita; tests/build/islas.test.ts).
+  // AgentesIsla.tsx es la isla de /agentes/; TarjetaPersona.tsx (tarjeta y diálogo de borrar) la pinta ella.
   const ISLANDS = [
     'src/app/BotonesPortada.tsx',
+    'src/app/agentes/AgentesIsla.tsx',
     'src/app/mesa/MesaIsla.tsx',
     'src/app/nueva/NuevaIsla.tsx',
     'src/ui/AstryxMarco.tsx',
@@ -132,6 +134,7 @@ describe('marco ligero', () => {
     'src/ui/Marcador.tsx',
     'src/ui/Nav.tsx',
     'src/ui/NavDiferido.tsx',
+    'src/ui/TarjetaPersona.tsx',
   ];
 
   it('Frame.tsx es un componente de servidor sin AppShell, TopNav ni proveedores de cliente de Astryx', () => {
@@ -177,6 +180,11 @@ describe('páginas /nueva/ y /mesa/<id>/', () => {
 
   it('NAV lleva «Nueva quedada» a /nueva/', () => {
     expect(NAV).toContainEqual({ href: '/nueva/', label: 'Nueva quedada' });
+  });
+
+  it('NAV lleva «Mis agentes» a /agentes/, después de «Nueva quedada»', () => {
+    expect(NAV).toContainEqual({ href: '/agentes/', label: 'Mis agentes' });
+    expect(NAV.findIndex((n) => n.href === '/agentes/')).toBe(NAV.findIndex((n) => n.href === '/nueva/') + 1);
   });
 
   it.each(['nueva', 'mesa'] as const)('/%s/ es de servidor, se pinta bajo Frame y sin estilos sueltos', async (ruta) => {
