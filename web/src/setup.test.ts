@@ -200,6 +200,20 @@ describe('páginas /nueva/ y /mesa/<id>/', () => {
     expect(html).toContain('sf-linea-rondas');
   });
 
+  it('/mesa/: «Marcador» controla un id que existe y no choca con el id por defecto de <Marcador>', async () => {
+    const html = await pagina('mesa');
+    const destino = html.match(/<button[^>]*sf-mesa__abrir-marcador[^>]*aria-controls="([^"]+)"/)?.[1];
+    expect(destino).toBeDefined();
+    expect(html.split(`id="${destino}"`).length - 1).toBe(1);
+    const { Marcador } = await import('./ui/Marcador');
+    const marcador = await new Response(
+      (await prerender(createElement(Marcador, { ronda: 1, maxRondas: 6, participantes: [], propuestas: [], elegida: null }))).prelude,
+    ).text();
+    expect(marcador).toContain('id="marcador"');
+    expect(marcador).not.toContain(`id="${destino}"`);
+    expect(html.split('id="marcador"').length - 1).toBeLessThanOrEqual(1);
+  });
+
   it('validación de la selección: 2 o 3 agentes', async () => {
     const { estadoSeleccion } = await import('./app/nueva/NuevaIsla');
     expect(estadoSeleccion(0)).toEqual({ valida: false, texto: 'Elige 2 o 3 agentes (llevas 0)' });

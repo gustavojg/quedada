@@ -186,7 +186,7 @@ export function MesaIsla() {
             type="button"
             className="sf-boton sf-mesa__abrir-marcador"
             aria-expanded={marcadorAbierto}
-            aria-controls="marcador"
+            aria-controls="mesa-marcador"
             onClick={() => setMarcadorAbierto((a) => !a)}
           >
             Marcador
@@ -204,7 +204,7 @@ export function MesaIsla() {
           ) : null}
         </div>
 
-        <div className="sf-mesa__marcador" id="marcador" data-abierto={marcadorAbierto}>
+        <div className="sf-mesa__marcador" id="mesa-marcador" data-abierto={marcadorAbierto}>
           {ui && e ? (
             <ui.Marcador
               ronda={e.ronda}
