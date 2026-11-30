@@ -457,3 +457,110 @@ describe('plan.ics y texto para WhatsApp', () => {
     expect((await t.app.request('/api/quedadas/no-existe/texto')).status).toBe(404);
   });
 });
+
+describe('GET /api/quedadas (historial)', () => {
+  type Fila = {
+    id: string;
+    sabado: string;
+    estado: string;
+    motivo_cierre: string | null;
+    rapida: boolean;
+    creada_el: string;
+    max_rondas: number;
+    rondas: number;
+    participantes: { agente_id: string; nombre: string; avatar: string; color: string; orden: number }[];
+    plan: Record<string, unknown> | null;
+  };
+  const listar = async (t: ReturnType<typeof testApp>) => {
+    const res = await t.app.request('/api/quedadas');
+    expect(res.status).toBe(200);
+    return (await res.json()) as Fila[];
+  };
+  const sinNegociar = (t: ReturnType<typeof testApp>, id: string) =>
+    crearQuedada(t.deps.db, { id, sabado: '2026-01-10', semilla: 1, maxRondas: 6, rapida: false, now: t.deps.now(), participantes: ['lucia', 'ana'] });
+
+  it('sin quedadas devuelve []', async () => {
+    expect(await listar(testApp())).toEqual([]);
+  });
+
+  it('una quedada rápida terminada sale con su fecha, 3 participantes, el plan y esperando_aprobaciones', async () => {
+    const t = testApp();
+    const res = await t.app.request('/api/quedadas/rapida', { method: 'POST' });
+    const { id } = (await res.json()) as { id: string };
+    await esperarNegociacion(t.deps, id);
+    const filas = await listar(t);
+    expect(filas).toHaveLength(1);
+    const f = filas[0]!;
+    const q = leerQuedada(t.deps.db, id)!;
+    const plan = q.plan_final as Record<string, unknown>;
+    expect(f).toMatchObject({ id, sabado: '2026-01-03', estado: 'esperando_aprobaciones', rapida: true, max_rondas: 6, creada_el: q.creada_el });
+    expect(f.motivo_cierre).toBe(q.motivo_cierre);
+    expect(f.participantes).toEqual([
+      { agente_id: 'lucia', nombre: 'Lucía', avatar: 'lucia', color: '#A86F00', orden: 0 },
+      expect.objectContaining({ agente_id: 'marcos', nombre: 'Marcos', orden: 1 }),
+      expect.objectContaining({ agente_id: 'dani', nombre: 'Dani', orden: 2 }),
+    ]);
+    expect(f.plan).toEqual({
+      nombre: plan.nombre,
+      dia: plan.dia,
+      fecha: plan.fecha,
+      hora_inicio: plan.hora_inicio,
+      coste_pp: plan.coste_pp,
+      zona: plan.zona,
+      motivo: plan.motivo,
+    });
+    expect(f.rondas).toBe(Math.max(...eventosDesde(t.deps.db, id, 0).map((e) => e.ronda)));
+    expect(f.rondas).toBeGreaterThan(0);
+    expect(f.rondas).toBeLessThanOrEqual(6);
+  });
+
+  it('aprobada, sin_acuerdo (plan null) y cancelada salen con su estado, de la más reciente a la más antigua', async () => {
+    let ms = Date.parse('2026-01-01T10:00:00Z');
+    const t = testApp({ now: () => new Date(ms) });
+    const aprobada = await crear(t, { agentes: ['lucia', 'marcos', 'dani'], sabado: '2026-01-03' });
+    await esperarNegociacion(t.deps, aprobada);
+    for (const a of ['lucia', 'marcos', 'dani'])
+      expect((await t.app.request(`/api/quedadas/${aprobada}/votos`, json({ agente_id: a, decision: 'si' }))).status).toBe(200);
+    ms += 60_000;
+    sinNegociar(t, 'sin-acuerdo');
+    t.deps.db.prepare("UPDATE quedada SET estado = 'sin_acuerdo', motivo_cierre = 'sin_plan' WHERE id = ?").run('sin-acuerdo');
+    ms += 60_000;
+    sinNegociar(t, 'cancelada');
+    t.deps.db.prepare("UPDATE quedada SET estado = 'cancelada' WHERE id = ?").run('cancelada');
+
+    const filas = await listar(t);
+    expect(filas.map((f) => [f.id, f.estado])).toEqual([
+      ['cancelada', 'cancelada'],
+      ['sin-acuerdo', 'sin_acuerdo'],
+      [aprobada, 'aprobada'],
+    ]);
+    expect(filas[1]).toMatchObject({ plan: null, motivo_cierre: 'sin_plan', rondas: 0 });
+    expect(filas[2]!.plan).toMatchObject({ nombre: expect.any(String) });
+    const fechas = filas.map((f) => f.creada_el);
+    expect([...fechas].sort().reverse()).toEqual(fechas);
+  });
+
+  it('con la misma creada_el desempata por id (descendente)', async () => {
+    const t = testApp();
+    for (const id of ['b', 'c', 'a']) sinNegociar(t, id);
+    expect((await listar(t)).map((f) => f.id)).toEqual(['c', 'b', 'a']);
+  });
+
+  it('no expone preferencias, líneas rojas, persona_json, tokens, hashes ni comentarios de votos', async () => {
+    const { t, id, enlaces, votoMesa } = await lista();
+    await enlaces();
+    expect((await votoMesa({ agente_id: 'lucia', decision: 'si', comentario: 'secreto-del-voto' })).status).toBe(200);
+    const texto = await (await t.app.request('/api/quedadas')).text();
+    expect(texto).toContain(id);
+    for (const prohibido of ['preferencias', 'lineas_rojas', 'persona_json', 'token', 'hash', 'secreto-del-voto', 'comentario', 'presupuesto'])
+      expect(texto).not.toContain(prohibido);
+  });
+
+  it('/fines y /:id siguen funcionando', async () => {
+    const t = testApp();
+    const id = await crear(t);
+    await esperarNegociacion(t.deps, id);
+    expect(await (await t.app.request('/api/quedadas/fines')).json()).toHaveProperty('fines');
+    expect(await (await t.app.request(`/api/quedadas/${id}`)).json()).toMatchObject({ id });
+  });
+});

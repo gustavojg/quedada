@@ -13,7 +13,8 @@
     "test:licencias": "tsx scripts/licencias.ts",
     "test:build":"vitest run --config vitest.build.config.ts",
     "e2e": "playwright test",
-    "lighthouse": "tsx scripts/lighthouse.ts"
+    "lighthouse": "tsx scripts/lighthouse.ts",
+    "demo:grabar": "tsx scripts/demo-grabar.ts"
   },
   "engines": {
     "node": ">=22"

@@ -57,7 +57,7 @@ bloqueante porque es determinista: mide el build, no la red. Lighthouse y las me
 informativas y nunca bloquean.
 
 ```json
-{ "maxJsBytes": 645120, "maxCssBytes": 139264, "staticRoutes": [] }
+{ "maxJsBytes": 645120, "maxCssBytes": 124928, "staticRoutes": [] }
 ```
 
 - `maxJsBytes`: JS de primera carga por ruta. `maxCssBytes`: CSS total por ruta.
@@ -75,6 +75,9 @@ informativas y nunca bloquean.
   no bloquea. Baja los valores cuando el producto lo permita; para subirlos hace falta una spec con su
   motivo. Si salta, arregla el código: islas `'use client'` pequeñas, `next/dynamic` bajo el pliegue,
   imports directos de cada componente.
+- 2026-11-30, portada del corte 4: el CSS baja a 124928 B (medido 118 183 B + 5 %) porque la portada deja de
+  usar `Card` y la purga quita sus estilos; el JS sigue en 645120 B con la portada nueva (la mesa de ejemplo
+  carga su código en chunks diferidos: `web/src/ui/DemoPortada.tsx` es solo la frontera).
 - Islas: `tests/build/islas.test.ts` falla si un componente de servidor de `web/src` (sin `'use client'`,
   o `Frame.tsx`/`layout`/`page`) acaba en un chunk de cliente, y `tests/build/astryx-cliente.test.ts` si la
   portada carga `AppShell`, `TopNav`, `Theme`, `Layout` o `InternationalizationProvider` sin usarlos. El

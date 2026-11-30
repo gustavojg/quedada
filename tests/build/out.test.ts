@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { testApp } from '../../src/testing.js';
-import { APP_NAME } from '../../web/src/lib/site.js';
+import { APP_NAME, TITULAR } from '../../web/src/lib/site.js';
 
 /** `pnpm test:build`: el web/out real (tras `pnpm build`) servido por la app Hono, con app.request(). */
 const webDir = path.resolve('web/out');
@@ -17,8 +17,10 @@ describe('web/out servido por Hono', () => {
     const res = await app.request('/');
     expect(res.status).toBe(200);
     const html = await res.text();
-    const name = APP_NAME.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    expect(html).toMatch(new RegExp(`<h1[^>]*>(?:(?!</h1>).)*${name}`, 's'));
+    const re = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // El h1 de la portada es el titular (corte 4); el nombre va en la marca de la cabecera.
+    expect(html).toMatch(new RegExp(`<h1[^>]*>(?:(?!</h1>).)*${re(TITULAR)}`, 's'));
+    expect(html).toMatch(new RegExp(`<a[^>]*class="sf-brand"[^>]*>${re(APP_NAME)}</a>`));
     expect(html).toMatch(/<main[\s>]|role="main"/);
     expect(html).toMatch(/<nav[^>]*aria-label="[^"]+"/);
     expect(html).toContain('data-astryx-theme="neutral"');

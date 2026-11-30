@@ -102,6 +102,71 @@ export function quedadasEnEstado(db: DatabaseSync, estado: EstadoQuedada): strin
   return filas.map((f) => f.id);
 }
 
+/** Fila del historial (`GET /api/quedadas`): solo lo que pinta la lista, sin persona, tokens ni votos. */
+export interface FilaHistorial {
+  id: string;
+  sabado: string;
+  estado: EstadoQuedada;
+  motivo_cierre: MotivoCierre | null;
+  rapida: boolean;
+  creada_el: string;
+  max_rondas: number;
+  /**
+   * Ronda a la que llegó la versión vigente (eventos tras la última reapertura). Es la mayor y no la del último
+   * evento literal porque los `voto` y el `cierre` de la aprobación van con ronda 0.
+   */
+  rondas: number;
+  participantes: { agente_id: string; nombre: string; avatar: string; color: string; orden: number }[];
+  plan: { nombre: string; dia: string; fecha: string; hora_inicio: string; coste_pp: number; zona: string; motivo: string } | null;
+}
+
+/** Todas las quedadas, de la más reciente a la más antigua (`creada_el` y, si empatan, id), para el historial. */
+export function listarQuedadas(db: DatabaseSync): FilaHistorial[] {
+  const filas = db
+    .prepare(
+      `SELECT q.id, q.sabado, q.estado, q.motivo_cierre, q.rapida, q.creada_el, q.max_rondas, q.plan_final_json,
+              (SELECT MAX(e.ronda) FROM evento e
+                WHERE e.quedada_id = q.id
+                  AND e.seq > COALESCE((SELECT MAX(r.seq) FROM evento r WHERE r.quedada_id = q.id AND r.tipo = 'reapertura'), 0)) AS rondas
+       FROM quedada q ORDER BY q.creada_el DESC, q.id DESC`,
+    )
+    .all() as (Omit<FilaHistorial, 'rapida' | 'rondas' | 'participantes' | 'plan'> & {
+    rapida: number;
+    rondas: number | null;
+    plan_final_json: string | null;
+  })[];
+  const leerParticipantes = db.prepare(
+    `SELECT agente_id, orden, json_extract(persona_json, '$.personalidad.nombre') AS nombre,
+            json_extract(persona_json, '$.personalidad.avatar') AS avatar, json_extract(persona_json, '$.personalidad.color') AS color
+     FROM participante WHERE quedada_id = ? ORDER BY orden, agente_id`,
+  );
+  return filas.map(({ plan_final_json, rapida, rondas, ...f }) => {
+    const p = plan_final_json === null ? null : (JSON.parse(plan_final_json) as Record<string, unknown>);
+    const participantes = (leerParticipantes.all(f.id) as FilaHistorial['participantes']).map((x) => ({
+      agente_id: x.agente_id,
+      nombre: x.nombre,
+      avatar: x.avatar,
+      color: x.color,
+      orden: x.orden,
+    }));
+    return {
+      ...f,
+      rapida: rapida === 1,
+      rondas: rondas ?? 0,
+      participantes,
+      plan: p && {
+        nombre: String(p.nombre),
+        dia: String(p.dia),
+        fecha: String(p.fecha),
+        hora_inicio: String(p.hora_inicio),
+        coste_pp: Number(p.coste_pp),
+        zona: String(p.zona),
+        motivo: String(p.motivo),
+      },
+    };
+  });
+}
+
 export function listarParticipantes(db: DatabaseSync, quedadaId: string): Participante[] {
   const filas = db
     .prepare(

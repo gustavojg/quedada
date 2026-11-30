@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generarEnlaces, leerAprobacion, textoWhatsapp, votarEnMesa, votarPorEnlace, type Fetch } from './api.js';
+import { generarEnlaces, leerAprobacion, listarQuedadas, textoWhatsapp, votarEnMesa, votarPorEnlace, type Fetch } from './api.js';
 
 /** fetch simulado: guarda cada llamada y responde con lo que diga `responder`. */
 function falso(responder: (url: string, init?: RequestInit) => Response) {
@@ -107,5 +107,35 @@ describe('enlaces, voto en la mesa y texto', () => {
     const { f, llamadas } = falso(() => new Response('Plan: Prado', { status: 200 }));
     expect(await textoWhatsapp('q1', f)).toBe('Plan: Prado');
     expect(llamadas[0]!.url).toBe('/api/quedadas/q1/texto');
+  });
+});
+
+describe('listarQuedadas', () => {
+  const FILA = {
+    id: 'q1',
+    sabado: '2026-11-28',
+    estado: 'aprobada',
+    motivo_cierre: 'acuerdo',
+    rapida: true,
+    creada_el: '2026-11-27T19:00:00.000Z',
+    max_rondas: 6,
+    rondas: 3,
+    participantes: [{ agente_id: 'lucia', nombre: 'Lucía', avatar: 'lucia', color: '#A86F00', orden: 0 }],
+    plan: { nombre: 'Prado', dia: 'sabado', fecha: '2026-11-28', hora_inicio: '18:00', coste_pp: 0, zona: 'Centro', motivo: 'acuerdo' },
+  };
+
+  it('hace GET /api/quedadas y devuelve las filas', async () => {
+    const { f, llamadas } = falso(() => json([FILA]));
+    expect(await listarQuedadas(f)).toEqual([FILA]);
+    expect(llamadas[0]!.url).toBe('/api/quedadas');
+    expect(llamadas[0]!.init?.method ?? 'GET').toBe('GET');
+  });
+
+  it('lista vacía da []', async () => {
+    expect(await listarQuedadas(falso(() => json([])).f)).toEqual([]);
+  });
+
+  it('si la respuesta no es 200, lanza', async () => {
+    await expect(listarQuedadas(falso(() => json({ error: 'x' }, 500)).f)).rejects.toThrow();
   });
 });

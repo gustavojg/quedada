@@ -141,6 +141,8 @@ describe('marco ligero', () => {
     'src/ui/AstryxMarco.tsx',
     'src/ui/Billete.tsx',
     'src/ui/BotonesAccion.tsx',
+    'src/ui/DemoPortada.tsx',
+    'src/ui/DemoViva.tsx',
     'src/ui/EnlacesAprobacion.tsx',
     'src/ui/EstadoAprobacion.tsx',
     'src/ui/EtiquetasLineasRojas.tsx',
