@@ -140,6 +140,24 @@ describe('POST /api/quedadas/rapida', () => {
   });
 });
 
+describe('GET /api/quedadas/fines', () => {
+  it('devuelve los 4 próximos sábados con el reloj fijo', async () => {
+    const t = testApp();
+    const res = await t.app.request('/api/quedadas/fines');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ fines: ['2026-01-03', '2026-01-10', '2026-01-17', '2026-01-24'] });
+  });
+
+  it('no se confunde con /:id ni crea una quedada «fines»', async () => {
+    const t = testApp();
+    const res = await t.app.request('/api/quedadas/fines');
+    expect(await res.json()).not.toHaveProperty('error');
+    expect(leerQuedada(t.deps.db, 'fines')).toBeNull();
+    // /:id sigue funcionando para cualquier otro id.
+    expect((await t.app.request('/api/quedadas/finesx')).status).toBe(404);
+  });
+});
+
 describe('GET /api/quedadas/:id', () => {
   it('trae estado, plan y participantes con nombre, avatar y color, sin preferencias ni persona', async () => {
     const t = testApp();
