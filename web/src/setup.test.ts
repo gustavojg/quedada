@@ -118,10 +118,12 @@ describe('marco ligero', () => {
   // Lista blanca de islas: añadir otra es una decisión visible en este test (y en el presupuesto de bundle).
   // AstryxMarco.tsx es el reexportador del marco de cliente de Astryx (solo pesa si alguien lo importa) y
   // NavDiferido.tsx la plantilla de isla diferida con next/dynamic (la portada no la usa).
+  // BotonesPortada.tsx es la isla de los botones de la portada («Quedada rápida» y «Crear una quedada»).
   // MesaIsla.tsx y NuevaIsla.tsx son las islas de /mesa/<id>/ y /nueva/. Hilo.tsx, Marcador.tsx y Billete.tsx
   // son composiciones sin estado que pinta la isla de la mesa con lo que llega por SSE: al importarlas una
   // isla viajan al cliente, así que llevan 'use client' (frontera explícita; tests/build/islas.test.ts).
   const ISLANDS = [
+    'src/app/BotonesPortada.tsx',
     'src/app/mesa/MesaIsla.tsx',
     'src/app/nueva/NuevaIsla.tsx',
     'src/ui/AstryxMarco.tsx',
