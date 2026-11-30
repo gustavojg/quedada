@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mockup: Aprobar plan (/aprobar/id) — quedada</title>
+  <link rel="stylesheet" href="astryx-tokens.css">
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    /* Heredado de la pantalla ancla (mesa-id.html): solo tokens de Astryx (ADR 0006) y las cifras de layout.md. */
+    :root {
+      color-scheme: light;
+      --layout-reading-width: 70rem; /* ancho máximo de lectura: 1120 px */
+      --space-module: var(--spacing-3); /* dentro del módulo: 12 px */
+      --space-between-modules: var(--spacing-6); /* entre módulos: 24 px */
+      --space-page-block: var(--spacing-12); /* entre bloques de página: 48 px */
+      --space-page-inset: var(--spacing-4); /* margen lateral a 360: 16 px */
+      --layout-control: var(--spacing-12); /* alto mínimo de botón: 48 px */
+      --layout-target: calc(var(--spacing-4) * 2.75); /* zona táctil mínima del PRD: 44 px */
+      --layout-avatar-small: calc(var(--spacing-4) * 2); /* 32 px */
+      --layout-avatar-large: calc(var(--spacing-4) * 4); /* 64 px */
+      --layout-icon: var(--spacing-6); /* 24 px */
+      --layout-icon-inline: calc(var(--spacing-4) * 1.25); /* 20 px */
+      --layout-dt: calc(var(--spacing-12) * 2); /* columna de rótulos del billete: 96 px */
+      --layout-aprobar: calc(var(--spacing-12) * 10); /* columna de /aprobar: 480 px */
+      --layout-border-strong: calc(var(--border-width) * 2);
+      --layout-border-sello: calc(var(--border-width) * 4);
+      --layout-pill: calc(var(--spacing-12) * 20);
+      --layout-notch: var(--spacing-4); /* troquel del billete: 16 px */
+    }
+    ::selection { background: var(--color-accent); color: var(--color-on-accent); }
+    body { margin: 0; background: var(--color-background-surface); color: var(--color-text-primary); font-family: var(--font-family-body); font-size: var(--font-size-base); line-height: 1.5; }
+    .sprite { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }
+    .sheet-title { margin: 0; padding: var(--space-page-inset); color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+    main.sheet { display: grid; gap: var(--space-page-block); justify-items: center; padding-block-end: var(--space-page-block); }
+    [data-viewport] { container: viewport / inline-size; inline-size: 100%; box-sizing: border-box; padding: var(--space-between-modules) var(--space-page-inset) var(--space-page-block); background: var(--color-background-muted); }
+    /* Rejilla de 12 columnas; el eje es el borde izquierdo de la columna 1. */
+    .page { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--spacing-6); row-gap: var(--space-page-block); max-inline-size: var(--layout-reading-width); margin-inline: auto; }
+    .page > * { grid-column: 1 / -1; min-inline-size: 0; }
+    a { color: var(--color-accent); text-underline-offset: calc(var(--border-width) * 3); }
+    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: var(--layout-border-strong) solid var(--color-accent); outline-offset: var(--layout-border-strong); }
+    h1, h2, h3 { margin: 0; font-family: var(--font-family-heading); font-weight: var(--font-weight-bold); line-height: 1.2; text-wrap: balance; }
+    h1 { font-size: var(--font-size-2xl); }
+    h2 { font-size: var(--font-size-xl); line-height: 1.3; }
+    h3 { font-size: var(--font-size-base); }
+    p { margin: 0; max-inline-size: 65ch; text-wrap: pretty; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    figure { margin: 0; }
+    .meta { color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: 1.4; }
+    .cifra { font-variant-numeric: tabular-nums; }
+
+    /* Cabecera y pie: quien vota llega desde un enlace, sin cuenta; la cabecera no lleva navegación. */
+    .site-header, .site-footer { display: flex; flex-wrap: wrap; align-items: safe center; justify-content: space-between; gap: var(--space-module); }
+    .brand, .brand-mono { display: inline-flex; align-items: center; gap: var(--spacing-2); color: var(--color-text-primary); text-decoration: none; }
+    .brand-nombre { font-family: var(--font-family-heading); font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); line-height: 1; }
+    .logo-simbolo { inline-size: var(--layout-avatar-small); block-size: var(--layout-avatar-small); }
+    .site-footer { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+    .brand-mono .brand-nombre { font-size: var(--font-size-lg); }
+    .favicon { display: inline-flex; align-items: center; gap: var(--spacing-2); }
+    .favicon svg { inline-size: var(--layout-avatar-small); block-size: var(--layout-avatar-small); }
+
+    .avatar-lg { inline-size: var(--layout-avatar-large); block-size: var(--layout-avatar-large); flex: none; color: var(--color-text-primary); }
+    .icon { inline-size: var(--layout-icon-inline); block-size: var(--layout-icon-inline); flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .icon-plan { inline-size: var(--layout-icon); block-size: var(--layout-icon); }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-2); min-block-size: var(--layout-control); padding: var(--spacing-2) var(--spacing-6); border: var(--layout-border-strong) solid var(--color-text-primary); border-radius: var(--radius-element); font: inherit; font-weight: var(--font-weight-bold); text-decoration: none; cursor: pointer; }
+    .button-primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+    .button-secondary { background: var(--color-background-surface); color: var(--color-text-primary); }
+    .button-secondary:hover { background: var(--color-background-muted); }
+    .button[disabled] { cursor: not-allowed; background: var(--color-background-muted); border-color: var(--color-border); color: var(--color-text-secondary); }
+    .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-module); }
+
+    /* Una columna de 480 px que arranca en el eje: quién vota, el billete y los dos botones. */
+    .columna-aprobar { display: grid; gap: var(--space-between-modules); max-inline-size: var(--layout-aprobar); }
+    .cabecera-persona { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-module); }
+    .cabecera-persona > div { display: grid; gap: var(--spacing-2); }
+
+    /* Billete del plan final, igual que en la mesa */
+    .billete { position: relative; display: grid; background: var(--color-background-surface); border: var(--layout-border-strong) solid var(--color-text-primary); border-radius: var(--radius-element); }
+    .billete-cabeza { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-module); padding: var(--spacing-4); align-items: start; }
+    .billete-titulo { display: grid; gap: var(--spacing-2); }
+    .sello { grid-column: 1 / -1; justify-self: start; padding: var(--spacing-2) var(--space-module); border: var(--layout-border-sello) double var(--color-text-primary); font-family: var(--font-family-heading); font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); rotate: -4deg; }
+    .billete-troquel { position: relative; border-block-start: var(--layout-border-strong) dashed var(--color-border); margin-inline: var(--spacing-4); }
+    .billete-troquel::before, .billete-troquel::after { content: ""; position: absolute; inset-block-start: calc(var(--layout-notch) / -2 - var(--border-width)); inline-size: var(--layout-notch); block-size: var(--layout-notch); background: var(--color-background-muted); border: var(--layout-border-strong) solid var(--color-text-primary); border-radius: var(--layout-pill); }
+    .billete-troquel::before { inset-inline-start: calc(var(--spacing-4) * -1 - var(--layout-notch) / 2 - var(--layout-border-strong)); }
+    .billete-troquel::after { inset-inline-end: calc(var(--spacing-4) * -1 - var(--layout-notch) / 2 - var(--layout-border-strong)); }
+    .billete-cuerpo { padding: var(--spacing-4); }
+    .billete-pie { padding: 0 var(--spacing-4) var(--spacing-4); }
+    .ficha { display: grid; gap: var(--spacing-2); margin: 0; }
+    .ficha div { display: grid; grid-template-columns: minmax(0, var(--layout-dt)) minmax(0, 1fr); gap: var(--space-module); }
+    .ficha dt { color: var(--color-text-secondary); font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); }
+    .ficha dd { margin: 0; }
+
+    /* Voto y motivos */
+    .voto-propio { display: grid; gap: var(--space-module); }
+    .form-motivo { display: grid; gap: var(--space-module); padding: var(--spacing-4); background: var(--color-background-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-element); }
+    .form-motivo fieldset { display: grid; gap: var(--space-module); min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+    .form-motivo legend { padding: 0; margin-block-end: var(--space-module); font-weight: var(--font-weight-bold); }
+    .form-motivo .button { justify-self: start; }
+    .chips { display: flex; flex-wrap: wrap; gap: var(--spacing-2); }
+    .chip { display: inline-flex; align-items: center; gap: var(--spacing-2); padding: var(--spacing-2) var(--space-module); background: var(--color-background-muted); border: var(--border-width) solid var(--color-border); border-radius: var(--layout-pill); font-size: var(--font-size-sm); }
+    .chip-check { box-sizing: border-box; min-block-size: var(--layout-target); }
+    .chip-check input { margin: 0; accent-color: var(--color-accent); }
+    .chip-check:has(:checked) { background: var(--color-background-surface); border-color: var(--color-text-primary); font-weight: var(--font-weight-bold); }
+    .chip-check:has(:focus-visible) { outline: var(--layout-border-strong) solid var(--color-accent); outline-offset: var(--layout-border-strong); }
+    .field { display: grid; gap: var(--spacing-2); }
+    .field > label { font-weight: var(--font-weight-bold); }
+    .field textarea { font: inherit; padding: var(--space-module); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-element); background: var(--color-background-surface); color: var(--color-text-primary); caret-color: var(--color-accent); }
+
+    /* Estados: icono, palabra y borde completo de 1 px; nunca solo color. */
+    .estados { display: grid; gap: var(--space-between-modules); }
+    .estados-rejilla { display: grid; gap: var(--space-between-modules); }
+    .estado-caja { display: grid; gap: var(--space-module); align-content: start; padding: var(--spacing-4); background: var(--color-background-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-element); }
+    .estado-caja .form-motivo { padding: 0; border: 0; }
+    .rotulo { display: flex; align-items: center; justify-content: center; gap: var(--spacing-2); max-inline-size: none; font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); text-align: center; }
+    .rotulo::before, .rotulo::after { content: ""; flex: 1 1 var(--spacing-6); border-block-start: var(--border-width) solid var(--color-border); }
+    .aviso, .error-texto { display: flex; align-items: start; gap: var(--spacing-2); padding: var(--spacing-2) var(--space-module); border: var(--border-width) solid var(--color-text-primary); border-radius: var(--radius-element); font-weight: var(--font-weight-bold); }
+    .billete-roto { inline-size: calc(var(--spacing-12) * 2.5); block-size: auto; fill: var(--color-background-muted); stroke: var(--color-text-primary); stroke-width: 2; stroke-linejoin: round; }
+
+    @container viewport (inline-size > 720px) {
+      .billete-cabeza { grid-template-columns: auto minmax(0, 1fr) auto; }
+      .sello { grid-column: auto; }
+      .estados-rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--spacing-6); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Iconos, avatares y logotipo: SVG dibujado a mano, colores solo con var(--color-…). -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="logo-simbolo" viewBox="0 0 32 32">
+      <path d="M3 7 L15 12.5 M3 16 H15 M3 25 L15 19.5" style="fill: none; stroke: var(--color-text-primary); stroke-width: 3; stroke-linecap: round;"></path>
+      <rect x="16" y="9" width="14" height="14" rx="3" style="fill: var(--color-accent);"></rect>
+    </symbol>
+    <symbol id="logo-mono" viewBox="0 0 32 32">
+      <path d="M3 7 L15 12.5 M3 16 H15 M3 25 L15 19.5" style="fill: none; stroke: var(--color-text-secondary); stroke-width: 3; stroke-linecap: round;"></path>
+      <rect x="16" y="9" width="14" height="14" rx="3" style="fill: var(--color-text-secondary);"></rect>
+    </symbol>
+    <symbol id="favicon" viewBox="0 0 32 32">
+      <rect x="0" y="0" width="32" height="32" rx="7" style="fill: var(--color-background-muted);"></rect>
+      <path d="M5 9 L14 13.5 M5 16 H14 M5 23 L14 18.5" style="fill: none; stroke: var(--color-text-primary); stroke-width: 2.5; stroke-linecap: round;"></path>
+      <rect x="15" y="10" width="12" height="12" rx="2.5" style="fill: var(--color-accent);"></rect>
+    </symbol>
+    <symbol id="av-marcos" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></circle>
+      <path d="M11 18 H18 M22 18 H29 M12 18 Q14.5 21 17 18 M23 18 Q25.5 21 28 18" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <path d="M16 26 H24" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <path d="M6 31 Q20 24 34 31" style="fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round;"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 L10 17 L19 7"></path></symbol>
+    <symbol id="i-aviso" viewBox="0 0 24 24"><path d="M12 3 L22 20 H2 Z"></path><path d="M12 10 V14 M12 17 V17.01"></path></symbol>
+    <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18"></path></symbol>
+    <symbol id="i-museo" viewBox="0 0 24 24"><path d="M3 9 L12 4 L21 9 Z M6 11 V18 M10 11 V18 M14 11 V18 M18 11 V18 M3 20 H21"></path></symbol>
+  </svg>
+  <p class="sheet-title">Mockup «Aprobar plan» (/aprobar/id) a 360 y 1280 px: una columna de 480 px con «Votas por Marcos», el billete y «Me vale» / «No me vale», con los motivos abiertos. Debajo, sus estados vacío (se renegocia), error (enlace no válido y ya votado), validación (sin motivo) y el límite de dos reaperturas.</p>
+  <main class="sheet">
+    <section data-viewport="360" style="max-width:360px" aria-label="Vista a 360 px">
+      <div class="page">
+        <header class="site-header">
+          <a class="brand" href="inicio.html" aria-label="quedada, inicio">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-simbolo"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </a>
+          <p class="meta">Sin cuenta: este enlace es tu voto.</p>
+        </header>
+
+        <div class="columna-aprobar">
+          <div class="cabecera-persona">
+            <svg class="avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-marcos"></use></svg>
+            <div>
+              <h1 id="v360-titulo">Votas por Marcos</h1>
+              <p class="meta">Lucía y Dani ya han dicho que les vale. Falta tu voto para cerrar el sábado.</p>
+            </div>
+          </div>
+
+          <article class="billete" aria-labelledby="v360-billete-t">
+            <div class="billete-cabeza">
+              <svg class="icon icon-plan" aria-hidden="true" focusable="false"><use href="#i-museo"></use></svg>
+              <div class="billete-titulo">
+                <h2 id="v360-billete-t">Matadero, Madrid Río y vermú en Lavapiés</h2>
+                <p class="meta">Llegada en la ronda 4</p>
+              </div>
+              <p class="sello">Acuerdo</p>
+            </div>
+            <div class="billete-troquel" aria-hidden="true"></div>
+            <dl class="ficha billete-cuerpo cifra">
+              <div><dt>Qué</dt><dd>Exposición gratuita en Matadero, paseo por Madrid Río y vermú sentados en Lavapiés</dd></div>
+              <div><dt>Cuándo</dt><dd>Sábado 28 de noviembre, de 13:00 a 17:30</dd></div>
+              <div><dt>Dónde</dt><dd>Matadero Madrid, Paseo de la Chopera 14</dd></div>
+              <div><dt>Cuánto</dt><dd>14 € por persona <span class="meta">(orientativo, revisado el 20 nov 2026)</span></dd></div>
+              <div><dt>Cómo llegar</dt><dd>Metro línea 3 de Lavapiés a Legazpi, 4 paradas, y 5 minutos andando</dd></div>
+              <div><dt>Por qué</dt><dd>Es el plan que mejor le sienta al que menos le gusta: nota mínima 7/10.</dd></div>
+            </dl>
+            <p class="billete-pie"><a href="https://www.mataderomadrid.org">Web oficial de Matadero Madrid</a></p>
+          </article>
+
+          <section class="voto-propio" aria-labelledby="v360-voto-t">
+            <h2 id="v360-voto-t">¿Te vale?</h2>
+            <div class="acciones">
+              <button class="button button-primary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Me vale</button>
+              <button class="button button-secondary" type="button" aria-expanded="true" aria-controls="v360-motivos">No me vale</button>
+            </div>
+            <form class="form-motivo" id="v360-motivos" action="#" method="post" aria-labelledby="v360-motivos-t">
+              <fieldset>
+                <legend id="v360-motivos-t">¿Qué falla?</legend>
+                <div class="chips">
+                  <span class="chip chip-check"><input type="checkbox" id="v360-m-caro" name="motivo" value="caro" checked><label for="v360-m-caro">Es muy caro</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v360-m-lejos" name="motivo" value="lejos"><label for="v360-m-lejos">Me pilla lejos</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v360-m-dia" name="motivo" value="dia"><label for="v360-m-dia">Ese día u hora no puedo</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v360-m-tipo" name="motivo" value="tipo"><label for="v360-m-tipo">No me apetece ese tipo de plan</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v360-m-movido" name="motivo" value="movido"><label for="v360-m-movido">Demasiado movido</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v360-m-tranquilo" name="motivo" value="tranquilo"><label for="v360-m-tranquilo">Demasiado tranquilo</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v360-m-otro" name="motivo" value="otro"><label for="v360-m-otro">Otro motivo</label></span>
+                </div>
+              </fieldset>
+              <div class="field">
+                <label for="v360-comentario">Comentario (opcional)</label>
+                <textarea id="v360-comentario" name="comentario" rows="2" maxlength="140" aria-describedby="v360-contador">Con 10 € llego.</textarea>
+                <p class="meta cifra" id="v360-contador">15 de 140 caracteres</p>
+              </div>
+              <button class="button button-secondary" type="submit">Enviar «No me vale»</button>
+            </form>
+            <p class="meta cifra">Reaperturas: 0 de 2. Si no te vale, tu agente vuelve a la mesa con tu motivo.</p>
+          </section>
+        </div>
+
+        <section class="estados" aria-labelledby="v360-estados-t">
+          <h2 id="v360-estados-t">Aprobar cuando se renegocia, el enlace no vale o ya votaste</h2>
+          <div class="estados-rejilla">
+            <article class="estado-caja" aria-labelledby="v360-e1">
+              <h3 id="v360-e1">Se está renegociando</h3>
+              <p class="rotulo">Se está renegociando. Vuelve a abrir este enlace en un rato.</p>
+              <p class="meta">La mesa busca otro plan con tu motivo.</p>
+            </article>
+            <article class="estado-caja" aria-labelledby="v360-e2">
+              <h3 id="v360-e2">Enlace no válido</h3>
+              <svg class="billete-roto" viewBox="0 0 120 64" aria-hidden="true" focusable="false"><path d="M4 10 H54 L48 20 L56 30 L48 40 L56 50 L50 58 H4 Z"></path><path d="M64 6 H116 V54 H66 L60 44 L68 34 L60 24 L68 14 Z" transform="rotate(6 90 30)"></path></svg>
+              <p class="error-texto"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-cerrar"></use></svg> <span>Este enlace no vale: está caducado o mal copiado. Pide uno nuevo a quien organiza.</span></p>
+            </article>
+            <article class="estado-caja" aria-labelledby="v360-e3">
+              <h3 id="v360-e3">Ya votado</h3>
+              <p class="aviso"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> <span>Ya votaste esta versión del plan.</span></p>
+            </article>
+            <article class="estado-caja" aria-labelledby="v360-e4">
+              <h3 id="v360-e4">«No me vale» sin motivo</h3>
+              <form class="form-motivo" action="#" method="post" aria-labelledby="v360-e4">
+                <fieldset aria-describedby="v360-sin-motivo">
+                  <legend>¿Qué falla?</legend>
+                  <div class="chips">
+                    <span class="chip chip-check"><input type="checkbox" id="v360-sm-caro" name="motivo" value="caro"><label for="v360-sm-caro">Es muy caro</label></span>
+                    <span class="chip chip-check"><input type="checkbox" id="v360-sm-lejos" name="motivo" value="lejos"><label for="v360-sm-lejos">Me pilla lejos</label></span>
+                    <span class="chip chip-check"><input type="checkbox" id="v360-sm-dia" name="motivo" value="dia"><label for="v360-sm-dia">Ese día u hora no puedo</label></span>
+                    <span class="chip chip-check"><input type="checkbox" id="v360-sm-otro" name="motivo" value="otro"><label for="v360-sm-otro">Otro motivo</label></span>
+                  </div>
+                  <p class="error-texto" id="v360-sin-motivo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> <span>Marca al menos un motivo.</span></p>
+                </fieldset>
+                <button class="button button-secondary" type="submit">Enviar «No me vale»</button>
+              </form>
+            </article>
+            <article class="estado-caja" aria-labelledby="v360-e5">
+              <h3 id="v360-e5">Tras dos reaperturas</h3>
+              <div class="acciones"><button class="button button-secondary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Me vale</button><button class="button button-secondary" type="button" disabled aria-describedby="v360-limite">No me vale</button></div>
+              <p class="meta" id="v360-limite">Ya se ha renegociado dos veces: solo queda decir si te vale.</p>
+            </article>
+          </div>
+        </section>
+
+        <footer class="site-footer">
+          <p class="brand-mono">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-mono"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </p>
+          <p>Código abierto con licencia MIT. Funciona en tu ordenador, sin cuentas.</p>
+          <p><a href="inicio.html#desarrolladores">Para desarrolladores: la agent card</a></p>
+          <figure class="favicon">
+            <svg viewBox="0 0 32 32" role="img" aria-label="Favicon de quedada"><use href="#favicon"></use></svg>
+            <figcaption class="meta">Favicon</figcaption>
+          </figure>
+        </footer>
+      </div>
+    </section>
+
+    <section data-viewport="1280" style="max-width:1280px" aria-label="Vista a 1280 px">
+      <div class="page">
+        <header class="site-header">
+          <a class="brand" href="inicio.html" aria-label="quedada, inicio">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-simbolo"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </a>
+          <p class="meta">Sin cuenta: este enlace es tu voto.</p>
+        </header>
+
+        <div class="columna-aprobar">
+          <div class="cabecera-persona">
+            <svg class="avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-marcos"></use></svg>
+            <div>
+              <h1 id="v1280-titulo">Votas por Marcos</h1>
+              <p class="meta">Lucía y Dani ya han dicho que les vale. Falta tu voto para cerrar el sábado.</p>
+            </div>
+          </div>
+
+          <article class="billete" aria-labelledby="v1280-billete-t">
+            <div class="billete-cabeza">
+              <svg class="icon icon-plan" aria-hidden="true" focusable="false"><use href="#i-museo"></use></svg>
+              <div class="billete-titulo">
+                <h2 id="v1280-billete-t">Matadero, Madrid Río y vermú en Lavapiés</h2>
+                <p class="meta">Llegada en la ronda 4</p>
+              </div>
+              <p class="sello">Acuerdo</p>
+            </div>
+            <div class="billete-troquel" aria-hidden="true"></div>
+            <dl class="ficha billete-cuerpo cifra">
+              <div><dt>Qué</dt><dd>Exposición gratuita en Matadero, paseo por Madrid Río y vermú sentados en Lavapiés</dd></div>
+              <div><dt>Cuándo</dt><dd>Sábado 28 de noviembre, de 13:00 a 17:30</dd></div>
+              <div><dt>Dónde</dt><dd>Matadero Madrid, Paseo de la Chopera 14</dd></div>
+              <div><dt>Cuánto</dt><dd>14 € por persona <span class="meta">(orientativo, revisado el 20 nov 2026)</span></dd></div>
+              <div><dt>Cómo llegar</dt><dd>Metro línea 3 de Lavapiés a Legazpi, 4 paradas, y 5 minutos andando</dd></div>
+              <div><dt>Por qué</dt><dd>Es el plan que mejor le sienta al que menos le gusta: nota mínima 7/10.</dd></div>
+            </dl>
+            <p class="billete-pie"><a href="https://www.mataderomadrid.org">Web oficial de Matadero Madrid</a></p>
+          </article>
+
+          <section class="voto-propio" aria-labelledby="v1280-voto-t">
+            <h2 id="v1280-voto-t">¿Te vale?</h2>
+            <div class="acciones">
+              <button class="button button-primary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Me vale</button>
+              <button class="button button-secondary" type="button" aria-expanded="true" aria-controls="v1280-motivos">No me vale</button>
+            </div>
+            <form class="form-motivo" id="v1280-motivos" action="#" method="post" aria-labelledby="v1280-motivos-t">
+              <fieldset>
+                <legend id="v1280-motivos-t">¿Qué falla?</legend>
+                <div class="chips">
+                  <span class="chip chip-check"><input type="checkbox" id="v1280-m-caro" name="motivo" value="caro" checked><label for="v1280-m-caro">Es muy caro</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v1280-m-lejos" name="motivo" value="lejos"><label for="v1280-m-lejos">Me pilla lejos</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v1280-m-dia" name="motivo" value="dia"><label for="v1280-m-dia">Ese día u hora no puedo</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v1280-m-tipo" name="motivo" value="tipo"><label for="v1280-m-tipo">No me apetece ese tipo de plan</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v1280-m-movido" name="motivo" value="movido"><label for="v1280-m-movido">Demasiado movido</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v1280-m-tranquilo" name="motivo" value="tranquilo"><label for="v1280-m-tranquilo">Demasiado tranquilo</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v1280-m-otro" name="motivo" value="otro"><label for="v1280-m-otro">Otro motivo</label></span>
+                </div>
+              </fieldset>
+              <div class="field">
+                <label for="v1280-comentario">Comentario (opcional)</label>
+                <textarea id="v1280-comentario" name="comentario" rows="2" maxlength="140" aria-describedby="v1280-contador">Con 10 € llego.</textarea>
+                <p class="meta cifra" id="v1280-contador">15 de 140 caracteres</p>
+              </div>
+              <button class="button button-secondary" type="submit">Enviar «No me vale»</button>
+            </form>
+            <p class="meta cifra">Reaperturas: 0 de 2. Si no te vale, tu agente vuelve a la mesa con tu motivo.</p>
+          </section>
+        </div>
+
+        <section class="estados" aria-labelledby="v1280-estados-t">
+          <h2 id="v1280-estados-t">Aprobar cuando se renegocia, el enlace no vale o ya votaste</h2>
+          <div class="estados-rejilla">
+            <article class="estado-caja" aria-labelledby="v1280-e1">
+              <h3 id="v1280-e1">Se está renegociando</h3>
+              <p class="rotulo">Se está renegociando. Vuelve a abrir este enlace en un rato.</p>
+              <p class="meta">La mesa busca otro plan con tu motivo.</p>
+            </article>
+            <article class="estado-caja" aria-labelledby="v1280-e2">
+              <h3 id="v1280-e2">Enlace no válido</h3>
+              <svg class="billete-roto" viewBox="0 0 120 64" aria-hidden="true" focusable="false"><path d="M4 10 H54 L48 20 L56 30 L48 40 L56 50 L50 58 H4 Z"></path><path d="M64 6 H116 V54 H66 L60 44 L68 34 L60 24 L68 14 Z" transform="rotate(6 90 30)"></path></svg>
+              <p class="error-texto"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-cerrar"></use></svg> <span>Este enlace no vale: está caducado o mal copiado. Pide uno nuevo a quien organiza.</span></p>
+            </article>
+            <article class="estado-caja" aria-labelledby="v1280-e3">
+              <h3 id="v1280-e3">Ya votado</h3>
+              <p class="aviso"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> <span>Ya votaste esta versión del plan.</span></p>
+            </article>
+            <article class="estado-caja" aria-labelledby="v1280-e4">
+              <h3 id="v1280-e4">«No me vale» sin motivo</h3>
+              <form class="form-motivo" action="#" method="post" aria-labelledby="v1280-e4">
+                <fieldset aria-describedby="v1280-sin-motivo">
+                  <legend>¿Qué falla?</legend>
+                  <div class="chips">
+                    <span class="chip chip-check"><input type="checkbox" id="v1280-sm-caro" name="motivo" value="caro"><label for="v1280-sm-caro">Es muy caro</label></span>
+                    <span class="chip chip-check"><input type="checkbox" id="v1280-sm-lejos" name="motivo" value="lejos"><label for="v1280-sm-lejos">Me pilla lejos</label></span>
+                    <span class="chip chip-check"><input type="checkbox" id="v1280-sm-dia" name="motivo" value="dia"><label for="v1280-sm-dia">Ese día u hora no puedo</label></span>
+                    <span class="chip chip-check"><input type="checkbox" id="v1280-sm-otro" name="motivo" value="otro"><label for="v1280-sm-otro">Otro motivo</label></span>
+                  </div>
+                  <p class="error-texto" id="v1280-sin-motivo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> <span>Marca al menos un motivo.</span></p>
+                </fieldset>
+                <button class="button button-secondary" type="submit">Enviar «No me vale»</button>
+              </form>
+            </article>
+            <article class="estado-caja" aria-labelledby="v1280-e5">
+              <h3 id="v1280-e5">Tras dos reaperturas</h3>
+              <div class="acciones"><button class="button button-secondary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Me vale</button><button class="button button-secondary" type="button" disabled aria-describedby="v1280-limite">No me vale</button></div>
+              <p class="meta" id="v1280-limite">Ya se ha renegociado dos veces: solo queda decir si te vale.</p>
+            </article>
+          </div>
+        </section>
+
+        <footer class="site-footer">
+          <p class="brand-mono">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-mono"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </p>
+          <p>Código abierto con licencia MIT. Funciona en tu ordenador, sin cuentas.</p>
+          <p><a href="inicio.html#desarrolladores">Para desarrolladores: la agent card</a></p>
+          <figure class="favicon">
+            <svg viewBox="0 0 32 32" role="img" aria-label="Favicon de quedada"><use href="#favicon"></use></svg>
+            <figcaption class="meta">Favicon</figcaption>
+          </figure>
+        </footer>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
