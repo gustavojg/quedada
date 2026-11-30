@@ -99,6 +99,27 @@ describe('POST /api/quedadas', () => {
     const avisos = t.lineas.filter((l) => (JSON.parse(l) as { nivel?: string }).nivel === 'warn');
     expect(avisos.length).toBeGreaterThan(0);
     expect(t.lineas.join('\n')).not.toContain('secreto-corrupto');
+    const evs = eventosDesde(t.deps.db, id, 0);
+    const ultimo = evs.at(-1)!;
+    expect(ultimo.tipo).toBe('cierre');
+    expect(ultimo.payload).toEqual({ estado: 'cancelada', motivo: 'error_interno' });
+    expect(new Set(evs.map((e) => e.seq)).size).toBe(evs.length);
+    expect(JSON.stringify(evs)).not.toContain('secreto-corrupto');
+  });
+
+  it('si la negociación falla, el SSE abierto termina en cierre y no se cuelga', async () => {
+    const t = testApp();
+    t.deps.db.prepare("UPDATE meta SET value = 'secreto-corrupto' WHERE key = 'a2a_secret'").run();
+    t.deps.db.prepare("INSERT OR IGNORE INTO meta (key, value) VALUES ('a2a_secret', 'secreto-corrupto')").run();
+    const id = await crear(t);
+    const res = await t.app.request(`/api/quedadas/${id}/eventos`);
+    const lectura = leerSSE(res);
+    await esperarNegociacion(t.deps, id);
+    const evs = await lectura;
+    const ultimo = evs.at(-1)!;
+    expect(ultimo.event).toBe('cierre');
+    expect((JSON.parse(ultimo.data) as { payload: unknown }).payload).toEqual({ estado: 'cancelada', motivo: 'error_interno' });
+    expect(new Set(evs.map((e) => e.id)).size).toBe(evs.length);
   });
 });
 

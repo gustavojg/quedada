@@ -7,7 +7,7 @@ import type { Fetch } from '../a2a/cliente.js';
 import { cargarCatalogo } from '../contenido/cargar.js';
 import { crearLogger, type Logger } from '../log.js';
 import { proximosFines, sabadoPermitido } from '../motor/calendario.js';
-import { crearBus, type Bus } from '../moderador/bus.js';
+import { crearBus, emitir, type Bus } from '../moderador/bus.js';
 import { negociar } from '../moderador/negociacion.js';
 import {
   actualizarEstado,
@@ -79,7 +79,21 @@ function lanzar(deps: Deps, fetch: Fetch, catalogo: ReturnType<typeof cargarCata
       // Sin el error: podría llevar contenido de agentes o del secreto.
       log.warn('negociación interrumpida por un error interno; la quedada queda cancelada');
       try {
-        actualizarEstado(deps.db, id, { estado: 'cancelada', cerrada_el: deps.now().toISOString() });
+        const ahora = deps.now().toISOString();
+        actualizarEstado(deps.db, id, { estado: 'cancelada', cerrada_el: ahora });
+        // El contrato del SSE es que el flujo acaba en `cierre`: sin él, un cliente conectado esperaría siempre.
+        // El payload no lleva el error ni nada sensible.
+        const maxSeq = eventosDesde(deps.db, id, 0).at(-1)?.seq ?? 0;
+        emitir(deps.db, busDe(deps), {
+          quedada_id: id,
+          seq: maxSeq + 1,
+          tipo: 'cierre',
+          ronda: 0,
+          version_plan: q.version_plan,
+          agente_id: null,
+          payload: { estado: 'cancelada', motivo: 'error_interno' },
+          creado_el: ahora,
+        });
       } catch {
         log.warn('no se pudo marcar la quedada como cancelada');
       }
