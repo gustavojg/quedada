@@ -58,6 +58,10 @@ inyecta el arranque de staging con el commit desplegado.
 | `MAIL_FROM` | Remitente de los correos. | no |
 | `API_URL` | Solo para `pnpm dev`: adónde reenvía Next `/api` y `/health`. | no |
 | `LLM_PROVIDER` | Motor de los agentes; por defecto `scripted`, el único del MVP. `ollama` y `claude-cli` llegan después del MVP; cualquier otro valor arranca con `scripted` y avisa en el log. | no |
+| `MAX_RONDAS` | Rondas máximas de la negociación en la mesa: entero de 2 a 12; por defecto `6`. | no |
+| `TURNO_PAUSA_MS` | Pausa entre turnos de los agentes, en milisegundos; por defecto `400` (`0` en tests). | no |
+| `TURNO_TIMEOUT_MS` | Tiempo máximo que tiene un agente para responder en su turno, en milisegundos; por defecto `5000`. | no |
+| `MESA_APRUEBA` | `on` (por defecto) o `off`: con `on` y todos los agentes locales, la mesa muestra los botones de voto; con `off` solo los enlaces de aprobación. | no |
 | `SMTP_URL` | Servidor SMTP con credenciales, solo con `MAIL_TRANSPORT=smtp`. | sí (opcional) |
 
 ## Instalación inicial
