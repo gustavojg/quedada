@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { quedadaRapida, type Fetch } from '../lib/api';
+import type { Fetch } from '../lib/api';
 
 /**
  * Isla de la portada: «Quedada rápida» (POST /api/quedadas/rapida y a la mesa) y «Crear una quedada»
@@ -12,6 +12,8 @@ export const ERROR_RAPIDA = 'No hemos podido empezar la quedada. Prueba otra vez
 
 export async function empezarRapida(f?: Fetch): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
   try {
+    // import() diferido: el cliente de la API no entra en el JS de la portada (perf-budget.json).
+    const { quedadaRapida } = await import('../lib/api');
     const r = await quedadaRapida(f);
     return r.ok ? { ok: true, id: r.id } : { ok: false, error: ERROR_RAPIDA };
   } catch {
