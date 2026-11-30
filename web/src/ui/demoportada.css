@@ -38,12 +38,6 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* Mientras llega la línea de rondas, su sitio: el SVG (24 de alto) y la leyenda. */
-.sf-demo__rondas {
-  block-size: calc(var(--spacing-6) + var(--spacing-2) + var(--font-size-sm) * 1.5);
-  margin: 0;
-}
-
 /* Alto fijo con scroll propio: 448 px. */
 .sf-demo__hilo {
   block-size: 28rem;

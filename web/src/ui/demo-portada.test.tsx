@@ -4,7 +4,8 @@ import type { ReactElement } from 'react';
 import { prerender } from 'react-dom/static';
 import { describe, expect, it } from 'vitest';
 import type { DemoGrabada } from '../lib/replay';
-import { cargarLogica, DemoPortada } from './DemoPortada';
+import { DemoPortada } from './DemoPortada';
+import { cargarLogica } from './DemoViva';
 
 // vitest corre desde web/. Las composiciones van con React.lazy: prerender espera a que se resuelvan.
 const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8');
@@ -49,14 +50,22 @@ describe('DemoPortada', () => {
     expect(h).not.toContain('sf-burbuja--esqueleto');
   });
 
-  it('es una isla que carga el JSON de la demo con import() y cada componente de su ruta', () => {
+  it('la isla solo es la frontera: enlaza los estilos y carga DemoViva con React.lazy', () => {
     const src = read('src/ui/DemoPortada.tsx');
+    expect(src.trimStart()).toMatch(/^['"]use client['"]/);
+    expect(src).toContain("import './demoportada.css'");
+    expect(src).toMatch(/lazy\(\(\) => import\('\.\/DemoViva'\)/);
+    // Solo tipos de DemoViva en estático: si no, su código entraría en el JS de la portada.
+    expect(src).not.toMatch(/^import\s+\{[^}]*\}\s+from\s+['"]\.\/DemoViva['"]/m);
+  });
+
+  it('DemoViva carga el JSON de la demo con import() y cada componente de su ruta', () => {
+    const src = read('src/ui/DemoViva.tsx');
     expect(src.trimStart()).toMatch(/^['"]use client['"]/);
     expect(src).toMatch(/import\(\s*['"][./]+content\/demo\/ejemplo\.json['"]\s*\)/);
     expect(src).not.toMatch(/^import[^;]*from\s+['"][^'"]*ejemplo\.json['"]/m);
     expect(src).not.toMatch(/from\s+['"]@astryxdesign\/core['"]/);
     for (const m of ['./Hilo', './Marcador', './Billete']) expect(src).toContain(`import('${m}')`);
-    expect(src).toContain("import './demoportada.css'");
   });
 
   it('demoportada.css usa solo tokens y reserva el alto del hilo', () => {
