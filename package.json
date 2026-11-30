@@ -8,6 +8,7 @@
     "dev": "concurrently -k -n web,api -c blue,green \"pnpm --filter web dev\" \"PORT=3001 tsx watch src/server.ts\"",
     "build": "tsx scripts/build.ts && tsx scripts/postbuild.ts",
     "start": "tsx src/server.ts",
+    "local": "pnpm build && pnpm start",
     "typecheck": "tsc -p tsconfig.json && pnpm --filter web typecheck",
     "test": "vitest run && pnpm --filter web test",
     "test:licencias": "tsx scripts/licencias.ts",
