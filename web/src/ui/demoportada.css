@@ -1,0 +1,117 @@
+/*
+ * La mesa de ejemplo de la portada (src/ui/DemoPortada.tsx; docs/design/mockups/inicio.html, «.demo»). Se
+ * enlaza solo en la portada. El hilo tiene alto fijo y hace scroll dentro: lo que llega no mueve la página.
+ * Lleva copia de las piezas de src/app/mesa/mesa.css que se ven al cargar (hilo, burbuja, rótulo y línea de
+ * rondas): importar mesa.css entero traería a la portada la maquetación de la mesa (perf-budget.json). Lo
+ * demás llega con los chunks diferidos de hilo.css, marcador.css y billete.css. Solo tokens.
+ */
+.sf-demo {
+  display: grid;
+  gap: var(--spacing-3);
+  min-inline-size: 0;
+  padding: var(--spacing-4);
+  border: var(--sf-borde-fuerte) solid var(--color-text-primary);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+}
+.sf-demo__cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+}
+.sf-demo__cabeza h2 { margin: 0; }
+.sf-boton.sf-demo__otra {
+  min-block-size: calc(var(--spacing-4) * 2.75);
+  padding: var(--spacing-2) var(--spacing-3);
+  font-size: var(--font-size-sm);
+}
+.sf-demo__icono,
+.sf-icono {
+  flex: none;
+  inline-size: var(--sf-icono);
+  block-size: var(--sf-icono);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Mientras llega la línea de rondas, su sitio: el SVG (24 de alto) y la leyenda. */
+.sf-demo__rondas {
+  block-size: calc(var(--spacing-6) + var(--spacing-2) + var(--font-size-sm) * 1.5);
+  margin: 0;
+}
+
+/* Alto fijo con scroll propio: 448 px. */
+.sf-demo__hilo {
+  block-size: 28rem;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  display: grid;
+  align-content: start;
+  gap: var(--spacing-6);
+}
+.sf-demo .sf-burbuja__cuerpo { background: var(--color-background-muted); }
+.sf-demo__carga .sf-burbuja--esqueleto:nth-of-type(1) { --sf-agente-color: var(--color-agente-lucia); }
+.sf-demo__carga .sf-burbuja--esqueleto:nth-of-type(2) { --sf-agente-color: var(--color-agente-marcos); }
+.sf-demo__carga .sf-burbuja--esqueleto:nth-of-type(3) { --sf-agente-color: var(--color-agente-dani); }
+
+/* Copia de src/app/mesa/mesa.css. */
+.sf-hilo { display: flow-root; }
+.sf-hilo > * { margin-block: var(--spacing-3); }
+.sf-hilo > .sf-rotulo { margin-block: var(--spacing-6); }
+.sf-hilo > :first-child { margin-block-start: 0; }
+.sf-hilo > :last-child { margin-block-end: 0; }
+.sf-burbuja {
+  display: grid;
+  grid-template-columns: var(--sf-avatar) minmax(0, 1fr);
+  gap: var(--spacing-3);
+  align-items: start;
+}
+.sf-burbuja__cuerpo {
+  display: grid;
+  gap: var(--spacing-2);
+  min-inline-size: 0;
+  padding: var(--spacing-3) var(--spacing-4);
+  border: var(--border-width) solid var(--color-border);
+  border-inline-start: var(--sf-franja) solid var(--sf-agente-color, var(--color-border));
+  border-radius: var(--radius-element);
+}
+.sf-rotulo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-element);
+  background: var(--color-background-muted);
+  font-family: var(--font-family-code);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+.sf-rotulo--ronda::before,
+.sf-rotulo--ronda::after {
+  content: "";
+  flex: 1 1 var(--spacing-6);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+.sf-rondas {
+  display: grid;
+  gap: var(--spacing-2);
+  margin: 0;
+}
+.sf-linea-rondas {
+  display: block;
+  inline-size: min(100%, calc(var(--spacing-12) * 6.5));
+  block-size: auto;
+}
+.sf-linea--hecha { fill: none; stroke: var(--color-text-primary); stroke-width: 4; }
+.sf-linea--pendiente { fill: none; stroke: var(--color-border); stroke-width: 2; stroke-dasharray: 4 6; }
+.sf-estacion--hecha { fill: var(--color-text-primary); }
+.sf-estacion--actual { fill: var(--color-accent); stroke: var(--color-text-primary); stroke-width: 2; }
+.sf-estacion--libre,
+.sf-destino { fill: var(--color-background-surface); stroke: var(--color-border); stroke-width: 2; }
+.sf-destino--llegado { fill: var(--color-accent); stroke: var(--color-text-primary); }
