@@ -57,6 +57,19 @@ describe('portada', () => {
     expect(hides(toggleDefault?.body ?? ''), '.sf-nav__toggle sin [data-js] lleva display: none').toBe(true);
   });
 
+  it('trae «Quedada rápida» y «Crear una quedada», en ese orden', () => {
+    expect(html).toMatch(/<button[^>]*>Quedada rápida<\/button>/);
+    expect(html).toMatch(/<a[^>]*href="\/nueva\/"[^>]*>Crear una quedada<\/a>/);
+    expect(html.indexOf('Quedada rápida')).toBeLessThan(html.indexOf('Crear una quedada'));
+  });
+
+  it('page.tsx es de servidor y solo importa la isla', () => {
+    const src = readFileSync(join(process.cwd(), 'src/app/page.tsx'), 'utf8');
+    expect(src.trimStart()).not.toMatch(/^['"]use client['"]/);
+    expect(src).toContain("from './BotonesPortada'");
+    expect(src).not.toMatch(/NavDiferido|AstryxMarco/);
+  });
+
   it('no lleva estilos sueltos', () => {
     expect(html).not.toContain('<style');
     expect(html).not.toContain('style="');
