@@ -1,5 +1,5 @@
 import { randomBytes, randomInt } from 'node:crypto';
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { streamSSE } from 'hono/streaming';
 import { z } from 'zod';
 import type { Deps } from '../app.js';
@@ -9,6 +9,16 @@ import { crearLogger, type Logger } from '../log.js';
 import { proximosFines, sabadoPermitido } from '../motor/calendario.js';
 import { crearBus, emitir, type Bus } from '../moderador/bus.js';
 import { negociar } from '../moderador/negociacion.js';
+import {
+  CuerpoVoto,
+  ErrorAprobacion,
+  erroresZod,
+  generarEnlaces,
+  semillaDeVersion,
+  votar,
+  votosVigentes,
+  type PeticionVoto,
+} from '../quedadas/aprobacion.js';
 import {
   actualizarEstado,
   crearQuedada,
@@ -53,8 +63,18 @@ export function esperarNegociacion(deps: Deps, id: string): Promise<void> {
   return enCurso.get(deps)?.get(id) ?? Promise.resolve();
 }
 
-/** Lanza `negociar` sin esperar. Si rechaza: aviso sin datos sensibles y la quedada queda `cancelada`. */
-function lanzar(deps: Deps, fetch: Fetch, catalogo: ReturnType<typeof cargarCatalogo>, id: string): Promise<void> {
+/**
+ * Lanza `negociar` sin esperar. Si rechaza: aviso sin datos sensibles y la quedada queda `cancelada`.
+ * `semilla` sustituye a la de la quedada (reapertura) y no se guarda; sin ella, en una versión > 0 se usa
+ * `semillaDeVersion`, la misma que da `votar`, para que la reanudación reproduzca la renegociación.
+ */
+export function lanzarNegociacion(
+  deps: Deps,
+  fetch: Fetch,
+  catalogo: ReturnType<typeof cargarCatalogo>,
+  id: string,
+  semilla?: number,
+): Promise<void> {
   const q = leerQuedada(deps.db, id);
   if (!q) return Promise.resolve();
   const log = logDe(deps);
@@ -71,7 +91,7 @@ function lanzar(deps: Deps, fetch: Fetch, catalogo: ReturnType<typeof cargarCata
     now: deps.now,
     log,
     quedadaId: id,
-    semilla: q.semilla,
+    semilla: semilla ?? semillaDeVersion(q.semilla, q.version_plan),
     version: q.version_plan,
   })
     .then(() => undefined)
@@ -116,10 +136,51 @@ export async function reanudarNegociaciones(deps: Deps, fetch: Fetch): Promise<v
   if (ids.length === 0) return;
   const catalogo = cargarCatalogo(deps.catalogoDir);
   logDe(deps).info(`reanudando ${ids.length} negociación(es) pendiente(s)`);
-  await Promise.all(ids.map((id) => lanzar(deps, fetch, catalogo, id)));
+  await Promise.all(ids.map((id) => lanzarNegociacion(deps, fetch, catalogo, id)));
 }
 
 type ErrorCampo = { campo: string; motivo: string };
+
+/**
+ * Vota y, si el «no» reabre, lanza la renegociación con la semilla de reapertura. Respuesta común al enlace
+ * (`/api/aprobar/:id/voto`) y a la mesa (`/api/quedadas/:id/votos`): `{estado, reabre}`, o el error de
+ * `votar` con su código (404, 409 o 422 `{campo, motivo}[]`).
+ */
+export function responderVoto(
+  c: Context,
+  deps: Deps,
+  fetch: Fetch,
+  catalogo: ReturnType<typeof cargarCatalogo>,
+  v: PeticionVoto,
+): Response {
+  try {
+    const r = votar(deps.db, { now: deps.now, bus: busDe(deps), catalogo }, v);
+    if (r.reabre) {
+      void lanzarNegociacion(deps, fetch, catalogo, v.quedadaId, r.semilla);
+      return c.json({ estado: 'negociando', reabre: true });
+    }
+    return c.json({ estado: r.estado, reabre: false });
+  } catch (e) {
+    if (!(e instanceof ErrorAprobacion)) throw e;
+    if (e.status === 422) return c.json(e.errores ?? [], 422);
+    return c.json({ error: e.message }, e.status);
+  }
+}
+
+/** Lee el cuerpo JSON y lo valida con `esquema`; si no vale, trae la respuesta 422 `{campo, motivo}[]`. */
+export async function leerCuerpo<T extends z.ZodType>(c: Context, esquema: T): Promise<{ ok: true; datos: z.infer<T> } | { ok: false; res: Response }> {
+  let cuerpo: unknown;
+  try {
+    cuerpo = await c.req.json();
+  } catch {
+    return { ok: false, res: c.json([{ campo: '(cuerpo)', motivo: 'JSON no válido' }] satisfies ErrorCampo[], 422) };
+  }
+  const r = esquema.safeParse(cuerpo);
+  if (!r.success) return { ok: false, res: c.json(erroresZod(r.error), 422) };
+  return { ok: true, datos: r.data };
+}
+
+const VotoMesa = CuerpoVoto.extend({ agente_id: z.string({ error: 'agente obligatorio' }).min(1, 'agente obligatorio').max(64) });
 
 const Crear = z.object({
   agentes: z
@@ -148,7 +209,7 @@ export function quedadasRoutes(deps: Deps, fetch: Fetch): Hono {
       now: deps.now(),
       participantes: [...agentes],
     });
-    void lanzar(deps, fetch, catalogo, id);
+    void lanzarNegociacion(deps, fetch, catalogo, id);
     return id;
   }
 
@@ -194,6 +255,8 @@ export function quedadasRoutes(deps: Deps, fetch: Fetch): Hono {
       max_rondas: q.max_rondas,
       plan_final: q.plan_final,
       puede_votar_en_mesa: deps.config.mesaAprueba && participantes.every((p) => p.local),
+      // Solo quién y qué en la versión vigente: sin motivos, comentarios ni tokens.
+      votos: votosVigentes(deps.db, q.id),
       participantes: participantes.map((p) => ({
         agente_id: p.agente_id,
         nombre: p.persona.personalidad.nombre,
@@ -204,6 +267,29 @@ export function quedadasRoutes(deps: Deps, fetch: Fetch): Hono {
         temporales: p.temporales,
       })),
     });
+  });
+
+  // Enlaces de aprobación (ADR 0004): salen solo en esta respuesta; volver a pedirlos invalida los anteriores.
+  app.post('/:id/enlaces', (c) => {
+    c.header('Cache-Control', 'no-store');
+    try {
+      return c.json({ enlaces: generarEnlaces(deps.db, deps, c.req.param('id')) });
+    } catch (e) {
+      if (!(e instanceof ErrorAprobacion)) throw e;
+      return c.json({ error: e.status === 404 ? 'not_found' : e.message }, e.status === 404 ? 404 : 409);
+    }
+  });
+
+  // Votar desde la mesa, sin token: solo si todos los participantes son locales y MESA_APRUEBA ≠ off.
+  app.post('/:id/votos', async (c) => {
+    const id = c.req.param('id');
+    if (!leerQuedada(deps.db, id)) return c.json({ error: 'not_found' }, 404);
+    if (!deps.config.mesaAprueba || !listarParticipantes(deps.db, id).every((p) => p.local))
+      return c.json({ error: 'No se puede votar desde la mesa en esta quedada' }, 403);
+    const r = await leerCuerpo(c, VotoMesa);
+    if (!r.ok) return r.res;
+    const { agente_id, decision, motivos, comentario } = r.datos;
+    return responderVoto(c, deps, fetch, catalogo, { quedadaId: id, agenteId: agente_id, decision, motivos, comentario, via: 'mesa' });
   });
 
   app.get('/:id/eventos', (c) => {

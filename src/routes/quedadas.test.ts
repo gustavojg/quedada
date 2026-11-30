@@ -333,3 +333,97 @@ describe('avisos de configuración por el logger', () => {
     expect(t.lineas.some((l) => l.includes('warn') && l.includes('ollama'))).toBe(true);
   });
 });
+
+type Enlace = { agente_id: string; nombre: string; url: string };
+
+/** Quedada creada por la API y ya en esperando_aprobaciones, con ayudantes para enlaces y votos de mesa. */
+async function lista(over: Parameters<typeof testApp>[0] = {}, agentes = ['lucia', 'marcos', 'dani']) {
+  const t = testApp(over);
+  const id = await crear(t, { agentes, sabado: '2026-01-03' });
+  await esperarNegociacion(t.deps, id);
+  expect(leerQuedada(t.deps.db, id)!.estado).toBe('esperando_aprobaciones');
+  const votoMesa = (body: unknown) => t.app.request(`/api/quedadas/${id}/votos`, json(body));
+  const enlaces = async () => {
+    const res = await t.app.request(`/api/quedadas/${id}/enlaces`, { method: 'POST' });
+    return { res, enlaces: res.status === 200 ? ((await res.json()) as { enlaces: Enlace[] }).enlaces : [] };
+  };
+  return { t, id, votoMesa, enlaces };
+}
+const tk = (e: Enlace) => new URL(e.url).hash.slice(3);
+const verAprobar = (t: ReturnType<typeof testApp>, id: string, token: string) =>
+  t.app.request(`/api/aprobar/${id}`, { headers: { Authorization: `Bearer ${token}` } });
+
+describe('enlaces y votos desde la mesa', () => {
+  it('POST /enlaces devuelve los enlaces una sola vez y regenerar invalida los anteriores', async () => {
+    const { t, id, enlaces } = await lista();
+    const a = await enlaces();
+    expect(a.res.headers.get('cache-control')).toBe('no-store');
+    expect(a.enlaces.map((e) => e.agente_id)).toEqual(['lucia', 'marcos', 'dani']);
+    expect(a.enlaces[0]!.url).toMatch(new RegExp(`^http://127\\.0\\.0\\.1:3000/aprobar/${id}#t=[A-Za-z0-9_-]{43}$`));
+    expect((await verAprobar(t, id, tk(a.enlaces[0]!))).status).toBe(200);
+    // Nada de los enlaces vuelve a salir por GET ni por eventos.
+    const get = await (await t.app.request(`/api/quedadas/${id}`)).text();
+    const evs = JSON.stringify(eventosDesde(t.deps.db, id, 0));
+    for (const e of a.enlaces) for (const txt of [get, evs]) expect(txt).not.toContain(tk(e));
+    const b = await enlaces();
+    expect((await verAprobar(t, id, tk(a.enlaces[0]!))).status).toBe(401);
+    expect((await verAprobar(t, id, tk(b.enlaces[0]!))).status).toBe(200);
+  });
+
+  it('POST /enlaces da 409 si la quedada está cerrada y 404 si no existe', async () => {
+    const { t, id, enlaces } = await lista();
+    t.deps.db.prepare(`UPDATE quedada SET estado = 'sin_acuerdo' WHERE id = ?`).run(id);
+    expect((await enlaces()).res.status).toBe(409);
+    expect((await t.app.request('/api/quedadas/no-existe/enlaces', { method: 'POST' })).status).toBe(404);
+  });
+
+  it('POST /votos con MESA_APRUEBA=off da 403', async () => {
+    const { votoMesa } = await lista({ config: { mesaAprueba: false } });
+    expect((await votoMesa({ agente_id: 'lucia', decision: 'si' })).status).toBe(403);
+  });
+
+  it('POST /votos con un participante no local da 403', async () => {
+    const { t, id, votoMesa } = await lista();
+    t.deps.db.prepare(`UPDATE participante SET local = 0 WHERE quedada_id = ? AND agente_id = 'dani'`).run(id);
+    expect((await votoMesa({ agente_id: 'lucia', decision: 'si' })).status).toBe(403);
+  });
+
+  it('POST /votos con todo local funciona con las mismas reglas y cierra', async () => {
+    const { t, id, votoMesa, enlaces } = await lista();
+    const { enlaces: es } = await enlaces();
+    expect((await votoMesa({ agente_id: 'lucia', decision: 'no' })).status).toBe(422);
+    expect((await votoMesa({ agente_id: 'ana', decision: 'si' })).status).toBe(422);
+    expect((await votoMesa({ decision: 'si' })).status).toBe(422);
+    expect((await votoMesa({ agente_id: 'lucia', decision: 'si', comentario: 'solo-para-mi' })).status).toBe(200);
+    expect((await votoMesa({ agente_id: 'lucia', decision: 'si' })).status).toBe(409);
+    const get = (await (await t.app.request(`/api/quedadas/${id}`)).json()) as { votos: unknown[] };
+    expect(get.votos).toEqual([{ agente_id: 'lucia', decision: 'si' }]);
+    expect(JSON.stringify(get)).not.toContain('solo-para-mi');
+    expect((await votoMesa({ agente_id: 'marcos', decision: 'si' })).status).toBe(200);
+    const res = await votoMesa({ agente_id: 'dani', decision: 'si' });
+    expect(await res.json()).toEqual({ estado: 'aprobada', reabre: false });
+    expect(leerQuedada(t.deps.db, id)).toMatchObject({ estado: 'aprobada', cerrada_el: '2026-01-01T10:00:00.000Z' });
+    expect(t.deps.db.prepare('SELECT DISTINCT via FROM voto WHERE quedada_id = ?').all(id)).toEqual([{ via: 'mesa' }]);
+    expect((await verAprobar(t, id, tk(es[0]!))).status).toBe(401);
+    expect((await votoMesa({ agente_id: 'dani', decision: 'si' })).status).toBe(409);
+  });
+
+  it('POST /votos «no» reabre la negociación con la semilla de reapertura, sin guardarla', async () => {
+    const { t, id, votoMesa } = await lista();
+    const q0 = leerQuedada(t.deps.db, id)!;
+    const res = await votoMesa({ agente_id: 'marcos', decision: 'no', motivos: ['otro'] });
+    expect(await res.json()).toEqual({ estado: 'negociando', reabre: true });
+    await esperarNegociacion(t.deps, id);
+    const q1 = leerQuedada(t.deps.db, id)!;
+    expect(q1).toMatchObject({ version_plan: 2, reaperturas: 1, semilla: q0.semilla });
+    expect(eventosDesde(t.deps.db, id, 0).filter((e) => e.version_plan === 1 && e.tipo === 'agente').length).toBeGreaterThan(0);
+  });
+
+  it('GET /:id trae votos de la versión vigente y ningún campo con «token»', async () => {
+    const { t, id, enlaces } = await lista();
+    await enlaces();
+    const cuerpo = (await (await t.app.request(`/api/quedadas/${id}`)).json()) as { votos: unknown[] };
+    expect(cuerpo.votos).toEqual([]);
+    expect(JSON.stringify(cuerpo).toLowerCase()).not.toContain('token');
+  });
+});

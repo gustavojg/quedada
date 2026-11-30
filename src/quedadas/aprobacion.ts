@@ -1,5 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
+import { z } from 'zod';
 import type { Plan } from '../contenido/esquemas.js';
 import { emitir, type Bus } from '../moderador/bus.js';
 import { contextoDeRechazo, MOTIVOS, temporalesDeRechazo, type MotivoRechazo, type PlanRechazado } from '../motor/rechazo.js';
@@ -36,6 +37,28 @@ export const MAX_COMENTARIO = 140;
 const ESTADOS_CON_ENLACE: readonly EstadoQuedada[] = ['negociando', 'esperando_aprobaciones'];
 
 export type ErrorCampo = { campo: string; motivo: string };
+
+/**
+ * Semilla de la renegociación de `version` (> 0): `semilla + version`, dentro del rango del Turno A2A
+ * (0..0xffffffff). No se guarda: la reanudación tras un reinicio la vuelve a calcular igual.
+ */
+export const semillaDeVersion = (semilla: number, version: number): number => (version > 0 ? (semilla + version) % 0x1_0000_0000 : semilla);
+
+/** Cuerpo de un voto (enlace y mesa). Las reglas de negocio (motivos con «no», duplicados…) las aplica `votar`. */
+export const CuerpoVoto = z.object({
+  decision: z.enum(['si', 'no'], { error: '«si» o «no»' }),
+  motivos: z.array(z.enum(MOTIVOS, { error: `motivo desconocido; valen: ${MOTIVOS.join(', ')}` })).max(MOTIVOS.length).optional(),
+  // Caracteres como los cuenta SQLite (`length`), no unidades UTF-16: un emoji cuenta uno.
+  comentario: z
+    .string()
+    .refine((s) => [...s].length <= MAX_COMENTARIO, `máximo ${MAX_COMENTARIO} caracteres`)
+    .nullable()
+    .optional(),
+});
+
+/** Errores de zod como `{campo, motivo}[]`. */
+export const erroresZod = (e: z.ZodError): ErrorCampo[] =>
+  e.issues.map((i) => ({ campo: String(i.path[0] ?? '(cuerpo)'), motivo: i.message }));
 
 /** Error de dominio con su código HTTP; `errores` solo en los 422. */
 export class ErrorAprobacion extends Error {
@@ -189,8 +212,7 @@ export function votar(db: DatabaseSync, deps: Pick<DepsAprobacion, 'now' | 'bus'
       const reaperturas = q.reaperturas + 1;
       actualizarEstado(db, q.id, { estado: 'negociando', reaperturas, plan_final: null, motivo_cierre: null, cerrada_el: null });
       evento('reapertura', { reaperturas, motivos }, v.agenteId);
-      // Semilla de la renegociación: dentro del rango del Turno A2A (0..0xffffffff).
-      resultado = { reabre: true, semilla: (q.semilla + version) % 0x1_0000_0000 };
+      resultado = { reabre: true, semilla: semillaDeVersion(q.semilla, version) };
     } else {
       const sies = leerVotos(db, q.id, version).filter((x) => x.decision === 'si').length;
       if (sies === participantes.length) {
