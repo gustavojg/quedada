@@ -97,6 +97,31 @@ export async function listarAgentes(f: Fetch = porDefecto): Promise<AgenteResume
   return (await json<{ agentes: AgenteResumen[] }>(await f('/api/agentes'))).agentes;
 }
 
+// --- Historial (GET /api/quedadas) ---
+
+export type EstadoQuedada = 'negociando' | 'esperando_aprobaciones' | 'aprobada' | 'sin_acuerdo' | 'cancelada';
+
+/** Una quedada del historial. «Pendiente» en la UI es `negociando` o `esperando_aprobaciones`. */
+export interface FilaHistorial {
+  id: string;
+  sabado: string;
+  estado: EstadoQuedada;
+  motivo_cierre: string | null;
+  rapida: boolean;
+  creada_el: string;
+  max_rondas: number;
+  rondas: number;
+  participantes: { agente_id: string; nombre: string; avatar: string; color: string; orden: number }[];
+  plan: Pick<PlanFinal, 'nombre' | 'dia' | 'fecha' | 'hora_inicio' | 'coste_pp' | 'zona' | 'motivo'> | null;
+}
+
+/** Todas las quedadas, la más reciente primero ([] si no hay). Lanza si la respuesta no es 200. */
+export async function listarQuedadas(f: Fetch = porDefecto): Promise<FilaHistorial[]> {
+  const res = await f('/api/quedadas');
+  if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
+  return (await res.json()) as FilaHistorial[];
+}
+
 // --- Agentes (src/routes/agentes.ts) ---
 
 /** Persona de ejemplo para el paso 1 de «Crear agente» (GET /api/plantillas). */

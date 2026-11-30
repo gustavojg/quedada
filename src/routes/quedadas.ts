@@ -28,6 +28,7 @@ import {
   eventosDesde,
   leerQuedada,
   listarParticipantes,
+  listarQuedadas,
   quedadasEnEstado,
   type Evento,
 } from '../quedadas/repo.js';
@@ -246,6 +247,9 @@ export function quedadasRoutes(deps: Deps, fetch: Fetch): Hono {
 
   // Antes de /:id: los 4 próximos sábados para elegir en «Nueva quedada».
   app.get('/fines', (c) => c.json({ fines: proximosFines(deps.now()) }));
+
+  // Antes de /:id: el historial (sin persona, tokens ni comentarios de votos).
+  app.get('/', (c) => c.json(listarQuedadas(deps.db)));
 
   app.get('/:id', (c) => {
     const q = leerQuedada(deps.db, c.req.param('id'));
