@@ -329,3 +329,22 @@
   outline: var(--spacing-0-5) solid var(--color-accent);
   outline-offset: var(--spacing-0-5);
 }
+
+.sf-portada-botones {
+  display: grid;
+  gap: var(--spacing-3);
+  justify-items: start;
+}
+.sf-portada-botones__rapida {
+  display: grid;
+  gap: var(--spacing-2);
+  justify-items: start;
+}
+.sf-portada-botones__rapida p { margin: 0; }
+@media (min-width: 40rem) {
+  .sf-portada-botones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+  }
+}
