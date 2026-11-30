@@ -1,15 +1,20 @@
 'use client';
 
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { borrarAgente, listarAgentes, restaurarAgente, type AgenteResumen } from '../../lib/api';
-import { DialogoBorrar, TarjetaPersona } from '../../ui/TarjetaPersona';
+import type { AgenteResumen } from '../../lib/api';
 import './agentes.css';
 
-// Mismo patrón que src/app/nueva/NuevaIsla.tsx (perf-budget.json): Heading, Text y el avatar con React.lazy;
-// el HTML del build los pinta y la hidratación lo conserva hasta que llega su chunk.
+// La ruta solo carga el estado de la isla y los esqueletos (perf-budget.json, como src/app/nueva/NuevaIsla.tsx):
+// Heading, Text y el avatar van con React.lazy; la tarjeta, el vacío y el diálogo (src/ui/TarjetaPersona.tsx,
+// con su CSS) llegan con lazy cuando hay datos, y el cliente de la API con import(), como en
+// src/app/BotonesPortada.tsx.
 const Heading = lazy(() => import('@astryxdesign/core/Heading').then((m) => ({ default: m.Heading })));
 const Text = lazy(() => import('@astryxdesign/core/Text').then((m) => ({ default: m.Text })));
 const AvatarPersona = lazy(() => import('../../ui/Hilo').then((m) => ({ default: m.AvatarPersona })));
+const TarjetaPersona = lazy(() => import('../../ui/TarjetaPersona').then((m) => ({ default: m.TarjetaPersona })));
+const VacioPropios = lazy(() => import('../../ui/TarjetaPersona').then((m) => ({ default: m.VacioPropios })));
+const DialogoBorrar = lazy(() => import('../../ui/TarjetaPersona').then((m) => ({ default: m.DialogoBorrar })));
+const api = () => import('../../lib/api');
 
 /**
  * Isla de «Mis agentes» (docs/design/screens.yaml de main, revisión 28b2787b0f6201b67f62390efc844413524a3540,
@@ -20,22 +25,23 @@ const AvatarPersona = lazy(() => import('../../ui/Hilo').then((m) => ({ default:
  *   - error: «No hemos podido cargar tus agentes.» con «Reintentar»;
  *   - permissions: edita todos, restaura los de ejemplo y borra solo los propios;
  *   - keyboard: Tab por cada tarjeta y sus acciones; el <dialog> de borrar atrapa el foco y Esc lo cierra.
- * Lo que pasa (restaurado, borrado, fallo) se anuncia en una región viva.
+ * Lo que pasa (restaurado, borrado, fallo) se anuncia en una región viva. Guías de Modern Web Guidance:
+ * `dialog` (modal nativo con showModal()) y `performance` (carga diferida de lo que no se ve al cargar).
  */
 
 type Carga = { tipo: 'cargando' } | { tipo: 'error' } | { tipo: 'lista'; agentes: AgenteResumen[] };
 
-/** Ilustración del vacío: el velador visto desde arriba con dos sillas ocupadas y una libre (SVG propio). */
-function MesaSillaLibre() {
-  return (
-    <svg className="sf-mesa-vacia" viewBox="0 0 120 96" aria-hidden="true" focusable="false">
-      <circle className="sf-mesa-vacia__silla" cx="24" cy="30" r="12" />
-      <circle className="sf-mesa-vacia__silla" cx="96" cy="30" r="12" />
-      <circle className="sf-mesa-vacia__silla sf-mesa-vacia__silla--libre" cx="60" cy="82" r="12" />
-      <circle className="sf-mesa-vacia__velador" cx="60" cy="44" r="26" />
-    </svg>
-  );
-}
+const esqueletos = (
+  <ul className="sf-agentes__rejilla" aria-busy="true" aria-label="Cargando agentes">
+    {[0, 1, 2, 3].map((i) => (
+      <li key={i} className="sf-persona--esqueleto" aria-hidden="true">
+        <span className="sf-esqueleto sf-esqueleto--avatar" />
+        <span className="sf-esqueleto sf-esqueleto--linea" />
+        <span className="sf-esqueleto sf-esqueleto--linea sf-esqueleto--corta" />
+      </li>
+    ))}
+  </ul>
+);
 
 export function AgentesIsla() {
   const [carga, setCarga] = useState<Carga>({ tipo: 'cargando' });
@@ -46,7 +52,8 @@ export function AgentesIsla() {
 
   const cargar = useCallback((inicial = true) => {
     if (inicial) setCarga({ tipo: 'cargando' });
-    return listarAgentes()
+    return api()
+      .then((m) => m.listarAgentes())
       .then((agentes) => setCarga({ tipo: 'lista', agentes }))
       .catch(() => setCarga({ tipo: 'error' }));
   }, []);
@@ -57,7 +64,7 @@ export function AgentesIsla() {
   async function restaurar(a: AgenteResumen) {
     setOcupado(a.id);
     try {
-      const r = await restaurarAgente(a.id);
+      const r = await (await api()).restaurarAgente(a.id);
       setAviso(r.ok ? `Restaurado: ${r.agente.personalidad.nombre} vuelve a su versión original.` : 'Este agente ya no se puede restaurar.');
       await cargar(false);
     } catch {
@@ -72,7 +79,7 @@ export function AgentesIsla() {
     if (!confirmado || !a) return;
     setOcupado(a.id);
     try {
-      const r = await borrarAgente(a.id);
+      const r = await (await api()).borrarAgente(a.id);
       setAviso(r.ok || r.motivo === 'no_existe' ? `Borrado: ${a.nombre}. Las quedadas pasadas no cambian.` : 'Los agentes de ejemplo no se borran: puedes restaurarlos.');
       await cargar(false);
       // Su tarjeta ya no está: el foco pasa a «Crear agente», arriba.
@@ -82,8 +89,6 @@ export function AgentesIsla() {
     }
     setOcupado(null);
   }
-
-  const propios = carga.tipo === 'lista' ? carga.agentes.filter((a) => a.origen === 'propio').length : 0;
 
   return (
     <Suspense>
@@ -102,15 +107,7 @@ export function AgentesIsla() {
         </p>
 
         {carga.tipo === 'cargando' ? (
-          <ul className="sf-agentes__rejilla" aria-busy="true" aria-label="Cargando agentes">
-            {[0, 1, 2, 3].map((i) => (
-              <li key={i} className="sf-persona sf-persona--esqueleto" aria-hidden="true">
-                <span className="sf-esqueleto sf-esqueleto--avatar" />
-                <span className="sf-esqueleto sf-esqueleto--linea" />
-                <span className="sf-esqueleto sf-esqueleto--linea sf-esqueleto--corta" />
-              </li>
-            ))}
-          </ul>
+          esqueletos
         ) : carga.tipo === 'error' ? (
           <div className="sf-aviso" role="alert">
             <Text as="p">No hemos podido cargar tus agentes.</Text>
@@ -119,16 +116,10 @@ export function AgentesIsla() {
             </button>
           </div>
         ) : (
-          <>
-            {propios === 0 ? (
-              <div className="sf-vacio sf-agentes__vacio">
-                <MesaSillaLibre />
-                <Text as="p">Aún no tienes agente propio. Copia a uno de estos y cambia 3 cosas.</Text>
-                <a className="sf-enlace-boton" href="/agentes/nuevo/">
-                  Crear agente
-                </a>
-              </div>
-            ) : null}
+          <Suspense fallback={esqueletos}>
+            {carga.agentes.some((a) => a.origen === 'propio') ? null : (
+              <VacioPropios texto={<Text as="p">Aún no tienes agente propio. Copia a uno de estos y cambia 3 cosas.</Text>} />
+            )}
             <ul className="sf-agentes__rejilla">
               {carga.agentes.map((a) => (
                 <li key={a.id}>
@@ -146,9 +137,9 @@ export function AgentesIsla() {
                 </li>
               ))}
             </ul>
-          </>
+            <DialogoBorrar nombre={aBorrar?.nombre ?? null} onCerrar={(c) => void cerrarDialogo(c)} />
+          </Suspense>
         )}
-        <DialogoBorrar nombre={aBorrar?.nombre ?? null} onCerrar={(c) => void cerrarDialogo(c)} />
       </section>
     </Suspense>
   );

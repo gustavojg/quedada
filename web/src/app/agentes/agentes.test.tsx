@@ -11,8 +11,9 @@ import { TarjetaPersona } from '../../ui/TarjetaPersona';
 // vitest corre desde web/.
 const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8');
 const html = async (el: ReactNode) => new Response((await prerender(el as ReactElement)).prelude).text();
-const bajoFrame = async (ruta: string) => {
-  const { default: Page } = (await import(`./${ruta}page.tsx`)) as { default: () => ReactElement };
+const PAGINAS = { '': () => import('./page'), 'nuevo/': () => import('./nuevo/page'), 'editar/': () => import('./editar/page') };
+const bajoFrame = async (ruta: keyof typeof PAGINAS) => {
+  const { default: Page } = (await PAGINAS[ruta]()) as { default: () => ReactElement };
   return html(createElement(Frame, { brand: APP_NAME, nav: NAV, children: createElement(Page) }));
 };
 
@@ -83,5 +84,41 @@ describe('página /agentes/', () => {
     expect(h).toMatch(/<form[^>]*method="dialog"/);
     expect(botones(h)).toEqual(['Cancelar', 'Borrar']);
     expect(h).not.toMatch(/role="dialog"|aria-modal/);
+  });
+});
+
+describe('páginas /agentes/nuevo/ y /agentes/editar/', () => {
+  it('/agentes/nuevo/ es de servidor y arranca con <h1> «Crear agente» y 5 tarjetas esqueleto', async () => {
+    expect(read('src/app/agentes/nuevo/page.tsx')).not.toMatch(/^\s*['"]use client['"]/);
+    const { metadata } = (await import('./nuevo/page')) as { metadata: { title: string } };
+    expect(metadata.title).toBe(`Crear agente · ${APP_NAME}`);
+    const h = await bajoFrame('nuevo/');
+    expect(h).toMatch(/<main[^>]*id="contenido"/);
+    expect(h).toMatch(/<h1[^>]*>(?:(?!<\/h1>).)*Crear agente/s);
+    expect(h.match(/sf-plantilla--esqueleto/g)).toHaveLength(5);
+    expect(h).toMatch(/aria-busy="true"/);
+    expect(h).toContain('Continuar');
+    expect(h).not.toContain('style=');
+    expect(h).not.toContain('<style');
+  });
+
+  it('idDeRutaAgente lee el id de /agentes/<id>/', async () => {
+    const { idDeRutaAgente } = await import('./editar/EditarAgenteIsla');
+    expect(idDeRutaAgente('/agentes/ag_AbC-1/')).toBe('ag_AbC-1');
+    expect(idDeRutaAgente('/agentes/ag_x')).toBe('ag_x');
+    expect(idDeRutaAgente('/agentes/')).toBeNull();
+    expect(idDeRutaAgente('/agentes/a/b/')).toBeNull();
+    expect(idDeRutaAgente('/mesa/abc/')).toBeNull();
+  });
+
+  it('/agentes/editar/ es de servidor y se pinta bajo Frame en carga', async () => {
+    expect(read('src/app/agentes/editar/page.tsx')).not.toMatch(/^\s*['"]use client['"]/);
+    const { metadata } = (await import('./editar/page')) as { metadata: { title: string } };
+    expect(metadata.title).toBe(`Editar agente · ${APP_NAME}`);
+    const h = await bajoFrame('editar/');
+    expect(h).toMatch(/<main[^>]*id="contenido"/);
+    expect(h).toMatch(/<h1[^>]*>(?:(?!<\/h1>).)*Editar agente/s);
+    expect(h).toMatch(/aria-busy="true"/);
+    expect(h).not.toContain('style=');
   });
 });

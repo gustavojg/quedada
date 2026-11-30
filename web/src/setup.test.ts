@@ -122,14 +122,20 @@ describe('marco ligero', () => {
   // MesaIsla.tsx y NuevaIsla.tsx son las islas de /mesa/<id>/ y /nueva/. Hilo.tsx, Marcador.tsx y Billete.tsx
   // son composiciones sin estado que pinta la isla de la mesa con lo que llega por SSE: al importarlas una
   // isla viajan al cliente, así que llevan 'use client' (frontera explícita; tests/build/islas.test.ts).
-  // AgentesIsla.tsx es la isla de /agentes/; TarjetaPersona.tsx (tarjeta y diálogo de borrar) la pinta ella.
+  // AgentesIsla.tsx, editar/EditarAgenteIsla.tsx y nuevo/NuevoAgenteIsla.tsx son las islas de /agentes/,
+  // /agentes/<id>/ y /agentes/nuevo/. TarjetaPersona.tsx (tarjeta y diálogo de borrar), FormAgente.tsx y
+  // EtiquetasLineasRojas.tsx son composiciones que pintan esas islas (FormAgente, diferido con lazy).
   const ISLANDS = [
     'src/app/BotonesPortada.tsx',
     'src/app/agentes/AgentesIsla.tsx',
+    'src/app/agentes/editar/EditarAgenteIsla.tsx',
+    'src/app/agentes/nuevo/NuevoAgenteIsla.tsx',
     'src/app/mesa/MesaIsla.tsx',
     'src/app/nueva/NuevaIsla.tsx',
     'src/ui/AstryxMarco.tsx',
     'src/ui/Billete.tsx',
+    'src/ui/EtiquetasLineasRojas.tsx',
+    'src/ui/FormAgente.tsx',
     'src/ui/Hilo.tsx',
     'src/ui/Marcador.tsx',
     'src/ui/Nav.tsx',

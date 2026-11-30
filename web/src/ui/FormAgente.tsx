@@ -1,3 +1,7 @@
+'use client';
+
+// Lo pintan las islas de /agentes/nuevo/ y /agentes/<id>/ (con lazy): viaja al cliente con ellas, así que
+// lleva 'use client' y está en la lista blanca de islas (src/setup.test.ts).
 import { Heading } from '@astryxdesign/core/Heading';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import './formagente.css';

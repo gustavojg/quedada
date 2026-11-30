@@ -3,6 +3,7 @@
 import { lazy, useEffect, useRef, type ReactNode } from 'react';
 import type { AgenteResumen } from '../lib/api';
 import { TEXTO_TONO, type TonoEntrada } from '../lib/agente';
+import './tarjetapersona.css';
 
 // Mismo patrón que src/app/nueva/NuevaIsla.tsx: Heading y Text de Astryx con React.lazy para reutilizar el
 // chunk del marco en vez de duplicarlo en la isla (perf-budget.json). Quien pinta la tarjeta pone el <Suspense>.
@@ -17,9 +18,10 @@ const Text = lazy(() => import('@astryxdesign/core/Text').then((m) => ({ default
  *   - «Editar» (enlace a /agentes/<id>/) para todos;
  *   - «Restaurar» solo en los de ejemplo;
  *   - «Borrar» solo en los propios (en los de ejemplo no existe en el DOM).
- * Sin estado: la pinta la isla de /agentes/ (src/app/agentes/AgentesIsla.tsx), así que lleva 'use client' y
- * está en la lista blanca de islas (src/setup.test.ts). El avatar llega por prop para que la isla lo cargue
- * con lazy (vive en src/ui/Hilo.tsx). Estilos en src/app/agentes/agentes.css (solo tokens).
+ * Sin estado: la pinta la isla de /agentes/ (src/app/agentes/AgentesIsla.tsx) con lazy cuando llegan los
+ * datos, así que lleva 'use client' y está en la lista blanca de islas (src/setup.test.ts). El avatar llega
+ * por prop para que la isla lo cargue con lazy (vive en src/ui/Hilo.tsx). Estilos en ./tarjetapersona.css,
+ * que viaja con este chunk (solo tokens); «Ejemplo»/«Tuyo» usa `.sf-origen` de src/app/agentes/agentes.css.
  */
 export interface TarjetaPersonaProps {
   agente: AgenteResumen;
@@ -47,7 +49,7 @@ export function TarjetaPersona({ agente: a, avatar, onRestaurar, onBorrar, ocupa
           </Heading>
           <Text type="supporting">{TEXTO_TONO[a.tono as TonoEntrada] ?? a.tono}</Text>
         </div>
-        <p className={`sf-persona__origen${ejemplo ? '' : ' sf-persona__origen--tuyo'}`}>{ejemplo ? 'Ejemplo' : 'Tuyo'}</p>
+        <p className={`sf-origen${ejemplo ? '' : ' sf-origen--tuyo'}`}>{ejemplo ? 'Ejemplo' : 'Tuyo'}</p>
       </div>
       <p className="sf-persona__resumen">{a.resumen}</p>
       <div className="sf-persona__acciones">
@@ -65,6 +67,27 @@ export function TarjetaPersona({ agente: a, avatar, onRestaurar, onBorrar, ocupa
         )}
       </div>
     </article>
+  );
+}
+
+/**
+ * Vacío de «Mis agentes» cuando no hay propios (los de ejemplo siguen debajo): el velador visto desde arriba
+ * con dos sillas ocupadas y una libre (SVG propio, sin fotos) y «Crear agente» como enlace secundario.
+ */
+export function VacioPropios({ texto }: { texto: ReactNode }) {
+  return (
+    <div className="sf-vacio sf-agentes__vacio">
+      <svg className="sf-mesa-vacia" viewBox="0 0 120 96" aria-hidden="true" focusable="false">
+        <circle className="sf-mesa-vacia__silla" cx="24" cy="30" r="12" />
+        <circle className="sf-mesa-vacia__silla" cx="96" cy="30" r="12" />
+        <circle className="sf-mesa-vacia__silla sf-mesa-vacia__silla--libre" cx="60" cy="82" r="12" />
+        <circle className="sf-mesa-vacia__velador" cx="60" cy="44" r="26" />
+      </svg>
+      {texto}
+      <a className="sf-enlace-boton" href="/agentes/nuevo/">
+        Crear agente
+      </a>
+    </div>
   );
 }
 

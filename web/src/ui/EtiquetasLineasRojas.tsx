@@ -1,3 +1,6 @@
+'use client';
+
+// Lo pinta FormAgente.tsx dentro de las islas de /agentes/: ver su nota de frontera.
 import { useState, type KeyboardEvent } from 'react';
 import './formagente.css';
 import {
