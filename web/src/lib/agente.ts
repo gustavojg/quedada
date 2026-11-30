@@ -15,6 +15,15 @@ export type InteresEntrada = (typeof INTERESES)[number];
 export const TONOS = ['entusiasta', 'perezoso', 'ahorrador', 'aventurero', 'neutro'] as const;
 export type TonoEntrada = (typeof TONOS)[number];
 
+/** Tono en texto, junto al nombre (tarjetas de «Mis agentes» y «Nueva quedada»). */
+export const TEXTO_TONO: Record<TonoEntrada, string> = {
+  entusiasta: 'La entusiasta',
+  perezoso: 'El del sofá',
+  ahorrador: 'La de presupuesto ajustado',
+  aventurero: 'El aventurero',
+  neutro: 'Sin manías',
+};
+
 export const AMBIENTES = ['interior', 'exterior', 'igual'] as const;
 export const DIAS = ['sabado', 'domingo'] as const;
 
