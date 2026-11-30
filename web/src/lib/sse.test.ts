@@ -45,9 +45,23 @@ function falsoDoc() {
   };
 }
 
+/** window falso con los eventos online/offline del navegador. */
+function falsaRed() {
+  const fns = new Map<string, (() => void)[]>();
+  return {
+    addEventListener: (t: 'online' | 'offline', fn: () => void) => fns.set(t, [...(fns.get(t) ?? []), fn]),
+    removeEventListener: (t: 'online' | 'offline', fn: () => void) => fns.set(t, (fns.get(t) ?? []).filter((f) => f !== fn)),
+    emitir(t: 'online' | 'offline') {
+      for (const fn of [...(fns.get(t) ?? [])]) fn();
+    },
+    cuenta: () => [...fns.values()].reduce((n, xs) => n + xs.length, 0),
+  };
+}
+
 function montar() {
   FalsoES.instancias = [];
   const doc = falsoDoc();
+  const red = falsaRed();
   const eventos: EventoMesa[] = [];
   const estados: EstadoConexion[] = [];
   const programados: (() => void)[] = [];
@@ -56,14 +70,50 @@ function montar() {
     onEstado: (s) => estados.push(s),
     EventSource: FalsoES,
     doc,
+    red,
     programar: (fn) => programados.push(fn),
   });
   const actual = () => FalsoES.instancias.at(-1)!;
   const reintentar = () => programados.splice(0).forEach((fn) => fn());
-  return { mesa, doc, eventos, estados, actual, reintentar, programados };
+  return { mesa, doc, red, eventos, estados, actual, reintentar, programados };
 }
 
 describe('abrirMesa', () => {
+  it('sin red (offline) corta y avisa «reconectando»; al volver (online) reabre ya con ?desde=, sin duplicados', () => {
+    // Una conexión SSE abierta no siempre da `error` al perder la red (Chromium la deja colgada): el aviso
+    // del navegador manda.
+    const { actual, red, eventos, estados, reintentar } = montar();
+    actual().abrir();
+    actual().emitir(1);
+    actual().emitir(2);
+    const antes = actual();
+    red.emitir('offline');
+    expect(antes.readyState).toBe(2);
+    expect(estados.at(-1)).toBe('reconectando');
+    red.emitir('online');
+    expect(FalsoES.instancias).toHaveLength(2);
+    expect(actual().url).toBe('/api/quedadas/q1/eventos?desde=2');
+    // El reintento que dejó programado el offline ya sobra: no abre otra conexión.
+    reintentar();
+    expect(FalsoES.instancias).toHaveLength(2);
+    actual().abrir();
+    actual().emitir(2);
+    actual().emitir(3);
+    expect(eventos.map((e) => e.seq)).toEqual([1, 2, 3]);
+    expect(estados.at(-1)).toBe('conectado');
+  });
+
+  it('online con la conexión viva no reabre, y tras cierre deja de escuchar la red', () => {
+    const { actual, red, mesa } = montar();
+    actual().abrir();
+    red.emitir('online');
+    expect(FalsoES.instancias).toHaveLength(1);
+    mesa.cerrar();
+    expect(red.cuenta()).toBe(0);
+    red.emitir('online');
+    expect(FalsoES.instancias).toHaveLength(1);
+  });
+
   it('abre el flujo de la quedada y entrega los eventos en orden', () => {
     const { actual, eventos, estados } = montar();
     expect(actual().url).toBe('/api/quedadas/q1/eventos');

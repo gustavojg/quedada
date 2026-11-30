@@ -7,6 +7,8 @@
  * - En `error` cierra y reabre con `?desde=<ultimo>` tras una espera creciente (el EventSource nativo
  *   reintentaría con Last-Event-ID, pero no podemos limitar su ritmo ni saber cuándo se rinde).
  * - Al volver la pestaña a visible con la conexión cerrada, reabre ya.
+ * - Si el navegador avisa de que no hay red (`offline`), corta y trata la conexión como caída: un SSE abierto
+ *   no siempre da `error` al perder la red. Al volver la red (`online`) con la conexión cerrada, reabre ya.
  * - Tras `cierre` cierra y no vuelve a abrir.
  */
 
@@ -42,6 +44,11 @@ export interface DocLike {
   removeEventListener(tipo: 'visibilitychange', fn: () => void): void;
 }
 
+export interface RedLike {
+  addEventListener(tipo: 'online' | 'offline', fn: () => void): void;
+  removeEventListener(tipo: 'online' | 'offline', fn: () => void): void;
+}
+
 export interface OpcionesMesa {
   onEvento: (e: EventoMesa) => void;
   onEstado?: (s: EstadoConexion) => void;
@@ -49,6 +56,8 @@ export interface OpcionesMesa {
   EventSource?: EventSourceCtor;
   /** Por defecto, `globalThis.document` (si existe). */
   doc?: DocLike;
+  /** Avisos online/offline; por defecto, `globalThis.window` (si existe). */
+  red?: RedLike;
   /** Último seq ya aplicado (p. ej. por un GET previo); por defecto 0. */
   desde?: number;
   /** Programa un reintento; por defecto `setTimeout`. */
@@ -70,6 +79,7 @@ export function abrirMesa(id: string, o: OpcionesMesa): Mesa {
   const ES = o.EventSource ?? (globalThis as { EventSource?: EventSourceCtor }).EventSource;
   if (!ES) throw new Error('EventSource no disponible');
   const doc = o.doc ?? (globalThis as { document?: DocLike }).document;
+  const red = o.red ?? (globalThis as { window?: RedLike }).window;
   const programar = o.programar ?? ((fn, ms) => void setTimeout(fn, ms));
   const base = `/api/quedadas/${encodeURIComponent(id)}/eventos`;
 
@@ -101,17 +111,22 @@ export function abrirMesa(id: string, o: OpcionesMesa): Mesa {
     });
     for (const tipo of TIPOS_EVENTO) fuente.addEventListener(tipo, (m) => recibir(gen, tipo, m));
     fuente.addEventListener('error', () => {
-      if (gen !== generacion || terminado) return;
-      fuente.close();
-      avisar('reconectando');
-      const espera = Math.min(ESPERA_MIN_MS * 2 ** fallos, ESPERA_MAX_MS);
-      fallos += 1;
-      const reintento = generacion;
-      programar(() => {
-        // Si entretanto se reabrió (p. ej. por visibilidad), este reintento sobra.
-        if (reintento === generacion && !terminado) conectar();
-      }, espera);
+      if (gen === generacion) caida();
     });
+  }
+
+  /** Conexión perdida (error o sin red): cierra, avisa y programa un reintento con espera creciente. */
+  function caida() {
+    if (terminado) return;
+    es?.close();
+    avisar('reconectando');
+    const espera = Math.min(ESPERA_MIN_MS * 2 ** fallos, ESPERA_MAX_MS);
+    fallos += 1;
+    const reintento = generacion;
+    programar(() => {
+      // Si entretanto se reabrió (p. ej. por visibilidad o al volver la red), este reintento sobra.
+      if (reintento === generacion && !terminado) conectar();
+    }, espera);
   }
 
   function recibir(gen: number, tipo: TipoEvento, m: MensajeSSE) {
@@ -139,9 +154,17 @@ export function abrirMesa(id: string, o: OpcionesMesa): Mesa {
     if (tipo === 'cierre') terminar();
   }
 
+  /** Sin red: si la conexión seguía abierta, se da por caída (si ya estaba cerrada, su reintento sigue en pie). */
+  function alPerderRed() {
+    if (!terminado && es !== null && es.readyState !== CERRADO) caida();
+  }
+
+  function reabrirSiCerrada() {
+    if (!terminado && (es === null || es.readyState === CERRADO)) conectar();
+  }
+
   function alCambiarVisibilidad() {
-    if (terminado || doc?.visibilityState !== 'visible') return;
-    if (es === null || es.readyState === CERRADO) conectar();
+    if (doc?.visibilityState === 'visible') reabrirSiCerrada();
   }
 
   function terminar() {
@@ -149,10 +172,14 @@ export function abrirMesa(id: string, o: OpcionesMesa): Mesa {
     generacion += 1;
     es?.close();
     doc?.removeEventListener('visibilitychange', alCambiarVisibilidad);
+    red?.removeEventListener('offline', alPerderRed);
+    red?.removeEventListener('online', reabrirSiCerrada);
     avisar('cerrado');
   }
 
   doc?.addEventListener('visibilitychange', alCambiarVisibilidad);
+  red?.addEventListener('offline', alPerderRed);
+  red?.addEventListener('online', reabrirSiCerrada);
   conectar();
 
   return { ultimo: () => ultimo, cerrar: terminar };
