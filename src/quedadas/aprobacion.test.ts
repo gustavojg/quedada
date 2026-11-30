@@ -259,6 +259,49 @@ describe('votar', () => {
     expect(q().estado).toBe('aprobada');
   });
 
+  // Fallo inyectado después del primer evento (voto): el UPDATE de quedada aborta y la transacción se deshace.
+  const romperQuedada = (db: ReturnType<typeof testApp>['deps']['db']) =>
+    db.exec(`CREATE TRIGGER romper BEFORE UPDATE ON quedada BEGIN SELECT RAISE(ABORT, 'fallo inyectado'); END`);
+
+  it('si «no» falla tras el primer evento, no se publica nada al bus ni cambia el log', async () => {
+    const { db, deps, id, q } = await preparar();
+    const recibidos: unknown[] = [];
+    deps.bus.suscribir(id, (ev) => recibidos.push(ev));
+    const antes = eventosDesde(db, id, 0);
+    const quedadaAntes = q();
+    romperQuedada(db);
+    expect(() => votar(db, deps, { ...si(id, 'lucia'), decision: 'no', motivos: ['muy_caro'] })).toThrow('fallo inyectado');
+    expect(recibidos).toEqual([]);
+    expect(eventosDesde(db, id, 0)).toEqual(antes);
+    expect(q()).toEqual(quedadaAntes);
+    expect(db.prepare('SELECT COUNT(*) AS n FROM voto').get()).toEqual({ n: 0 });
+  });
+
+  it('si el cierre con todos «sí» falla, no se publican voto ni cierre', async () => {
+    const { db, deps, id } = await preparar();
+    votar(db, deps, si(id, 'lucia'));
+    votar(db, deps, si(id, 'marcos'));
+    const recibidos: unknown[] = [];
+    deps.bus.suscribir(id, (ev) => recibidos.push(ev));
+    const antes = eventosDesde(db, id, 0);
+    romperQuedada(db);
+    expect(() => votar(db, deps, si(id, 'dani'))).toThrow('fallo inyectado');
+    expect(recibidos).toEqual([]);
+    expect(eventosDesde(db, id, 0)).toEqual(antes);
+  });
+
+  it('con éxito, los eventos se publican al bus después del COMMIT y en orden', async () => {
+    const { db, deps, id } = await preparar();
+    const vistos: { tipo: string; enLog: boolean }[] = [];
+    deps.bus.suscribir(id, (ev) => vistos.push({ tipo: ev.tipo, enLog: eventosDesde(db, id, ev.seq - 1).some((e) => e.seq === ev.seq) }));
+    votar(db, deps, { ...si(id, 'lucia'), decision: 'no', motivos: ['muy_caro'] });
+    expect(vistos).toEqual([
+      { tipo: 'voto', enLog: true },
+      { tipo: 'reapertura', enLog: true },
+    ]);
+    expect(db.isTransaction).toBe(false);
+  });
+
   it('los eventos de la renegociación siguen el log con seq creciente sin pisar votos ni reapertura', async () => {
     const { db, deps, id, renegociar } = await preparar();
     const r = votar(db, deps, { quedadaId: id, agenteId: 'marcos', decision: 'no', motivos: ['otro'], comentario: null, via: 'mesa' });

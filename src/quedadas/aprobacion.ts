@@ -2,7 +2,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
 import type { Plan } from '../contenido/esquemas.js';
-import { emitir, type Bus } from '../moderador/bus.js';
+import type { Bus } from '../moderador/bus.js';
 import { contextoDeRechazo, MOTIVOS, temporalesDeRechazo, type MotivoRechazo, type PlanRechazado } from '../motor/rechazo.js';
 import {
   actualizarEstado,
@@ -10,6 +10,7 @@ import {
   anularTokens,
   guardarTokenHash,
   guardarVoto,
+  insertarEvento,
   leerQuedada,
   leerTokens,
   leerVotos,
@@ -17,6 +18,7 @@ import {
   ultimoSeq,
   type Decision,
   type EstadoQuedada,
+  type Evento,
   type Participante,
   type TipoEvento,
   type ViaVoto,
@@ -187,10 +189,14 @@ export function votar(db: DatabaseSync, deps: Pick<DepsAprobacion, 'now' | 'bus'
 
   const ahora = deps.now().toISOString();
   let seq = ultimoSeq(db, q.id);
-  const evento = (tipo: TipoEvento, payload: unknown, agente_id: string | null) =>
-    emitir(db, deps.bus, { quedada_id: q.id, seq: ++seq, tipo, ronda: 0, version_plan: version, agente_id, payload, creado_el: ahora });
+  // Los eventos se insertan dentro de la transacción y se publican al bus solo tras el COMMIT: si hay ROLLBACK,
+  // el SSE en vivo no recibe eventos que no quedan en el log.
+  const pendientes: Evento[] = [];
+  const evento = (tipo: TipoEvento, payload: unknown, agente_id: string | null) => {
+    const ev: Evento = { quedada_id: q.id, seq: ++seq, tipo, ronda: 0, version_plan: version, agente_id, payload, creado_el: ahora };
+    if (insertarEvento(db, ev)) pendientes.push(ev);
+  };
 
-  // Los cambios en BD van juntos; los eventos se publican al bus dentro (emitir es síncrono).
   db.exec('BEGIN');
   try {
     const nuevo = guardarVoto(db, {
@@ -223,6 +229,7 @@ export function votar(db: DatabaseSync, deps: Pick<DepsAprobacion, 'now' | 'bus'
       } else resultado = { reabre: false, estado: q.estado };
     }
     db.exec('COMMIT');
+    for (const ev of pendientes) deps.bus.publicar(ev);
     return resultado;
   } catch (e) {
     db.exec('ROLLBACK');
