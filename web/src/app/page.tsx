@@ -98,9 +98,7 @@ export default function Home() {
         <ul className="sf-portada__carrusel" tabIndex={0} aria-label="Personajes de ejemplo">
           {PERSONAJES.map((p) => (
             <li key={p.agente_id} className="sf-portada__tarjeta">
-              <svg className="sf-portada__franja" aria-hidden="true" focusable="false" viewBox="0 0 100 4" preserveAspectRatio="none">
-                <rect width="100" height="4" fill={p.color} />
-              </svg>
+              <span className={`sf-portada__franja sf-portada__franja--${p.agente_id}`} aria-hidden="true" />
               <Heading level={3}>{p.nombre}</Heading>
               <p className="sf-portada__meta">{p.rol}</p>
               <p>{p.texto}</p>

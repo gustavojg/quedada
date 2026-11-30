@@ -62,6 +62,10 @@
 }
 .sf-portada__carrusel > li { scroll-snap-align: start; }
 .sf-portada__franja { display: block; inline-size: 100%; block-size: var(--sf-franja); }
+.sf-portada__franja--lucia { background-color: var(--color-agente-lucia); }
+.sf-portada__franja--marcos { background-color: var(--color-agente-marcos); }
+.sf-portada__franja--dani { background-color: var(--color-agente-dani); }
+.sf-portada__franja--ana { background-color: var(--color-agente-ana); }
 
 .sf-portada__pasos { counter-reset: paso; }
 .sf-portada__tarjeta,

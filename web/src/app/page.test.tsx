@@ -71,6 +71,16 @@ describe('portada', () => {
     expect(css).toMatch(/scroll-snap-type:\s*inline mandatory/);
   });
 
+  it('la franja de cada personaje sale de su token, sin color en línea', () => {
+    const src = readFileSync(join(process.cwd(), 'src/app/page.tsx'), 'utf8');
+    expect(src).not.toMatch(/fill=\{/);
+    const css = readFileSync(join(process.cwd(), 'src/app/portada.css'), 'utf8');
+    for (const id of ['lucia', 'marcos', 'dani', 'ana']) {
+      expect(html).toMatch(new RegExp(`class="[^"]*sf-portada__franja--${id}[^"]*"`));
+      expect(css).toMatch(new RegExp(`\\.sf-portada__franja--${id}\\s*\\{[^}]*var\\(--color-agente-${id}\\)`));
+    }
+  });
+
   it('los tres pasos, en orden', () => {
     const pasos = /<ol[^>]*class="[^"]*sf-portada__pasos[^"]*"[^>]*>([\s\S]*?)<\/ol>/.exec(html);
     expect(pasos, 'lista .sf-portada__pasos').not.toBeNull();
