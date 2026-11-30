@@ -199,6 +199,22 @@ describe('abrirMesa', () => {
     expect(FalsoES.instancias).toHaveLength(2);
   });
 
+  it('un cierre «esperando_aprobaciones» no corta el flujo: los votos siguen llegando; el cierre final sí', () => {
+    const { actual, eventos, estados } = montar();
+    const enviar = (seq: number, tipo: string, payload: unknown) => {
+      const data = JSON.stringify({ seq, tipo, ronda: 0, version_plan: 1, agente_id: null, payload, creado_el: 'x' });
+      for (const fn of actual().oyentes.get(tipo) ?? []) fn({ data, lastEventId: String(seq) });
+    };
+    actual().abrir();
+    enviar(1, 'cierre', { estado: 'esperando_aprobaciones', motivo: 'acuerdo' });
+    expect(actual().readyState).toBe(1);
+    enviar(2, 'voto', { decision: 'si' });
+    enviar(3, 'cierre', { estado: 'aprobada', motivo: 'acuerdo' });
+    expect(eventos.map((e) => e.tipo)).toEqual(['cierre', 'voto', 'cierre']);
+    expect(actual().readyState).toBe(2);
+    expect(estados.at(-1)).toBe('cerrado');
+  });
+
   it('tras cierre no reabre: ni por error ni por visibilidad', () => {
     const { actual, doc, estados, reintentar, eventos } = montar();
     actual().abrir();

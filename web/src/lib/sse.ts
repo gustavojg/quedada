@@ -9,7 +9,8 @@
  * - Al volver la pestaña a visible con la conexión cerrada, reabre ya.
  * - Si el navegador avisa de que no hay red (`offline`), corta y trata la conexión como caída: un SSE abierto
  *   no siempre da `error` al perder la red. Al volver la red (`online`) con la conexión cerrada, reabre ya.
- * - Tras `cierre` cierra y no vuelve a abrir.
+ * - Tras `cierre` cierra y no vuelve a abrir, salvo el `cierre` que deja la quedada esperando aprobaciones:
+ *   después llegan los `voto`, la `reapertura` o el `cierre` final (aprobada), así que el flujo sigue abierto.
  */
 
 export const TIPOS_EVENTO = ['moderador', 'agente', 'plan_final', 'voto', 'reapertura', 'cierre', 'descartado'] as const;
@@ -72,6 +73,9 @@ export interface Mesa {
 }
 
 const CERRADO = 2;
+
+/** `cierre` que no acaba la quedada: el plan espera los votos (ADR 0004). */
+const esperaVotos = (p: unknown) => typeof p === 'object' && p !== null && (p as { estado?: unknown }).estado === 'esperando_aprobaciones';
 const ESPERA_MIN_MS = 1000;
 const ESPERA_MAX_MS = 10_000;
 
@@ -151,7 +155,7 @@ export function abrirMesa(id: string, o: OpcionesMesa): Mesa {
       payload: datos.payload ?? null,
       creado_el: datos.creado_el ?? '',
     });
-    if (tipo === 'cierre') terminar();
+    if (tipo === 'cierre' && !esperaVotos(datos.payload)) terminar();
   }
 
   /** Sin red: si la conexión seguía abierta, se da por caída (si ya estaba cerrada, su reintento sigue en pie). */

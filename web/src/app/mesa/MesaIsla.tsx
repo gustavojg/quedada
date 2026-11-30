@@ -1,7 +1,7 @@
 'use client';
 
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import type { QuedadaVista } from '../../lib/api';
+import type { DecisionVoto, QuedadaVista, ResultadoVotar } from '../../lib/api';
 import type { EstadoMesa } from '../../lib/mesa-estado';
 import type { EstadoConexion, EventoMesa } from '../../lib/sse';
 import type { NotaDe } from '../../ui/Hilo';
@@ -23,13 +23,32 @@ const EsqueletoHilo = lazy(() => import('../../ui/Hilo').then((m) => ({ default:
 const LineaRondas = lazy(() => import('../../ui/Marcador').then((m) => ({ default: m.LineaRondas })));
 
 const leerQuedada = (id: string) => import('../../lib/api').then((api) => api.leerQuedada(id));
+
+/** Lo que pinta el final de la mesa: el billete (o el billete roto) y la aprobación con sus botones. */
+export const cargarUiFinal = () =>
+  Promise.all([
+    import('../../ui/Billete'),
+    import('../../ui/EstadoAprobacion'),
+    import('../../ui/EnlacesAprobacion'),
+    import('../../ui/BotonesAccion'),
+  ]).then(([billete, estado, enlaces, botones]) => ({
+    TarjetaPlanFinal: billete.TarjetaPlanFinal,
+    SinPlan: billete.SinPlan,
+    EstadoAprobacion: estado.EstadoAprobacion,
+    EnlacesAprobacion: enlaces.EnlacesAprobacion,
+    BotonesAccion: botones.BotonesAccion,
+  }));
+export type UiFinal = Awaited<ReturnType<typeof cargarUiFinal>>;
+
 const cargarLogica = () =>
   Promise.all([
     import('../../lib/mesa-estado'),
     import('../../lib/sse'),
     import('../../ui/Hilo'),
     import('../../ui/Marcador'),
-    import('../../ui/Billete'),
+    cargarUiFinal(),
+    import('../../lib/api'),
+    import('../../lib/aprobacion'),
   ]);
 type Logica = Awaited<ReturnType<typeof cargarLogica>>;
 
@@ -52,7 +71,101 @@ export function idDeRuta(pathname: string): string | null {
   }
 }
 
-type Carga = { tipo: 'cargando' } | { tipo: 'no-encontrada' } | { tipo: 'error' } | { tipo: 'lista'; q: QuedadaVista; m: Logica[0]; ui: Logica[2] & Logica[3] & Logica[4] };
+type Carga =
+  | { tipo: 'cargando' }
+  | { tipo: 'no-encontrada' }
+  | { tipo: 'error' }
+  | { tipo: 'lista'; q: QuedadaVista; m: Logica[0]; ui: Logica[2] & Logica[3] & Logica[4]; api: Logica[5] };
+
+/** sessionStorage, o null si el navegador no lo deja usar. */
+const sesion = (): Storage | null => {
+  try {
+    return globalThis.sessionStorage ?? null;
+  } catch {
+    return null;
+  }
+};
+
+interface DepsEvento {
+  id: string;
+  /** `version_plan` de la quedada que tiene la mesa (GET). */
+  version: number;
+  storage: Storage | null;
+  /** `borrarEnlaces` de lib/aprobacion.ts (llega con import(), como el resto de la lógica). */
+  borrar: (storage: Storage, id: string) => void;
+  releer: () => Promise<void>;
+}
+
+/**
+ * Efectos de la aprobación ante un evento del SSE (el estado lo lleva el reducer): una `reapertura` en directo
+ * borra los enlaces guardados (son del plan anterior) y relee la quedada para traer las temporales nuevas; un
+ * `cierre` final los borra. Una reapertura de una versión anterior (lo que reenvía el SSE al recargar) no toca nada.
+ */
+export function alEventoAprobacion(ev: EventoMesa, d: DepsEvento): void {
+  if (ev.tipo === 'reapertura' && ev.version_plan >= d.version) {
+    if (d.storage) d.borrar(d.storage, d.id);
+    void d.releer();
+  } else if (ev.tipo === 'cierre') {
+    const estado = (ev.payload as { estado?: unknown } | null)?.estado;
+    if (estado !== 'esperando_aprobaciones' && d.storage) d.borrar(d.storage, d.id);
+  }
+}
+
+/**
+ * Voto desde la mesa (POST /api/quedadas/<id>/votos, sin token). El resultado no se aplica a mano: llega por SSE
+ * (`voto`, `reapertura`, `cierre`). Solo si la API dice que el voto ya no cabe (409 y similares) se relee la quedada.
+ */
+export async function votarDesdeMesa(
+  id: string,
+  agente_id: string,
+  decision: DecisionVoto,
+  motivos: string[] | undefined,
+  d: { votar: (id: string, agente_id: string, decision: DecisionVoto, motivos?: string[]) => Promise<ResultadoVotar>; releer: () => Promise<void> },
+): Promise<ResultadoVotar> {
+  const r = await d.votar(id, agente_id, decision, motivos);
+  if (r.tipo === 'ya_voto' || r.tipo === 'sin_reaperturas' || r.tipo === 'no_vale') void d.releer();
+  return r;
+}
+
+export interface FinalMesaProps {
+  id: string;
+  q: QuedadaVista;
+  e: EstadoMesa;
+  ui: UiFinal;
+  onVotar: (agente_id: string, decision: DecisionVoto, motivos?: string[]) => Promise<ResultadoVotar>;
+}
+
+/**
+ * Final de la mesa (brain/design-brief.md: el billete con la aprobación por agente y después «Copiar para
+ * WhatsApp» y «Añadir al calendario»). Sin estado: lo pinta la isla con lo que construye el reducer. Las
+ * preferencias de los agentes no aparecen; solo las temporales visibles que devuelve la API.
+ */
+export function FinalMesa({ id, q, e, ui, onVotar }: FinalMesaProps) {
+  const estado = e.cierre?.estado;
+  const aprobando = e.plan !== null && (estado === 'esperando_aprobaciones' || estado === 'aprobada');
+  const participantes = [...q.participantes]
+    .sort((a, b) => a.orden - b.orden)
+    .map((p) => ({ agente_id: p.agente_id, nombre: p.nombre, avatar: p.avatar, orden: p.orden, temporales: p.temporales ?? [] }));
+  return (
+    <>
+      {e.plan ? <ui.TarjetaPlanFinal plan={e.plan} ronda={e.ronda} /> : null}
+      {aprobando ? (
+        <div className="sf-mesa__aprobacion">
+          <ui.EstadoAprobacion
+            participantes={participantes}
+            votos={e.votos}
+            reaperturas={e.reaperturas}
+            puedeVotarEnMesa={q.puede_votar_en_mesa && estado === 'esperando_aprobaciones'}
+            onVotar={onVotar}
+          />
+          <ui.EnlacesAprobacion id={id} version={q.version_plan} estado={estado as QuedadaVista['estado']} />
+          <ui.BotonesAccion id={id} estado={estado as QuedadaVista['estado']} />
+        </div>
+      ) : null}
+      {e.sinPlan ? <ui.SinPlan info={e.sinPlan} /> : null}
+    </>
+  );
+}
 
 const finDe = (e: EstadoMesa): FinalRondas | null => (e.plan ? e.plan.motivo : e.sinPlan ? 'sin_plan' : null);
 
@@ -69,6 +182,9 @@ export function MesaIsla() {
   const [marcadorAbierto, setMarcadorAbierto] = useState(false);
   const botonMarcador = useRef<HTMLButtonElement>(null);
   const [intento, setIntento] = useState(0);
+  // Versión del plan que conoce la mesa y la relectura de la quedada (las usan los efectos de la aprobación).
+  const version = useRef(0);
+  const releerRef = useRef<() => Promise<void>>(async () => {});
 
   useEffect(() => {
     const id = idDeRuta(location.pathname);
@@ -79,12 +195,28 @@ export function MesaIsla() {
     let vivo = true;
     let mesa: { cerrar(): void } | null = null;
     Promise.all([leerQuedada(id), cargarLogica()])
-      .then(([q, [m, sse, hilo, marcador, billete]]) => {
+      .then(([q, [m, sse, hilo, marcador, final, api, aprobacion]]) => {
         if (!vivo) return;
         if (!q) return setCarga({ tipo: 'no-encontrada' });
-        setEstado(m.estadoInicial(q.max_rondas));
-        setCarga({ tipo: 'lista', q, m, ui: { ...hilo, ...marcador, ...billete } });
-        const onEvento = (ev: EventoMesa) => setEstado((s) => m.aplicar(s ?? m.estadoInicial(q.max_rondas), ev));
+        const inicial = () => m.estadoInicial(q.max_rondas, { votos: q.votos, reaperturas: q.reaperturas });
+        version.current = q.version_plan;
+        setEstado(inicial());
+        setCarga({ tipo: 'lista', q, m, ui: { ...hilo, ...marcador, ...final }, api });
+        // Tras una reapertura (o un voto que ya no cabe) se relee la quedada: temporales y versión nuevas.
+        const releer = () =>
+          api.leerQuedada(id).then(
+            (nueva) => {
+              if (!vivo || !nueva) return;
+              version.current = nueva.version_plan;
+              setCarga((c) => (c.tipo === 'lista' ? { ...c, q: nueva } : c));
+            },
+            () => {},
+          );
+        releerRef.current = releer;
+        const onEvento = (ev: EventoMesa) => {
+          setEstado((s) => m.aplicar(s ?? inicial(), ev));
+          alEventoAprobacion(ev, { id, version: version.current, storage: sesion(), borrar: aprobacion.borrarEnlaces, releer });
+        };
         mesa = sse.abrirMesa(id, { onEvento, onEstado: setConexion });
       })
       .catch(() => vivo && setCarga({ tipo: 'error' }));
@@ -253,8 +385,17 @@ export function MesaIsla() {
           )}
         </section>
 
-        {ui && e?.plan ? <ui.TarjetaPlanFinal plan={e.plan} ronda={e.ronda} /> : null}
-        {ui && e?.sinPlan ? <ui.SinPlan info={e.sinPlan} /> : null}
+        {lista && e ? (
+          <FinalMesa
+            id={lista.q.id}
+            q={lista.q}
+            e={e}
+            ui={lista.ui}
+            onVotar={(agente, decision, motivos) =>
+              votarDesdeMesa(lista.q.id, agente, decision, motivos, { votar: lista.api.votarEnMesa, releer: () => releerRef.current() })
+            }
+          />
+        ) : null}
       </div>
     </Suspense>
   );
