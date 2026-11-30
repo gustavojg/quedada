@@ -1,0 +1,107 @@
+/*
+ * Billete del plan final (src/ui/Billete.tsx; brain/design-brief.md, «Plantillas UI/UX»): borde troquelado y
+ * sello girado. Lo importa Billete.tsx, que se carga diferido cuando llega el plan: viaja con su chunk y no
+ * pesa en la carga de ninguna ruta (perf-budget.json). Solo tokens.
+ */
+.sf-billete {
+  --sf-muesca: var(--spacing-4);
+  position: relative;
+  display: grid;
+  gap: 0;
+  border: var(--sf-borde-fuerte) solid var(--color-text-primary);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+}
+.sf-billete__cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+}
+.sf-billete__titulo {
+  display: grid;
+  gap: var(--spacing-2);
+  min-inline-size: 0;
+}
+.sf-billete__sello {
+  margin: 0;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: calc(var(--border-width) * 4) double var(--color-text-success);
+  color: var(--color-text-success);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  rotate: -4deg;
+}
+.sf-billete__sello--votacion {
+  border-color: var(--color-text-accent);
+  color: var(--color-text-accent);
+}
+.sf-billete__troquel {
+  position: relative;
+  margin-inline: var(--spacing-4);
+  border-block-start: var(--sf-borde-fuerte) dashed var(--color-border);
+}
+.sf-billete__troquel::before,
+.sf-billete__troquel::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(var(--sf-muesca) / -2 - var(--border-width));
+  inline-size: var(--sf-muesca);
+  block-size: var(--sf-muesca);
+  border: var(--sf-borde-fuerte) solid var(--color-text-primary);
+  border-radius: var(--sf-pill);
+  background: var(--color-background-body);
+}
+.sf-billete__troquel::before { inset-inline-start: calc(var(--spacing-4) * -1 - var(--sf-muesca) / 2 - var(--sf-borde-fuerte)); }
+.sf-billete__troquel::after { inset-inline-end: calc(var(--spacing-4) * -1 - var(--sf-muesca) / 2 - var(--sf-borde-fuerte)); }
+/* Las muescas tapan el borde lateral: recortadas para no salirse del billete (sin scroll horizontal). */
+.sf-billete { overflow: clip; }
+.sf-billete__cuerpo { padding: var(--spacing-4); }
+.sf-billete__pie {
+  margin: 0;
+  padding: 0 var(--spacing-4) var(--spacing-4);
+}
+.sf-billete__pie a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--sf-control);
+  color: var(--color-text-accent);
+}
+
+.sf-billete--roto {
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+  border-style: dashed;
+}
+.sf-billete__roto {
+  inline-size: calc(var(--spacing-12) * 2.5);
+  block-size: auto;
+  fill: var(--color-background-muted);
+  stroke: var(--color-text-primary);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.sf-billete__error {
+  display: flex;
+  align-items: start;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: var(--border-width) solid var(--color-text-primary);
+  border-radius: var(--radius-element);
+  color: var(--color-text-error);
+  font-weight: var(--font-weight-bold);
+}
+.sf-billete__choques {
+  margin: 0;
+  padding-inline-start: var(--spacing-6);
+}
+.sf-billete--roto p { margin: 0; }
+
+:where(.sf-billete__pie a):focus-visible {
+  outline: var(--spacing-0-5) solid var(--color-accent);
+  outline-offset: var(--spacing-0-5);
+}

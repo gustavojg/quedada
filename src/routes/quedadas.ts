@@ -176,6 +176,9 @@ export function quedadasRoutes(deps: Deps, fetch: Fetch): Hono {
   // Antes de /:id.
   app.post('/rapida', (c) => c.json({ id: empezar(AGENTES_RAPIDA, proximosFines(deps.now())[0]!, true) }, 201));
 
+  // Antes de /:id: los 4 próximos sábados para elegir en «Nueva quedada».
+  app.get('/fines', (c) => c.json({ fines: proximosFines(deps.now()) }));
+
   app.get('/:id', (c) => {
     const q = leerQuedada(deps.db, c.req.param('id'));
     if (!q) return c.json({ error: 'not_found' }, 404);

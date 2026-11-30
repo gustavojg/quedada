@@ -140,6 +140,24 @@ describe('POST /api/quedadas/rapida', () => {
   });
 });
 
+describe('GET /api/quedadas/fines', () => {
+  it('devuelve los 4 próximos sábados con el reloj fijo', async () => {
+    const t = testApp();
+    const res = await t.app.request('/api/quedadas/fines');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ fines: ['2026-01-03', '2026-01-10', '2026-01-17', '2026-01-24'] });
+  });
+
+  it('no se confunde con /:id ni crea una quedada «fines»', async () => {
+    const t = testApp();
+    const res = await t.app.request('/api/quedadas/fines');
+    expect(await res.json()).not.toHaveProperty('error');
+    expect(leerQuedada(t.deps.db, 'fines')).toBeNull();
+    // /:id sigue funcionando para cualquier otro id.
+    expect((await t.app.request('/api/quedadas/finesx')).status).toBe(404);
+  });
+});
+
 describe('GET /api/quedadas/:id', () => {
   it('trae estado, plan y participantes con nombre, avatar y color, sin preferencias ni persona', async () => {
     const t = testApp();
@@ -213,9 +231,12 @@ describe('GET /api/quedadas/:id/eventos (SSE)', () => {
 
   it('con ?desde=N, que manda sobre Last-Event-ID', async () => {
     const { t, id, total } = await terminada();
-    const evs = await leerSSE(await t.app.request(`/api/quedadas/${id}/eventos?desde=8`));
-    expect(evs.map((e) => Number(e.id))).toEqual(total.filter((e) => e.seq > 8).map((e) => e.seq));
-    const ambos = await leerSSE(await t.app.request(`/api/quedadas/${id}/eventos?desde=3`, { headers: { 'Last-Event-ID': '9' } }));
+    // La semilla es aleatoria: una negociación puede acabar en 8 eventos (acuerdo en la ronda 2). `desde` se
+    // toma por debajo del total para que siempre quede el `cierre` por leer.
+    const desde = total.length - 3;
+    const evs = await leerSSE(await t.app.request(`/api/quedadas/${id}/eventos?desde=${desde}`));
+    expect(evs.map((e) => Number(e.id))).toEqual(total.filter((e) => e.seq > desde).map((e) => e.seq));
+    const ambos = await leerSSE(await t.app.request(`/api/quedadas/${id}/eventos?desde=3`, { headers: { 'Last-Event-ID': String(desde + 1) } }));
     expect(ambos.map((e) => Number(e.id))).toEqual(total.filter((e) => e.seq > 3).map((e) => e.seq));
   });
 

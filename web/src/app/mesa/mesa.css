@@ -1,0 +1,153 @@
+/*
+ * La mesa (src/app/mesa/MesaIsla.tsx; docs/design/mockups/mesa-id.html): lo que se ve al cargar /mesa/<id>/
+ * (cabecera, línea de rondas, hilo con burbujas esqueleto, rótulo de ronda, aviso de reconexión y columnas).
+ * Lo importa la isla de la mesa, así que solo se enlaza en esa ruta. El resto llega con los chunks diferidos
+ * de src/ui/hilo.css, marcador.css y billete.css. Solo tokens.
+ */
+.sf-icono {
+  flex: none;
+  inline-size: var(--sf-icono);
+  block-size: var(--sf-icono);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Hilo: flujo de bloque; 12 px entre burbujas y 24 px alrededor de cada rótulo, sin sumar huecos. */
+.sf-hilo {
+  display: flow-root;
+  max-inline-size: var(--sf-hilo-ancho);
+}
+.sf-hilo > * { margin-block: var(--spacing-3); }
+.sf-hilo > .sf-rotulo { margin-block: var(--spacing-6); }
+.sf-hilo > :first-child { margin-block-start: 0; }
+.sf-hilo > :last-child { margin-block-end: 0; }
+
+.sf-burbuja {
+  display: grid;
+  grid-template-columns: var(--sf-avatar) minmax(0, 1fr);
+  gap: var(--spacing-3);
+  align-items: start;
+}
+.sf-burbuja__cuerpo {
+  display: grid;
+  gap: var(--spacing-2);
+  min-inline-size: 0;
+  padding: var(--spacing-3) var(--spacing-4);
+  border: var(--border-width) solid var(--color-border);
+  border-inline-start: var(--sf-franja) solid var(--sf-agente-color, var(--color-border));
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+}
+/* Rótulo del moderador: la pizarra del camarero. Mono, centrado, sobre crema, con raya a los lados. */
+.sf-rotulo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-element);
+  background: var(--color-background-muted);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+.sf-rotulo--ronda::before,
+.sf-rotulo--ronda::after {
+  content: "";
+  flex: 1 1 var(--spacing-6);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+/* Línea de rondas: hechas llenas, la actual más grande con anillo, libres huecas; destino cuadrado. */
+.sf-rondas {
+  display: grid;
+  gap: var(--spacing-2);
+  margin: 0;
+}
+.sf-linea-rondas {
+  display: block;
+  inline-size: min(100%, calc(var(--spacing-12) * 6.5));
+  block-size: auto;
+}
+.sf-linea--hecha { fill: none; stroke: var(--color-text-primary); stroke-width: 4; }
+.sf-linea--pendiente { fill: none; stroke: var(--color-border); stroke-width: 2; stroke-dasharray: 4 6; }
+.sf-estacion--hecha { fill: var(--color-text-primary); }
+.sf-estacion--actual { fill: var(--color-accent); stroke: var(--color-text-primary); stroke-width: 2; }
+.sf-estacion--libre { fill: var(--color-background-surface); stroke: var(--color-border); stroke-width: 2; }
+.sf-destino { fill: var(--color-background-surface); stroke: var(--color-border); stroke-width: 2; }
+.sf-destino--llegado { fill: var(--color-accent); stroke: var(--color-text-primary); }
+
+/* La mesa: una columna en móvil; desde 1024 px, hilo de 8 columnas y marcador fijo de 4. */
+.sf-mesa {
+  display: grid;
+  gap: var(--spacing-6);
+  max-inline-size: var(--sf-lectura-ancho);
+  margin-inline: auto;
+}
+.sf-mesa > * { min-inline-size: 0; }
+.sf-mesa__cabecera {
+  display: grid;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+}
+.sf-mesa__titulo {
+  display: grid;
+  gap: var(--spacing-2);
+}
+.sf-mesa__titulo p { margin: 0; }
+.sf-mesa__participantes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-3);
+  min-block-size: var(--sf-avatar-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sf-mesa__participantes li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.sf-mesa__conexion:empty { display: none; }
+.sf-aviso-conexion {
+  display: flex;
+  align-items: start;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: var(--spacing-3);
+  border: var(--border-width) solid var(--color-text-primary);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+  color: var(--color-text-warning);
+  font-weight: var(--font-weight-bold);
+}
+.sf-mesa__marcador[data-abierto="false"] { display: none; }
+
+@media (min-width: 64rem) {
+  .sf-mesa {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--spacing-6);
+    align-items: start;
+  }
+  .sf-mesa > * { grid-column: 1 / span 8; }
+  .sf-mesa > .sf-mesa__cabecera { grid-column: 1 / -1; }
+  .sf-mesa > .sf-mesa__marcador,
+  .sf-mesa > .sf-mesa__marcador[data-abierto="false"] {
+    display: block;
+    position: sticky;
+    inset-block-start: var(--spacing-6);
+    grid-column: 9 / -1;
+    grid-row: 2 / span 6;
+  }
+  .sf-mesa__abrir-marcador { display: none; }
+}
+

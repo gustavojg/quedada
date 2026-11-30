@@ -4,10 +4,12 @@ import type { Config } from './config.js';
 import { a2aRoutes } from './a2a/servidor.js';
 import { crearLogger, type Logger } from './log.js';
 import type { Bus } from './moderador/bus.js';
+import { agentesRoutes } from './routes/agentes.js';
 import { quedadasRoutes } from './routes/quedadas.js';
 import { cargarCatalogo, cargarPersonas, cargarVoces } from './contenido/cargar.js';
 import { sembrarPersonas } from './contenido/sembrar.js';
 import { securityHeaders } from './security-headers.js';
+import { mountShells } from './shells.js';
 import { mountWeb } from './web.js';
 import { APP_NAME } from '../web/src/lib/site.js';
 
@@ -47,6 +49,7 @@ export function createApp(deps: Deps): Hono {
   // Rutas de la API aquí, un módulo por recurso: app.route('/api/<recurso>', <recurso>Routes(deps)).
   // El moderador habla con los agentes por HTTP contra esta misma app (A2A en proceso, ADR 0002).
   app.route('/api/quedadas', quedadasRoutes(deps, (req) => app.fetch(req)));
+  app.route('/api/agentes', agentesRoutes(deps));
   app.all('/api/*', (c) => c.json({ error: 'not_found' }, 404));
 
   // Catálogo: un plan roto lanza «<fichero>: <campo>: <motivo>» y la app no arranca.
@@ -58,6 +61,8 @@ export function createApp(deps: Deps): Hono {
   // Agentes A2A locales (ADR 0002); su propio 404 JSON evita que /agents/* caiga en la web estática.
   app.route('/agents', a2aRoutes(deps));
 
+  // Ids dinámicos (/mesa/<id>, /historial/<id>, /aprobar/<id>, /agentes/<id>) sobre los shells del export.
+  mountShells(app, deps.config.webDir);
   // El frontend estático va el último: captura todo lo que no sea /health ni /api.
   mountWeb(app, deps.config.webDir);
   return app;
