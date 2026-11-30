@@ -427,3 +427,33 @@ describe('enlaces y votos desde la mesa', () => {
     expect(JSON.stringify(cuerpo).toLowerCase()).not.toContain('token');
   });
 });
+
+describe('plan.ics y texto para WhatsApp', () => {
+  it('plan.ics da 409 antes de aprobar y 200 con text/calendar después; 404 si no existe', async () => {
+    const { t, id, votoMesa } = await lista();
+    expect((await t.app.request(`/api/quedadas/${id}/plan.ics`)).status).toBe(409);
+    expect((await t.app.request('/api/quedadas/no-existe/plan.ics')).status).toBe(404);
+    for (const a of ['lucia', 'marcos', 'dani']) expect((await votoMesa({ agente_id: a, decision: 'si' })).status).toBe(200);
+    const res = await t.app.request(`/api/quedadas/${id}/plan.ics`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('text/calendar; charset=utf-8');
+    expect(res.headers.get('content-disposition')).toBe('attachment; filename="quedada.ics"');
+    const ics = await res.text();
+    expect(ics.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true);
+    expect(ics).toContain(`UID:${id}@quedada.local`);
+  });
+
+  it('texto da 200 text/plain con el plan, 409 sin plan final y 404 si no existe', async () => {
+    const { t, id } = await lista();
+    const res = await t.app.request(`/api/quedadas/${id}/texto`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    const plan = leerQuedada(t.deps.db, id)!.plan_final as { nombre: string };
+    const texto = await res.text();
+    expect(texto).toContain(`🎯 Qué: ${plan.nombre}`);
+    expect(texto).toContain('€');
+    t.deps.db.prepare('UPDATE quedada SET plan_final_json = NULL WHERE id = ?').run(id);
+    expect((await t.app.request(`/api/quedadas/${id}/texto`)).status).toBe(409);
+    expect((await t.app.request('/api/quedadas/no-existe/texto')).status).toBe(404);
+  });
+});

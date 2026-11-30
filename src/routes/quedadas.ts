@@ -9,6 +9,9 @@ import { crearLogger, type Logger } from '../log.js';
 import { proximosFines, sabadoPermitido } from '../motor/calendario.js';
 import { crearBus, emitir, type Bus } from '../moderador/bus.js';
 import { negociar } from '../moderador/negociacion.js';
+import type { PlanFinal } from '../../web/src/lib/mesa-estado.js';
+import { planIcs } from '../quedadas/ics.js';
+import { textoWhatsapp } from '../quedadas/whatsapp.js';
 import {
   CuerpoVoto,
   ErrorAprobacion,
@@ -290,6 +293,25 @@ export function quedadasRoutes(deps: Deps, fetch: Fetch): Hono {
     if (!r.ok) return r.res;
     const { agente_id, decision, motivos, comentario } = r.datos;
     return responderVoto(c, deps, fetch, catalogo, { quedadaId: id, agenteId: agente_id, decision, motivos, comentario, via: 'mesa' });
+  });
+
+  // Calendario del plan aprobado.
+  app.get('/:id/plan.ics', (c) => {
+    const q = leerQuedada(deps.db, c.req.param('id'));
+    if (!q) return c.json({ error: 'not_found' }, 404);
+    if (q.estado !== 'aprobada' || q.plan_final === null) return c.json({ error: 'La quedada aún no está aprobada' }, 409);
+    return c.body(planIcs(q.id, q.plan_final as PlanFinal, deps.now()), 200, {
+      'Content-Type': 'text/calendar; charset=utf-8',
+      'Content-Disposition': 'attachment; filename="quedada.ics"',
+    });
+  });
+
+  // Texto para copiar al grupo de WhatsApp.
+  app.get('/:id/texto', (c) => {
+    const q = leerQuedada(deps.db, c.req.param('id'));
+    if (!q) return c.json({ error: 'not_found' }, 404);
+    if (q.plan_final === null) return c.json({ error: 'Todavía no hay plan' }, 409);
+    return c.body(textoWhatsapp(q.plan_final as PlanFinal), 200, { 'Content-Type': 'text/plain; charset=utf-8' });
   });
 
   app.get('/:id/eventos', (c) => {
