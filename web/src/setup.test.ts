@@ -205,6 +205,11 @@ describe('páginas /nueva/ y /mesa/<id>/', () => {
     expect(NAV.findIndex((n) => n.href === '/agentes/')).toBe(NAV.findIndex((n) => n.href === '/nueva/') + 1);
   });
 
+  it('NAV lleva «Historial» a /historial/, después de «Mis agentes»', () => {
+    expect(NAV).toContainEqual({ href: '/historial/', label: 'Historial' });
+    expect(NAV.findIndex((n) => n.href === '/historial/')).toBe(NAV.findIndex((n) => n.href === '/agentes/') + 1);
+  });
+
   it.each(['nueva', 'mesa'] as const)('/%s/ es de servidor, se pinta bajo Frame y sin estilos sueltos', async (ruta) => {
     expect(read(`src/app/${ruta}/page.tsx`)).not.toMatch(/^\s*['"]use client['"]/);
     const html = await pagina(ruta);

@@ -7,4 +7,5 @@ export const NAV: NavItem[] = [
   { href: '/', label: 'Inicio' },
   { href: '/nueva/', label: 'Nueva quedada' },
   { href: '/agentes/', label: 'Mis agentes' },
+  { href: '/historial/', label: 'Historial' },
 ];

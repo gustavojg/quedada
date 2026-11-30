@@ -11,7 +11,7 @@ export const PROMESA =
   'Tres personajes negocian el sábado en Madrid por vosotros: qué, cuándo, dónde, cuánto y cómo llegar sin coche. Sin cuentas y sin que nadie haga de organizador.';
 
 /** Rutas públicas que se exportan como página y van al sitemap (con barra final: trailingSlash). */
-export const PAGES: readonly string[] = ['/'];
+export const PAGES: readonly string[] = ['/', '/historial/'];
 
 export function sitemapXml(baseUrl: string, pages: readonly string[] = PAGES): string {
   const urls = pages.map((p) => `  <url><loc>${baseUrl}${p}</loc></url>`).join('\n');
