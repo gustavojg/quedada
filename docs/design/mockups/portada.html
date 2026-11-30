@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mockup: Portada — quedada</title>
+  <link rel="stylesheet" href="astryx-tokens.css">
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    /* Plantilla de mockup (ADR 0017): solo tokens de Astryx (ADR 0006) y las cifras de layout.md. */
+    :root {
+      color-scheme: light;
+      --layout-reading-width: 70rem; /* ancho máximo de lectura: 1120 px */
+      --space-module: var(--spacing-4); /* dentro del módulo: 16 px */
+      --space-between-modules: var(--spacing-12); /* entre módulos: 48 px */
+      --space-page-block: calc(var(--spacing-12) * 2); /* entre bloques de página: 96 px */
+      --layout-accent-border: calc(var(--border-width) * 3); /* borde de acento: 3 px */
+    }
+    body {
+      margin: 0;
+      background: var(--color-background-surface);
+      color: var(--color-text-primary);
+      font-family: var(--font-family-body);
+      font-size: var(--font-size-base);
+    }
+    .sheet-title {
+      margin: 0;
+      padding: var(--space-module);
+      color: var(--color-text-secondary);
+      font-size: var(--font-size-sm);
+    }
+    main.sheet {
+      display: grid;
+      gap: var(--space-page-block);
+      justify-items: center;
+      padding-block-end: var(--space-page-block);
+    }
+    [data-viewport] {
+      container: viewport / inline-size;
+      inline-size: 100%;
+      background: var(--color-background-muted);
+      /* El inset va en el bloque con fondo (no en .page): el texto no queda pegado al borde del color. */
+      box-sizing: border-box;
+      padding: var(--space-module);
+    }
+    /* Rejilla de 12 columnas; el eje de alineación es el borde izquierdo de la columna 1. */
+    .page {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--spacing-6);
+      row-gap: var(--space-between-modules);
+      max-inline-size: var(--layout-reading-width);
+      margin-inline: auto;
+      padding-block: var(--space-page-block);
+    }
+    .page > * { grid-column: 1 / -1; }
+    .site-header, .site-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: safe center;
+      justify-content: space-between;
+      gap: var(--space-module);
+    }
+    .site-footer { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+    .brand { margin: 0; font-family: var(--font-family-heading); font-weight: var(--font-weight-bold); }
+    .nav-list { display: flex; flex-wrap: wrap; gap: var(--space-module); margin: 0; padding: 0; list-style: none; }
+    a { color: var(--color-accent); }
+    h1, h2, h3 { margin: 0; font-family: var(--font-family-heading); font-weight: var(--font-weight-bold); }
+    h1 { font-size: var(--font-size-2xl); }
+    h2 { font-size: var(--font-size-xl); }
+    /* h3 al tamaño de texto y en negrita: con la escala de Astryx (14/17/20/24) no hay otro escalón de 1,25×. */
+    h3 { font-size: var(--font-size-base); }
+    p { margin: 0; max-inline-size: 65ch; }
+    .module { display: grid; gap: var(--space-module); align-content: start; }
+    .hero { display: grid; gap: var(--space-module); }
+    .hero-media {
+      aspect-ratio: 4 / 3;
+      background: var(--color-accent);
+      color: var(--color-on-accent);
+      display: grid;
+      place-content: center;
+      padding: var(--space-module);
+    }
+    .cards { display: grid; gap: var(--space-module); margin: 0; padding: 0; list-style: none; }
+    .card {
+      display: grid;
+      gap: var(--space-module);
+      padding: var(--space-module);
+      background: var(--color-background-surface);
+      border: var(--border-width) solid var(--color-border);
+      border-radius: var(--radius-element);
+    }
+    .steps { display: grid; gap: var(--space-module); margin: 0; padding-inline-start: var(--spacing-6); }
+    .button {
+      justify-self: start;
+      padding-block: var(--spacing-3);
+      padding-inline: var(--space-module);
+      background: var(--color-accent);
+      color: var(--color-on-accent);
+      border: 0;
+      border-radius: var(--radius-element);
+      font: inherit;
+      text-decoration: none;
+    }
+    .form { display: grid; gap: var(--space-module); max-inline-size: 36rem; }
+    .field { display: grid; gap: var(--spacing-2); }
+    .field input, .field textarea, .field select {
+      font: inherit;
+      padding: var(--spacing-3);
+      border: var(--border-width) solid var(--color-border);
+      border-radius: var(--radius-element);
+      background: var(--color-background-surface);
+      color: var(--color-text-primary);
+    }
+    .hint { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+    .notice {
+      padding: var(--space-module);
+      border-inline-start: var(--layout-accent-border) solid var(--color-success);
+      background: var(--color-background-surface);
+    }
+    details { padding-block: var(--space-module); border-block-end: var(--border-width) solid var(--color-border); }
+    summary { cursor: pointer; font-weight: var(--font-weight-bold); }
+    /* A partir de 720 px de contenedor (el bloque de 1280) la rejilla se abre; a 360 todo va en una columna. */
+    @container viewport (inline-size > 720px) {
+      .hero { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--spacing-6); align-items: center; }
+      .hero-text { grid-column: 1 / span 6; display: grid; gap: var(--space-module); }
+      .hero-media { grid-column: 7 / -1; }
+      .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .reading { grid-column: 1 / span 8; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Plantilla de docs/design/mockups/portada.html (ADR 0017): la misma página a 360 y a 1280 px. -->
+  <p class="sheet-title">Mockup «Portada» a 360 y 1280 px</p>
+  <main class="sheet">
+    <section data-viewport="360" style="max-width:360px">
+      <div class="page">
+        <header class="site-header">
+          <p class="brand">Marca de ejemplo</p>
+          <nav aria-label="Principal 360 px">
+            <ul class="nav-list">
+              <li><a href="portada.html">Inicio</a></li>
+              <li><a href="servicio.html">Servicios</a></li>
+              <li><a href="soporte.html">Ayuda</a></li>
+              <li><a href="formulario.html">Contacto</a></li>
+            </ul>
+          </nav>
+        </header>
+        <section class="module hero">
+          <div class="hero-text">
+            <h1>Titular de la portada</h1>
+            <p>Qué haces, para quién y dónde, en una frase.</p>
+            <a class="button" href="formulario.html">Pedir presupuesto</a>
+          </div>
+          <p class="hero-media">Foto del negocio (si falta, bloque de color de marca)</p>
+        </section>
+        <section class="module">
+          <h2>Prueba social</h2>
+          <ul class="cards">
+            <li class="card"><p>«Vinieron el día acordado y dejaron todo limpio.»</p><p class="hint">Cliente de ejemplo, Ciudad</p></li>
+            <li class="card"><p>«Presupuesto claro y sin sorpresas.»</p><p class="hint">Cliente de ejemplo, Ciudad</p></li>
+            <li class="card"><p>«Lo recomendaría sin dudar.»</p><p class="hint">Cliente de ejemplo, Ciudad</p></li>
+          </ul>
+        </section>
+        <section class="module">
+          <h2>Catálogo</h2>
+          <ul class="cards">
+            <li class="card"><h3>Servicio uno</h3><p>Qué incluye en una frase.</p><a href="servicio.html">Ver servicio</a></li>
+            <li class="card"><h3>Servicio dos</h3><p>Qué incluye en una frase.</p><a href="servicio.html">Ver servicio</a></li>
+            <li class="card"><h3>Servicio tres</h3><p>Qué incluye en una frase.</p><a href="servicio.html">Ver servicio</a></li>
+          </ul>
+        </section>
+        <section class="module">
+          <h2>Cómo funciona</h2>
+          <ol class="steps">
+            <li>Nos cuentas qué necesitas.</li>
+            <li>Te enviamos un presupuesto cerrado.</li>
+            <li>Hacemos el trabajo en la fecha acordada.</li>
+          </ol>
+        </section>
+        <section class="module">
+          <h2>Contacto</h2>
+          <p>Teléfono 000 000 000 · correo@example.com</p>
+          <a class="button" href="formulario.html">Escríbenos</a>
+        </section>
+        <footer class="site-footer">
+          <p>Marca de ejemplo · Calle de Ejemplo 1, Ciudad</p>
+          <p><a href="legal.html">Aviso legal y privacidad</a></p>
+        </footer>
+      </div>
+    </section>
+    <section data-viewport="1280" style="max-width:1280px">
+      <div class="page">
+        <header class="site-header">
+          <p class="brand">Marca de ejemplo</p>
+          <nav aria-label="Principal 1280 px">
+            <ul class="nav-list">
+              <li><a href="portada.html">Inicio</a></li>
+              <li><a href="servicio.html">Servicios</a></li>
+              <li><a href="soporte.html">Ayuda</a></li>
+              <li><a href="formulario.html">Contacto</a></li>
+            </ul>
+          </nav>
+        </header>
+        <section class="module hero">
+          <div class="hero-text">
+            <h1>Titular de la portada</h1>
+            <p>Qué haces, para quién y dónde, en una frase.</p>
+            <a class="button" href="formulario.html">Pedir presupuesto</a>
+          </div>
+          <p class="hero-media">Foto del negocio (si falta, bloque de color de marca)</p>
+        </section>
+        <section class="module">
+          <h2>Prueba social</h2>
+          <ul class="cards">
+            <li class="card"><p>«Vinieron el día acordado y dejaron todo limpio.»</p><p class="hint">Cliente de ejemplo, Ciudad</p></li>
+            <li class="card"><p>«Presupuesto claro y sin sorpresas.»</p><p class="hint">Cliente de ejemplo, Ciudad</p></li>
+            <li class="card"><p>«Lo recomendaría sin dudar.»</p><p class="hint">Cliente de ejemplo, Ciudad</p></li>
+          </ul>
+        </section>
+        <section class="module">
+          <h2>Catálogo</h2>
+          <ul class="cards">
+            <li class="card"><h3>Servicio uno</h3><p>Qué incluye en una frase.</p><a href="servicio.html">Ver servicio</a></li>
+            <li class="card"><h3>Servicio dos</h3><p>Qué incluye en una frase.</p><a href="servicio.html">Ver servicio</a></li>
+            <li class="card"><h3>Servicio tres</h3><p>Qué incluye en una frase.</p><a href="servicio.html">Ver servicio</a></li>
+          </ul>
+        </section>
+        <section class="module">
+          <h2>Cómo funciona</h2>
+          <ol class="steps">
+            <li>Nos cuentas qué necesitas.</li>
+            <li>Te enviamos un presupuesto cerrado.</li>
+            <li>Hacemos el trabajo en la fecha acordada.</li>
+          </ol>
+        </section>
+        <section class="module">
+          <h2>Contacto</h2>
+          <p>Teléfono 000 000 000 · correo@example.com</p>
+          <a class="button" href="formulario.html">Escríbenos</a>
+        </section>
+        <footer class="site-footer">
+          <p>Marca de ejemplo · Calle de Ejemplo 1, Ciudad</p>
+          <p><a href="legal.html">Aviso legal y privacidad</a></p>
+        </footer>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
