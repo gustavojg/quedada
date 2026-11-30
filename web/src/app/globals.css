@@ -348,3 +348,10 @@
     align-items: start;
   }
 }
+
+/*
+ * /aprobar/<id>/ (src/app/aprobar/page.tsx): quien vota llega desde un enlace, sin cuenta, y la cabecera no
+ * lleva navegación (docs/design/mockups/aprobar-id.html). CSS puro, sin parpadeo al hidratar; display: none
+ * también la saca del orden de tabulación. :has() es Baseline «Widely available» (.mwgrc).
+ */
+.sf-frame:has(.sf-aprobar) .sf-nav { display: none; }
