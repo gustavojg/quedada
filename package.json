@@ -13,6 +13,7 @@
     "test:licencias": "tsx scripts/licencias.ts",
     "test:build":"vitest run --config vitest.build.config.ts",
     "e2e": "playwright test",
+    "test:visual": "tsx scripts/test-visual.ts",
     "lighthouse": "tsx scripts/lighthouse.ts",
     "demo:grabar": "tsx scripts/demo-grabar.ts"
   },
