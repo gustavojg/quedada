@@ -131,6 +131,8 @@
   font-weight: var(--font-weight-bold);
 }
 .sf-mesa__marcador[data-abierto="false"] { display: none; }
+/* Aprobación tras el billete (src/ui/aprobacion.css, diferido): votos, enlaces y botones de cierre. */
+.sf-mesa__aprobacion { display: grid; gap: var(--spacing-6); }
 
 @media (min-width: 64rem) {
   .sf-mesa {

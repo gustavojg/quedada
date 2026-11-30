@@ -1,0 +1,35 @@
+/*
+ * /aprobar/<id>/ al cargar (src/app/aprobar/AprobarIsla.tsx): solo lo que pinta el estado de carga (columna de
+ * 480 px, cabecera «Votas por…» y el billete en esqueleto), para que no se mueva nada al hidratar. Se enlaza en
+ * la ruta, así que cuenta en su presupuesto (perf-budget.json): el resto de estilos de la aprobación
+ * (src/ui/aprobacion.css) viaja diferido con FormMotivos.tsx. Solo tokens.
+ */
+.sf-aprobar {
+  --sf-aprobar-ancho: calc(var(--spacing-12) * 10); /* 480 px */
+  --sf-avatar-lg: calc(var(--spacing-4) * 4); /* 64 px */
+}
+.sf-aprobar__columna {
+  display: grid;
+  gap: var(--spacing-6);
+  max-inline-size: var(--sf-aprobar-ancho);
+}
+.sf-aprobar__persona {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+.sf-aprobar__persona .sf-avatar,
+.sf-esqueleto--avatar-lg {
+  flex: none;
+  inline-size: var(--sf-avatar-lg);
+  block-size: var(--sf-avatar-lg);
+  border-radius: var(--sf-pill);
+}
+.sf-aprobar__quien {
+  display: grid;
+  gap: var(--spacing-2);
+  min-inline-size: 0;
+}
+.sf-aprobar__quien p { margin: 0; }
+.sf-aprobar__esqueleto-billete { min-block-size: calc(var(--spacing-12) * 8); }

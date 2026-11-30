@@ -43,7 +43,8 @@ function MasInfo({ plan }: { plan: PlanFinal }) {
   return null;
 }
 
-export function TarjetaPlanFinal({ plan, ronda, id = 'billete' }: { plan: PlanFinal; ronda: number; id?: string }) {
+/** `ronda` es opcional: /aprobar/<id>/ no la conoce y el billete se pinta sin esa línea. */
+export function TarjetaPlanFinal({ plan, ronda, id = 'billete' }: { plan: PlanFinal; ronda?: number; id?: string }) {
   const votacion = plan.motivo === 'votacion';
   const porQue = votacion
     ? (plan.explicacion ?? 'Al acabar las rondas, gana el plan con la nota mínima más alta.')
@@ -55,9 +56,11 @@ export function TarjetaPlanFinal({ plan, ronda, id = 'billete' }: { plan: PlanFi
           <Heading level={2} id={`${id}-t`}>
             {plan.nombre}
           </Heading>
-          <Text type="supporting" as="p">
-            Llegada en la ronda {ronda}
-          </Text>
+          {ronda !== undefined ? (
+            <Text type="supporting" as="p">
+              Llegada en la ronda {ronda}
+            </Text>
+          ) : null}
         </div>
         <p className={`sf-billete__sello${votacion ? ' sf-billete__sello--votacion' : ''}`}>{votacion ? 'ELEGIDO POR VOTACIÓN' : 'ACUERDO'}</p>
       </div>

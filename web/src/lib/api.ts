@@ -5,6 +5,7 @@
  */
 import type { AgenteEntrada, PersonalidadEntrada, PreferenciasEntrada, TipoLineaRoja } from './agente.js';
 import type { PlanFinal } from './mesa-estado.js';
+import type { Temporal } from './aprobacion.js';
 
 export type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 export interface ErrorCampo {
@@ -32,6 +33,14 @@ export interface ParticipanteVista {
   color: string;
   orden: number;
   local: boolean;
+  /** Preferencias temporales visibles de esta quedada (lo que dejó un «no me vale»). */
+  temporales: Temporal[];
+}
+
+export type DecisionVoto = 'si' | 'no';
+export interface VotoVista {
+  agente_id: string;
+  decision: DecisionVoto;
 }
 
 /** GET /api/quedadas/:id (src/routes/quedadas.ts). */
@@ -46,6 +55,8 @@ export interface QuedadaVista {
   max_rondas: number;
   plan_final: PlanFinal | null;
   puede_votar_en_mesa: boolean;
+  /** Votos de la versión vigente: solo quién y qué (sin motivos, comentarios ni tokens). */
+  votos: VotoVista[];
   participantes: ParticipanteVista[];
 }
 
@@ -163,4 +174,106 @@ export async function restaurarAgente(id: string, f: Fetch = porDefecto): Promis
 /** Los 4 próximos sábados (YYYY-MM-DD), el primero el más cercano. */
 export async function proximosFines(f: Fetch = porDefecto): Promise<string[]> {
   return (await json<{ fines: string[] }>(await f('/api/quedadas/fines'))).fines;
+}
+
+// --- Aprobación (ADR 0004: src/routes/aprobar.ts y src/routes/quedadas.ts) ---
+
+/** GET /api/aprobar/:id con un token válido. */
+export interface DatosAprobacion {
+  id: string;
+  estado: QuedadaVista['estado'];
+  version_plan: number;
+  reaperturas: number;
+  puede_rechazar: boolean;
+  plan: PlanFinal | null;
+  participante: { agente_id: string; nombre: string; avatar: string };
+  ya_voto: boolean;
+}
+
+export type LecturaAprobacion = { tipo: 'ok'; datos: DatosAprobacion } | { tipo: 'invalido' };
+
+export interface VotoEntrada {
+  decision: DecisionVoto;
+  motivos?: readonly string[];
+  comentario?: string | null;
+}
+
+/** Resultado de votar (enlace o mesa). `no_vale`: el enlace ya no sirve o la quedada no espera votos. */
+export type ResultadoVotar =
+  | { tipo: 'ok' }
+  | { tipo: 'ya_voto' }
+  | { tipo: 'sin_reaperturas' }
+  | { tipo: 'no_vale' }
+  | { tipo: 'errores'; errores: ErrorCampo[] };
+
+export interface EnlaceAprobacion {
+  agente_id: string;
+  nombre: string;
+  url: string;
+}
+
+const rutaAprobar = (id: string) => `/api/aprobar/${encodeURIComponent(id)}`;
+const rutaQuedada = (id: string) => `/api/quedadas/${encodeURIComponent(id)}`;
+/** El token va solo en la cabecera: nunca en la URL, la query ni el cuerpo. */
+const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
+
+/** Traduce la respuesta de un voto. 5xx (o una respuesta inesperada) lanza. */
+async function resultadoVoto(res: Response): Promise<ResultadoVotar> {
+  if (res.ok) return { tipo: 'ok' };
+  if (res.status === 422) return { tipo: 'errores', errores: (await res.json()) as ErrorCampo[] };
+  if (res.status === 409) {
+    const { error } = (await res.json().catch(() => ({}))) as { error?: string };
+    if (typeof error === 'string' && /ya vot/.test(error)) return { tipo: 'ya_voto' };
+    if (typeof error === 'string' && /reaperturas/.test(error)) return { tipo: 'sin_reaperturas' };
+    return { tipo: 'no_vale' };
+  }
+  if (res.status === 401 || res.status === 403 || res.status === 404) return { tipo: 'no_vale' };
+  throw new Error(`HTTP ${res.status}`);
+}
+
+/** Lo que ve quien abre `/aprobar/<id>#t=<token>`; `invalido` si el enlace no vale (401). */
+export async function leerAprobacion(id: string, token: string, f: Fetch = porDefecto): Promise<LecturaAprobacion> {
+  const res = await f(rutaAprobar(id), { headers: bearer(token), cache: 'no-store' });
+  if (res.status === 401) return { tipo: 'invalido' };
+  return { tipo: 'ok', datos: await json<DatosAprobacion>(res) };
+}
+
+/** Vota con el enlace. El comentario solo viaja en este cuerpo: se queda en `voto` y no llega a ningún agente. */
+export async function votarPorEnlace(id: string, token: string, voto: VotoEntrada, f: Fetch = porDefecto): Promise<ResultadoVotar> {
+  const res = await f(`${rutaAprobar(id)}/voto`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', ...bearer(token) },
+    body: JSON.stringify(voto),
+    cache: 'no-store',
+  });
+  return resultadoVoto(res);
+}
+
+/** Enlaces nuevos (invalidan los anteriores). Es la única respuesta que trae los tokens. */
+export async function generarEnlaces(id: string, f: Fetch = porDefecto): Promise<EnlaceAprobacion[]> {
+  const res = await f(`${rutaQuedada(id)}/enlaces`, { method: 'POST', cache: 'no-store' });
+  return (await json<{ enlaces: EnlaceAprobacion[] }>(res)).enlaces;
+}
+
+/** Vota desde la mesa por un agente (sin token: solo con todos los agentes locales). */
+export async function votarEnMesa(
+  id: string,
+  agente_id: string,
+  decision: DecisionVoto,
+  motivos?: readonly string[],
+  f: Fetch = porDefecto,
+): Promise<ResultadoVotar> {
+  const res = await f(`${rutaQuedada(id)}/votos`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ agente_id, decision, ...(motivos?.length ? { motivos } : {}) }),
+  });
+  return resultadoVoto(res);
+}
+
+/** Texto del plan para pegar en el grupo de WhatsApp. */
+export async function textoWhatsapp(id: string, f: Fetch = porDefecto): Promise<string> {
+  const res = await f(`${rutaQuedada(id)}/texto`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.text();
 }
