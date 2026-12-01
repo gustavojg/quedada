@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { MIGRATIONS, openDb } from './db.js';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { MIGRATIONS, ampliarCheckMotivoCierre, openDb } from './db.js';
 
 const columnas = (db: ReturnType<typeof openDb>, tabla: string) =>
   (db.prepare(`PRAGMA table_info(${tabla})`).all() as { name: string; pk: number }[]);
@@ -39,5 +43,52 @@ describe('modelo de datos', () => {
     expect(() =>
       db.prepare(`INSERT INTO quedada (id, sabado, semilla, max_rondas, estado, creada_el) VALUES ('q1', '2026-11-28', 1, 6, 'otro', '2026-11-27')`).run(),
     ).toThrow();
+  });
+});
+
+describe('ampliarCheckMotivoCierre', () => {
+  const antiguo = MIGRATIONS.map((m) => m.replace(", 'error_interno'", ''));
+  const sembrar = (db: DatabaseSync, completo: boolean) => {
+    db.exec('PRAGMA foreign_keys = ON');
+    for (const sql of antiguo) db.exec(sql);
+    db.exec(`INSERT INTO quedada (id, sabado, semilla, max_rondas, estado, creada_el) VALUES ('q1','2026-11-28',1,6,'negociando','x')`);
+    db.exec(`INSERT INTO participante (quedada_id, agente_id, orden, persona_json) VALUES ('q1','a',0,'{}')`);
+    if (!completo) return;
+    db.exec(`INSERT INTO evento VALUES ('q1',1,'moderador',1,0,NULL,'{}','x')`);
+    db.exec(`INSERT INTO voto (quedada_id, agente_id, version_plan, decision, via, creado_el) VALUES ('q1','a',0,'si','mesa','x')`);
+  };
+  const cuenta = (db: DatabaseSync, t: string) => (db.prepare(`SELECT count(*) n FROM ${t}`).get() as { n: number }).n;
+
+  it('conserva datos, admite error_interno y rechaza motivos inválidos', () => {
+    const db = new DatabaseSync(':memory:');
+    sembrar(db, true);
+    expect(() => db.exec(`UPDATE quedada SET motivo_cierre='error_interno'`)).toThrow();
+    ampliarCheckMotivoCierre(db);
+    for (const t of ['quedada', 'participante', 'evento', 'voto']) expect(cuenta(db, t), t).toBe(1);
+    expect(() => db.exec(`UPDATE quedada SET motivo_cierre='error_interno'`)).not.toThrow();
+    expect(() => db.exec(`UPDATE quedada SET motivo_cierre='otro'`)).toThrow();
+    expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
+    expect((db.prepare('PRAGMA foreign_keys').get() as { foreign_keys: number }).foreign_keys).toBe(1);
+  });
+
+  it('es idempotente', () => {
+    const db = new DatabaseSync(':memory:');
+    sembrar(db, true);
+    ampliarCheckMotivoCierre(db);
+    ampliarCheckMotivoCierre(db);
+    expect(cuenta(db, 'voto')).toBe(1);
+  });
+
+  it('openDb sobre un fichero antiguo conserva las filas', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qdb-'));
+    const file = path.join(dir, 'app.db');
+    const viejo = new DatabaseSync(file);
+    sembrar(viejo, false);
+    viejo.close();
+    const db = openDb(file);
+    expect(cuenta(db, 'quedada')).toBe(1);
+    expect(cuenta(db, 'participante')).toBe(1);
+    db.close();
+    fs.rmSync(dir, { recursive: true });
   });
 });
