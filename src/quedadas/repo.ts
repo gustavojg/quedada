@@ -8,7 +8,7 @@ import { Personalidad, Preferencias, Temporal, type Persona } from '../contenido
  */
 
 export type EstadoQuedada = 'negociando' | 'esperando_aprobaciones' | 'aprobada' | 'sin_acuerdo' | 'cancelada';
-export type MotivoCierre = 'acuerdo' | 'votacion' | 'sin_plan' | 'sin_plan_reapertura' | 'agente_no_responde';
+export type MotivoCierre = 'acuerdo' | 'votacion' | 'sin_plan' | 'sin_plan_reapertura' | 'agente_no_responde' | 'error_interno';
 export type TipoEvento = 'moderador' | 'agente' | 'plan_final' | 'voto' | 'reapertura' | 'cierre' | 'descartado';
 
 export interface Quedada {

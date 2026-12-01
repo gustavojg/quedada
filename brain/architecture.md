@@ -51,6 +51,11 @@ COLUMN`, al final, nunca se editan). Nombres en español y snake_case; fechas en
 - `meta(key PK, value)`: incluye `a2a_secret`.
 - `agente(id PK, origen ejemplo|propio, plantilla, personalidad_json, preferencias_json, token_version, creado_el, actualizado_el)`.
 - `quedada(id PK, sabado, semilla, max_rondas, estado, version_plan, reaperturas, plan_final_json, motivo_cierre, rapida, creada_el, cerrada_el)`.
+  `motivo_cierre` ∈ acuerdo, votacion, sin_plan, sin_plan_reapertura, agente_no_responde, error_interno. Para
+  ampliar el CHECK, `openDb` ejecuta tras `MIGRATIONS` el paso idempotente `ampliarCheckMotivoCierre`: reconstruye
+  la tabla (foreign_keys OFF, `quedada_nueva`, copia, DROP, RENAME) y comprueba `foreign_key_check`. La
+  negociación guarda `plan_final`, `version_plan`, estado y los eventos `plan_final` y `cierre` en una sola
+  transacción; la cancelación por error interno guarda `motivo_cierre = 'error_interno'` junto a su `cierre`.
 - `participante(PK quedada_id+agente_id, orden, local, persona_json congelada, temporales_json, token_hash, token_emitido_el)`.
 - `evento(PK quedada_id+seq, tipo, ronda, version_plan, agente_id, payload_json, creado_el)`: el log de la
   negociación; la transcripción del historial es este log. Inserciones idempotentes por PK.

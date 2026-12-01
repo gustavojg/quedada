@@ -111,6 +111,21 @@ describe('POST /api/quedadas', () => {
     expect(JSON.stringify(evs)).not.toContain('secreto-corrupto');
   });
 
+  it('un fallo interno guarda motivo_cierre error_interno, coherente con el evento cierre', async () => {
+    const t = testApp();
+    t.deps.db.exec(`CREATE TRIGGER romper BEFORE INSERT ON evento WHEN NEW.tipo = 'moderador' BEGIN SELECT RAISE(ABORT, 'fallo inyectado'); END`);
+    const id = await crear(t);
+    await esperarNegociacion(t.deps, id);
+    const res = await t.app.request(`/api/quedadas/${id}`);
+    const q = (await res.json()) as { estado: string; motivo_cierre: string | null; cerrada_el: string | null; plan_final: unknown };
+    expect(q).toMatchObject({ estado: 'cancelada', motivo_cierre: 'error_interno', plan_final: null });
+    expect(q.cerrada_el).not.toBeNull();
+    const ultimo = eventosDesde(t.deps.db, id, 0).at(-1)!;
+    expect(ultimo.tipo).toBe('cierre');
+    expect(ultimo.payload).toEqual({ estado: 'cancelada', motivo: q.motivo_cierre });
+    expect(JSON.stringify(ultimo)).not.toContain('fallo inyectado');
+  });
+
   it('si la negociación falla, el SSE abierto termina en cierre y no se cuelga', async () => {
     const t = testApp();
     t.deps.db.prepare("UPDATE meta SET value = 'secreto-corrupto' WHERE key = 'a2a_secret'").run();
