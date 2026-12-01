@@ -10,10 +10,12 @@ import { puntua } from '../motor/puntuacion.js';
 import { votar, type Candidata } from '../motor/votacion.js';
 import {
   actualizarEstado,
+  insertarEvento,
   leerQuedada,
   listarParticipantes,
   ultimoSeqAntesDe,
   versionToken,
+  type Evento,
   type EstadoQuedada,
   type MotivoCierre,
   type Participante,
@@ -113,9 +115,10 @@ export async function negociar(ctx: ContextoNegociacion): Promise<ResultadoNegoc
 
   let seq = ultimoSeqAntesDe(db, quedadaId, version);
   let ronda = 0;
-  async function evento(tipo: TipoEvento, payload: unknown, agente_id: string | null = null) {
+  /** Arma el evento siguiente (seq+1) sin guardarlo ni emitirlo. */
+  function armarEvento(tipo: TipoEvento, payload: unknown, agente_id: string | null = null): Evento {
     seq += 1;
-    const nuevo = emitir(db, ctx.bus, {
+    return {
       quedada_id: quedadaId,
       seq,
       tipo,
@@ -124,7 +127,10 @@ export async function negociar(ctx: ContextoNegociacion): Promise<ResultadoNegoc
       agente_id,
       payload,
       creado_el: ctx.now().toISOString(),
-    });
+    };
+  }
+  async function evento(tipo: TipoEvento, payload: unknown, agente_id: string | null = null) {
+    const nuevo = emitir(db, ctx.bus, armarEvento(tipo, payload, agente_id));
     // Solo se espera en los eventos nuevos: al reanudar, los ya guardados se reproducen sin pausa.
     if (nuevo && config.turnoPausaMs > 0) await esperar(config.turnoPausaMs);
   }
@@ -273,9 +279,30 @@ export async function negociar(ctx: ContextoNegociacion): Promise<ResultadoNegoc
       ...(motivo === 'votacion' ? { etiqueta: ETIQUETA_VOTACION, explicacion } : {}),
     };
     const nuevaVersion = version + 1;
-    await evento('plan_final', plan);
-    actualizarEstado(db, quedadaId, { plan_final: plan, version_plan: nuevaVersion });
-    return cerrar('esperando_aprobaciones', motivo);
+    // plan_final, estado de la quedada y cierre en una sola transacción: una caída antes del COMMIT deja la
+    // quedada en `negociando` con la version original y la reanudación reproduce los mismos seq.
+    const estado: EstadoQuedada = 'esperando_aprobaciones';
+    const pendientes: Evento[] = [];
+    const seqAntes = seq;
+    db.exec('BEGIN');
+    try {
+      const guardar = (ev: Evento) => {
+        if (insertarEvento(db, ev)) pendientes.push(ev);
+      };
+      guardar(armarEvento('plan_final', plan));
+      actualizarEstado(db, quedadaId, { plan_final: plan, version_plan: nuevaVersion, estado, motivo_cierre: motivo, cerrada_el: null });
+      guardar(armarEvento('cierre', { estado, motivo }));
+      db.exec('COMMIT');
+    } catch (e) {
+      db.exec('ROLLBACK');
+      seq = seqAntes;
+      throw e;
+    }
+    for (const ev of pendientes) {
+      ctx.bus.publicar(ev);
+      if (config.turnoPausaMs > 0) await esperar(config.turnoPausaMs);
+    }
+    return { estado, motivo, rondas: ronda };
   }
 
   /** (5) Votación sobre las vivas y, si ninguna pasa la guardia, sobre todas las opciones válidas para todos. */

@@ -319,3 +319,74 @@ describe('negociar: reapertura', () => {
     expect(textos(eventos)).toEqual(['No hay ningún plan que cumpla las líneas rojas de todos']);
   });
 });
+
+describe('negociar: cierre atómico de plan_final', () => {
+  async function lanzar(t: Montada, id: string, version: number, bus = crearBus()) {
+    return negociar({
+      db: t.deps.db,
+      bus,
+      fetch: t.fetch,
+      config: t.deps.config,
+      catalogo: CATALOGO,
+      now: t.deps.now,
+      log: t.deps.log!,
+      quedadaId: id,
+      semilla: 7,
+      version,
+    });
+  }
+  function crear(t: Montada, version: number) {
+    const id = `atom${++contador}`;
+    crearQuedada(t.deps.db, { id, sabado: SABADO, semilla: 7, maxRondas: 6, rapida: false, now: t.deps.now(), participantes: ['lucia', 'marcos'] });
+    if (version > 0) t.deps.db.prepare('UPDATE quedada SET version_plan = ?, reaperturas = ? WHERE id = ?').run(version, version, id);
+    return id;
+  }
+  const firma = (evs: Evento[]) => evs.map((e) => `${e.seq}:${e.tipo}:${e.version_plan}`);
+
+  it('caso feliz: estado coherente y plan_final y cierre al bus tras el COMMIT, en orden', async () => {
+    const t = montar();
+    const id = crear(t, 0);
+    const bus = crearBus();
+    const vistos: { tipo: string; estado: string | undefined }[] = [];
+    bus.suscribir(id, (e) => vistos.push({ tipo: e.tipo, estado: leerQuedada(t.deps.db, id)?.estado }));
+    await lanzar(t, id, 0, bus);
+    const q = leerQuedada(t.deps.db, id)!;
+    expect(q.estado).toBe('esperando_aprobaciones');
+    expect(q.version_plan).toBe(1);
+    expect(q.plan_final).not.toBeNull();
+    expect(['acuerdo', 'votacion']).toContain(q.motivo_cierre);
+    const finales = vistos.filter((v) => v.tipo === 'plan_final' || v.tipo === 'cierre');
+    expect(finales.map((v) => v.tipo)).toEqual(['plan_final', 'cierre']);
+    expect(finales.every((v) => v.estado === 'esperando_aprobaciones')).toBe(true);
+  });
+
+  for (const version of [0, 2]) {
+    it(`caída antes del COMMIT (version ${version}): nada a medias y la reanudación llega a version + 1 con los mismos seq`, async () => {
+      const limpia = montar();
+      const idLimpio = crear(limpia, version);
+      await lanzar(limpia, idLimpio, version);
+      const esperado = firma(eventosDesde(limpia.deps.db, idLimpio, 0));
+
+      const t = montar();
+      const id = crear(t, version);
+      const { db } = t.deps;
+      db.exec(`CREATE TRIGGER romper BEFORE INSERT ON evento WHEN NEW.tipo = 'cierre' BEGIN SELECT RAISE(ABORT, 'fallo inyectado'); END`);
+      const bus = crearBus();
+      const vistos: string[] = [];
+      bus.suscribir(id, (e) => vistos.push(e.tipo));
+      await expect(lanzar(t, id, version, bus)).rejects.toThrow('fallo inyectado');
+      const q = leerQuedada(db, id)!;
+      expect(q).toMatchObject({ estado: 'negociando', version_plan: version, plan_final: null, motivo_cierre: null });
+      const guardados = eventosDesde(db, id, 0).map((e) => e.tipo);
+      expect(guardados).not.toContain('plan_final');
+      expect(guardados).not.toContain('cierre');
+      expect(vistos).not.toContain('plan_final');
+      expect(vistos).not.toContain('cierre');
+
+      db.exec('DROP TRIGGER romper');
+      await lanzar(t, id, version);
+      expect(leerQuedada(db, id)).toMatchObject({ estado: 'esperando_aprobaciones', version_plan: version + 1 });
+      expect(firma(eventosDesde(db, id, 0))).toEqual(esperado);
+    });
+  }
+});
