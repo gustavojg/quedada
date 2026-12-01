@@ -68,6 +68,29 @@ describe('build ligero', () => {
     for (const face of css.match(/@font-face\s*{[^}]*}/g) ?? []) expect(face).toMatch(/font-display:\s*swap/);
   });
 
+  it('(i) globals.css declara Bricolage Grotesque y JetBrains Mono con @font-face propio, swap, woff2 existentes y sin CDN', () => {
+    const css = read('src/app/globals.css');
+    const faces = css.match(/@font-face\s*{[^}]*}/g) ?? [];
+    const esperadas = [
+      ['Bricolage Grotesque', 'BricolageGrotesque-Variable-latin.woff2'],
+      ['JetBrains Mono', 'JetBrainsMono-Variable-latin.woff2'],
+    ];
+    for (const [familia, fichero] of esperadas) {
+      const face = faces.find((f) => f.includes(`font-family: "${familia}"`) || f.includes(`font-family: '${familia}'`));
+      expect(face, familia).toBeDefined();
+      expect(face).toMatch(/font-display:\s*swap/);
+      const ruta = face?.match(/src:\s*url\((["'])(\/fonts\/[^"')]+\.woff2)\1\)/)?.[2];
+      expect(ruta, `${familia} src`).toBe(`/fonts/${fichero}`);
+      expect(existsSync(join(web, 'public', ruta as string))).toBe(true);
+    }
+    expect(css).not.toMatch(/https?:\/\//);
+    expect(css).not.toMatch(/\/\/fonts\.googleapis|fonts\.gstatic|@import\s+url\(/);
+    const imports = css.match(/@import[^;]*;/g) ?? [];
+    for (const i of imports) expect(i).toMatch(/@astryxdesign\//);
+    expect(imports).toHaveLength(3);
+    expect(css).not.toMatch(/hasta que se a[ñn]adan sus woff2/);
+  });
+
   it('(d) layout.tsx carga solo la WOFF2 latina con next/font/local: preload y font-display swap', () => {
     const src = read('src/app/layout.tsx');
     expect(src).toContain("from 'next/font/local'");
