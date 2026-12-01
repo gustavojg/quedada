@@ -66,6 +66,8 @@ export const Turno = z
     max_rondas: z.number().int().min(1).max(12),
     sabado: SabadoISO,
     semilla: z.number().int().min(0).max(0xffffffff),
+    /** Quedada que se negocia: el servidor responde con la persona congelada de `participante`. */
+    quedada_id: Id.optional(),
     /** Temporales del propio agente; nunca las de los demás. */
     temporales: z.array(Temporal).max(50),
     propuestas: z.array(PropuestaViva).max(MAX_PROPUESTAS),

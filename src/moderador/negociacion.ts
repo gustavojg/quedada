@@ -359,6 +359,7 @@ export async function negociar(ctx: ContextoNegociacion): Promise<ResultadoNegoc
         return votacion();
       }
       const t: Turno = {
+        quedada_id: quedadaId,
         ronda,
         max_rondas: maxRondas,
         sabado: quedada.sabado,

@@ -98,6 +98,22 @@ function cumpleTodos(plan: PlanFinal, personas: { preferencias: Preferencias }[]
 const textos = (evs: Evento[]) => evs.filter((e) => e.tipo === 'moderador').map((e) => (e.payload as { texto: string }).texto);
 
 describe('negociar: escenarios', () => {
+  it('los POST A2A llevan el quedada_id de la quedada', async () => {
+    const t = montar();
+    const vistos: unknown[] = [];
+    const base = t.fetch;
+    t.fetch = async (req: Request) => {
+      if (req.method === 'POST' && /\/a2a$/.test(new URL(req.url).pathname)) {
+        const c = (await req.clone().json()) as { params: { message: { parts: { text: string }[] } } };
+        vistos.push((JSON.parse(c.params.message.parts[0]!.text) as { quedada_id?: string }).quedada_id);
+      }
+      return base(req);
+    };
+    const { id } = await correr(t, ['lucia', 'marcos']);
+    expect(vistos.length).toBeGreaterThan(0);
+    expect(vistos.every((v) => v === id)).toBe(true);
+  });
+
   it('2 caseros y 1 aventurero con 30 €: plan final en ≤ max_rondas que cumple a los tres', async () => {
     const t = montar();
     const marcos = ejemplo('marcos');

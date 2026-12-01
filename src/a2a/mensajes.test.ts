@@ -122,6 +122,15 @@ describe('Turno', () => {
 });
 
 describe('leerTurno', () => {
+  it('quedada_id opcional y validado', () => {
+    expect(leerTurno(JSON.stringify({ ...turno, quedada_id: 'q-1_A' })).ok).toBe(true);
+    expect(leerTurno(JSON.stringify(turno)).ok).toBe(true);
+    expect(leerTurno(JSON.stringify({ ...turno, quedada_id: 'a b' })).ok).toBe(false);
+    expect(leerTurno(JSON.stringify({ ...turno, quedada_id: 'ñ' })).ok).toBe(false);
+    expect(leerTurno(JSON.stringify({ ...turno, quedada_id: 'a'.repeat(65) })).ok).toBe(false);
+    expect(leerTurno(JSON.stringify({ ...turno, quedada_id: 'a'.repeat(64) })).ok).toBe(true);
+  });
+
   it('JSON válido con un Turno → ok', () => {
     const r = leerTurno(JSON.stringify(turno));
     expect(r.ok).toBe(true);
