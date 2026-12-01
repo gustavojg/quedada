@@ -178,6 +178,16 @@ describe('la transcripción: /historial/<id>/ es la mesa en solo lectura', () =>
     expect(h).not.toContain('Ir a Inicio');
   });
 
+  it('el subtítulo sale del día y la fecha del plan final, no del sábado de la quedada', async () => {
+    const q = quedada({ plan_final: { ...plan(2), dia: 'domingo', fecha: '2026-11-29' } });
+    const h = await pintar(cargaLista(q, await cargarLogica()), reducir(q, eventos()), true);
+    const sub = /Domingo 29 de noviembre[^<]*Solo lectura\./.exec(h);
+    expect(sub).not.toBeNull();
+    expect(sub![0]).not.toContain('2026');
+    expect(h).not.toContain('Sábado 28 de noviembre');
+    expect(h).not.toMatch(/Sábado[^<]*Solo lectura\./);
+  });
+
   it('(f) en /mesa/<id>/ sigue todo igual: botones de voto, enlaces y sin «Solo lectura.»', async () => {
     const q = quedada({ estado: 'esperando_aprobaciones', votos: [] });
     const e = reducir(q, eventos().slice(0, -3));

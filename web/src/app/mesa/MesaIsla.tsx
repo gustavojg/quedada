@@ -267,8 +267,10 @@ export function VistaMesa({
   const cancelada = e?.cierre?.estado === 'cancelada' && !canceladaSinHilo;
   // El «Ronda 1… está pensando» de la espera solo tiene sentido si la negociación sigue viva.
   const negociando = e !== null && !e.cierre && !e.plan && !e.sinPlan && (!soloLectura || q?.estado === 'negociando');
+  // En la transcripción con plan, el subtítulo dice el día del plan (puede ser domingo), como el billete.
+  const pf = soloLectura ? lista?.q.plan_final : null;
   const fecha = lista
-    ? `${lista.m.nombreDia('sabado')} ${lista.m.fechaLarga(lista.q.sabado).replace(/ de \d{4}$/, '')}, en Madrid y sin coche`
+    ? `${lista.m.nombreDia(pf ? pf.dia : 'sabado')} ${lista.m.fechaLarga(pf ? pf.fecha : lista.q.sabado).replace(/ de \d{4}$/, '')}, en Madrid y sin coche`
     : 'En Madrid y sin coche';
 
   const notasDe = (propuestaId: string): NotaDe[] => {
