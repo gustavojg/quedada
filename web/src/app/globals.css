@@ -16,12 +16,31 @@
 @import "@astryxdesign/core/astryx.css";
 @import "@astryxdesign/theme-neutral/theme.css";
 
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/BricolageGrotesque-Variable-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/JetBrainsMono-Variable-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /*
  * Tokens de Quedada (docs/DESIGN.md, «## Tokens»): sobremesa madrileña, crema de servilleta, ladrillo de
  * Lavapiés y tinta café. Solo tema claro (Modo oscuro: no). Mismos nombres y valores que
  * docs/design/tokens.css (lo genera la fábrica; lo vigila `sf design tokens-check`). Figtree es la de
- * next/font (--font-figtree, con su reserva ajustada); Bricolage Grotesque y JetBrains Mono caen a la
- * reserva hasta que se añadan sus woff2 a web/public/fonts/ (ADR 0007).
+ * next/font (--font-figtree, con su reserva ajustada); Bricolage Grotesque y JetBrains Mono son woff2
+ * propios de web/public/fonts/ (OFL-1.1, ADR 0007), declarados justo encima con swap; la reserva
+ * hace de respaldo mientras cargan.
  */
 [data-astryx-theme="neutral"] {
   color-scheme: light;
