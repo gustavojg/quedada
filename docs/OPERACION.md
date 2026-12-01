@@ -121,7 +121,14 @@ curl -fsSI http://127.0.0.1:3000/
 
 - `/health` responde `{"ok":true,...}` con el campo `commit`: tiene que ser el commit de la tag desplegada.
 - Si el destino publica `/sf-release.txt` (ADR 0026), su tag tiene que coincidir con la release aprobada.
-- La portada responde 200 y la función esencial del producto funciona, a mano o con su smoke.
+- La portada responde 200 y la función esencial del producto funciona. El smoke real es
+  `tests/e2e/smoke-staging.spec.ts`: comprueba con 200 y su forma los endpoints de la API, la card A2A de
+  Lucía y los shells de mesa, historial y aprobación, y lanza una quedada rápida hasta
+  `esperando_aprobaciones`. Usa `TURNO_PAUSA_MS` por defecto y tarda ~11–15 s.
+
+```sh verify=smoke
+pnpm exec playwright test tests/e2e/smoke-staging.spec.ts
+```
 
 ## Actualización desde la versión anterior
 

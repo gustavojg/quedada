@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -50,6 +50,12 @@ describe("OPERACION.md y .env.example", () => {
       .filter(([v, secreto]) => !(secreto ? todas : activas).has(v))
       .map(([v]) => v);
     expect(faltan).toEqual([]);
+  });
+
+  it("«Verificación posterior» cita el smoke de staging y el fichero existe", () => {
+    const smoke = "tests/e2e/smoke-staging.spec.ts";
+    expect(ops).toContain(smoke);
+    expect(existsSync(resolve(raiz, smoke))).toBe(true);
   });
 
   it(".env.example declara las variables de la mesa", () => {
