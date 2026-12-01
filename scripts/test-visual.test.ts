@@ -33,6 +33,9 @@ describe('pnpm test:visual (ADR 0007)', () => {
     // Sin variables de entorno del host: nada de secretos dentro del contenedor.
     expect(args).not.toContain('-e');
     expect(args).not.toContain('--env-file');
+    // Chromium necesita memoria compartida, pero no el IPC del host.
+    expect(args).not.toContain('--ipc=host');
+    expect(args).toContain('--shm-size=1g');
   });
 
   it('pasa --update-snapshots y rechaza argumentos que no son opciones simples', () => {

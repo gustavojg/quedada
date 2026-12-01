@@ -42,7 +42,8 @@ export function argumentosDocker(pkg: PackageJson, repo: string, extra: readonly
   return [
     'run',
     '--rm',
-    '--ipc=host',
+    // Chromium necesita memoria compartida; basta con ampliarla, sin compartir el IPC del host.
+    '--shm-size=1g',
     '-v',
     `${repo}:/work`,
     // Volúmenes anónimos: el contenedor instala sus dependencias sin pisar las del host.
