@@ -246,11 +246,12 @@ export function VistaHistorial({ carga, onReintentar }: VistaHistorialProps) {
         </div>
       ) : carga.filas.length === 0 ? (
         <div className="sf-vacio sf-historial__vacio">
-          <svg className="sf-historial__ilustracion" viewBox="0 0 192 120" aria-hidden="true" focusable="false">
-            <circle className="sf-historial__silla" cx="40" cy="38" r="16" />
-            <circle className="sf-historial__silla" cx="152" cy="38" r="16" />
-            <circle className="sf-historial__silla" cx="96" cy="100" r="16" />
-            <circle className="sf-historial__tablero" cx="96" cy="56" r="34" />
+          {/* Tablero y tres sillas vacías separadas de él, todas dentro del viewBox. */}
+          <svg className="sf-historial__ilustracion" viewBox="0 8 192 120" aria-hidden="true" focusable="false">
+            <circle className="sf-historial__silla" cx="40" cy="56" r="14" />
+            <circle className="sf-historial__silla" cx="152" cy="56" r="14" />
+            <circle className="sf-historial__silla" cx="96" cy="108" r="14" />
+            <circle className="sf-historial__tablero" cx="96" cy="56" r="28" />
           </svg>
           <Text as="p">{TEXTO_VACIO}</Text>
           <BotonRapida />

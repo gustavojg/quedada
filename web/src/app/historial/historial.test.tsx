@@ -150,6 +150,31 @@ describe('VistaHistorial', () => {
     expect(h).not.toContain('<table');
   });
 
+  it('la ilustración del vacío: sillas separadas del tablero y ningún círculo recortado', async () => {
+    const h = await html(<VistaHistorial carga={await cargarHistorial(async () => [])} onReintentar={() => {}} />);
+    const svg = /<svg[^>]*sf-historial__ilustracion[\s\S]*?<\/svg>/.exec(h)![0];
+    const [vx, vy, vw, vh] = /viewBox="([^"]+)"/.exec(svg)![1]!.split(/\s+/).map(Number) as [number, number, number, number];
+    const circulos = [...svg.matchAll(/<circle class="([^"]+)" cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g)].map((m) => ({
+      clase: m[1]!,
+      x: Number(m[2]),
+      y: Number(m[3]),
+      r: Number(m[4]),
+    }));
+    const tablero = circulos.filter((c) => c.clase === 'sf-historial__tablero');
+    const sillas = circulos.filter((c) => c.clase === 'sf-historial__silla');
+    expect(tablero).toHaveLength(1);
+    expect(sillas).toHaveLength(3);
+    const t = tablero[0]!;
+    for (const s of sillas) expect(Math.hypot(s.x - t.x, s.y - t.y)).toBeGreaterThan(s.r + t.r);
+    // El trazo (2) cabe dentro del viewBox.
+    for (const c of circulos) {
+      expect(c.x - c.r - 1).toBeGreaterThanOrEqual(vx);
+      expect(c.y - c.r - 1).toBeGreaterThanOrEqual(vy);
+      expect(c.x + c.r + 1).toBeLessThanOrEqual(vx + vw);
+      expect(c.y + c.r + 1).toBeLessThanOrEqual(vy + vh);
+    }
+  });
+
   it('(e) si listarQuedadas falla: el aviso y «Reintentar», que vuelve a pedir', async () => {
     const listar = vi.fn(async (): Promise<FilaHistorial[]> => {
       throw new Error('HTTP 500');
