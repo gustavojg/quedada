@@ -138,8 +138,24 @@
   .sf-historial__tabla tbody td:first-child { inline-size: var(--sf-historial-fecha); }
 }
 
-/* Vacío y error. */
-.sf-historial__ilustracion { inline-size: min(100%, var(--sf-historial-ilustracion)); block-size: auto; }
+/* Vacío y error: una superficie con borde y todo centrado, como la caja de estado del mockup. */
+.sf-historial__caja {
+  justify-items: center;
+  gap: var(--spacing-4);
+  padding: var(--spacing-6) var(--spacing-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+  text-align: center;
+}
+.sf-historial__caja > p { max-inline-size: 60ch; text-wrap: pretty; }
+/* Dentro de la caja, el aviso no lleva un segundo borde: la caja ya lo enmarca. */
+.sf-historial__caja .sf-historial__error {
+  justify-content: center;
+  padding: 0;
+  border: 0;
+}
+.sf-historial__ilustracion { display: block; inline-size: min(100%, var(--sf-historial-ilustracion)); block-size: auto; }
 .sf-historial__tablero { fill: var(--color-background-surface); stroke: var(--color-text-primary); stroke-width: 2; }
 .sf-historial__silla { fill: var(--color-background-surface); stroke: var(--color-border); stroke-width: 2; stroke-dasharray: 4 4; }
 .sf-historial__error {

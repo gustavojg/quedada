@@ -202,6 +202,21 @@ describe('VistaHistorial', () => {
     expect(error.replace(/<[^>]+>/g, ' ')).toContain(ERROR);
   });
 
+  it('vacío y error van en una superficie con borde, centrados como en el mockup', async () => {
+    const css = read('src/app/historial/historial.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    const regla = /\.sf-historial__caja\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(regla).toMatch(/background:\s*var\(--color-background-surface\)/);
+    expect(regla).toMatch(/border:\s*var\(--border-width\) solid var\(--color-border\)/);
+    expect(regla).toMatch(/border-radius:\s*var\(--radius-element\)/);
+    expect(regla).toMatch(/padding:\s*var\(--spacing-/);
+    expect(regla).toMatch(/justify-items:\s*center/);
+    expect(regla).toMatch(/text-align:\s*center/);
+    const vacio = await html(<VistaHistorial carga={await cargarHistorial(async () => [])} onReintentar={() => {}} />);
+    expect(vacio).toMatch(/class="[^"]*sf-historial__vacio[^"]*sf-historial__caja|class="[^"]*sf-historial__caja[^"]*sf-historial__vacio/);
+    const error = await html(<VistaHistorial carga={{ tipo: 'error' }} onReintentar={() => {}} />);
+    expect(error).toMatch(/<div[^>]*class="[^"]*sf-historial__caja[^"]*"[^>]*role="alert"|<div[^>]*role="alert"[^>]*class="[^"]*sf-historial__caja/);
+  });
+
   it('historial.css solo usa tokens', () => {
     const css = read('src/app/historial/historial.css').replace(/\/\*[\s\S]*?\*\//g, '');
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);

@@ -234,7 +234,7 @@ export function VistaHistorial({ carga, onReintentar }: VistaHistorialProps) {
       {carga.tipo === 'cargando' ? (
         esqueletos
       ) : carga.tipo === 'error' ? (
-        <div className="sf-aviso" role="alert">
+        <div className="sf-aviso sf-historial__caja" role="alert">
           <p className="sf-historial__error">
             <Icono id="i-aviso" />
             <span>{TEXTO_ERROR}</span>
@@ -245,7 +245,7 @@ export function VistaHistorial({ carga, onReintentar }: VistaHistorialProps) {
           </button>
         </div>
       ) : carga.filas.length === 0 ? (
-        <div className="sf-vacio sf-historial__vacio">
+        <div className="sf-vacio sf-historial__vacio sf-historial__caja">
           {/* Tablero y tres sillas vacías separadas de él, todas dentro del viewBox. */}
           <svg className="sf-historial__ilustracion" viewBox="0 8 192 120" aria-hidden="true" focusable="false">
             <circle className="sf-historial__silla" cx="40" cy="56" r="14" />
