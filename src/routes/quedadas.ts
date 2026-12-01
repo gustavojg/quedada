@@ -26,6 +26,7 @@ import {
   actualizarEstado,
   crearQuedada,
   eventosDesde,
+  insertarEvento,
   leerQuedada,
   listarParticipantes,
   listarQuedadas,
@@ -106,11 +107,11 @@ export function lanzarNegociacion(
         log.warn('negociación interrumpida por un error interno; la quedada queda cancelada');
         try {
           const ahora = deps.now().toISOString();
-          actualizarEstado(deps.db, id, { estado: 'cancelada', cerrada_el: ahora });
           // El contrato del SSE es que el flujo acaba en `cierre`: sin él, un cliente conectado esperaría siempre.
-          // El payload no lleva el error ni nada sensible.
+          // El payload no lleva el error ni nada sensible. Estado, motivo y cierre van en una sola transacción;
+          // el bus recibe el evento solo tras el COMMIT.
           const maxSeq = eventosDesde(deps.db, id, 0).at(-1)?.seq ?? 0;
-          emitir(deps.db, busDe(deps), {
+          const cierre: Evento = {
             quedada_id: id,
             seq: maxSeq + 1,
             tipo: 'cierre',
@@ -119,7 +120,17 @@ export function lanzarNegociacion(
             agente_id: null,
             payload: { estado: 'cancelada', motivo: 'error_interno' },
             creado_el: ahora,
-          });
+          };
+          deps.db.exec('BEGIN');
+          try {
+            actualizarEstado(deps.db, id, { estado: 'cancelada', motivo_cierre: 'error_interno', cerrada_el: ahora });
+            insertarEvento(deps.db, cierre);
+            deps.db.exec('COMMIT');
+          } catch (e) {
+            deps.db.exec('ROLLBACK');
+            throw e;
+          }
+          busDe(deps).publicar(cierre);
         } catch {
           log.warn('no se pudo marcar la quedada como cancelada');
         }
