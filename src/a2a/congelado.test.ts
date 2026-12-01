@@ -23,7 +23,7 @@ const SEMILLA = 11;
 type Intervencion = (db: DatabaseSync, primero: string) => void;
 
 /** Edición que cambia la decisión: presupuesto 0 y líneas rojas que vetan casi todo. */
-const editar: Intervencion = (db) => {
+const editar: Intervencion = (db, _primero) => {
   for (const id of PARTICIPANTES) {
     const f = db.prepare('SELECT personalidad_json, preferencias_json FROM agente WHERE id = ?').get(id) as {
       personalidad_json: string;
@@ -149,7 +149,7 @@ describe('persona congelada a mitad de negociación', () => {
     for (const e of parciales) {
       insertarEvento(t.deps.db, { ...e, quedada_id: 'zq-otra', payload: JSON.parse(JSON.stringify(e.payload).replaceAll('zq-ref', 'zq-otra')) as unknown });
     }
-    editar(t.deps.db);
+    editar(t.deps.db, '');
     await correrNegociacion(t, 'zq-otra');
     expect(transcripcion(t, 'zq-otra')).toEqual(ref);
   });
@@ -157,7 +157,7 @@ describe('persona congelada a mitad de negociación', () => {
   it('4. una quedada creada después de la edición usa la persona editada', async () => {
     const ref = await referencia();
     const t = montar();
-    editar(t.deps.db);
+    editar(t.deps.db, '');
     crear(t, 'zq-nueva');
     const f = t.deps.db.prepare("SELECT persona_json FROM participante WHERE quedada_id = 'zq-nueva' AND agente_id = 'lucia'").get() as {
       persona_json: string;
