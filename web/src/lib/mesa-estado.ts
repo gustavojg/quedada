@@ -213,6 +213,35 @@ function horaDe(iso: string): string {
   return new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }).format(d);
 }
 
+/**
+ * Etiquetas de los motivos de «No me vale», en minúscula para ir tras los dos puntos. Son las de `MOTIVOS` de
+ * ./aprobacion.ts (lo comprueba mesa-estado.test.ts): no se importan porque este módulo lo carga también el
+ * servidor (NodeNext, con `.js`) y Turbopack no resuelve un import de valor con `.js` entre módulos de lib.
+ */
+export const ETIQUETAS_MOTIVO: Readonly<Record<string, string>> = {
+  muy_caro: 'es muy caro',
+  lejos: 'me pilla lejos',
+  no_puedo_dia_hora: 'ese día u hora no puedo',
+  tipo_plan: 'no me apetece ese tipo de plan',
+  demasiado_movido: 'demasiado movido',
+  demasiado_tranquilo: 'demasiado tranquilo',
+  otro: 'otro motivo',
+};
+const ETIQUETA_MOTIVO = new Map<string, string>(Object.entries(ETIQUETAS_MOTIVO));
+const LISTA = new Intl.ListFormat('es-ES', { style: 'long', type: 'conjunction' });
+
+/**
+ * «Marcos dice «No me vale»: es muy caro y me pilla lejos.» El payload de `reapertura` (src/quedadas/aprobacion.ts)
+ * trae `{ reaperturas, motivos }` y quién rechaza en `agente_id`; el nombre sale de lo que ese agente dijo en el
+ * hilo (si no habló, su id). Solo se copian las etiquetas de los motivos conocidos; el comentario libre no viaja
+ * en el evento.
+ */
+function textoRechazo(hilo: readonly ItemHilo[], agente_id: string, motivos: unknown): string {
+  const nombre = hilo.find((x): x is Extract<ItemHilo, { tipo: 'agente' }> => x.tipo === 'agente' && x.agente_id === agente_id)?.nombre ?? agente_id;
+  const etiquetas = (Array.isArray(motivos) ? motivos : []).map((m) => ETIQUETA_MOTIVO.get(String(m))).filter((m): m is string => !!m);
+  return etiquetas.length ? `${nombre} dice «No me vale»: ${LISTA.format([...new Set(etiquetas)])}.` : `${nombre} dice «No me vale».`;
+}
+
 function variante(t: string): VarianteRotulo {
   if (/ no responde\.?$/.test(t)) return 'aviso';
   return 'ronda';
@@ -295,9 +324,12 @@ export function aplicar(estado: EstadoMesa, ev: EventoMesa): EstadoMesa {
 
     case 'reapertura': {
       // Renegociación: el plan anterior deja de valer y empieza otra versión con sus propias propuestas y
-      // sin votos. Los motivos del payload no se copian.
+      // sin votos. El hilo sigue y gana un rótulo con quién dijo «No me vale» y sus motivos (solo etiquetas).
       const n = esObjeto(p) && Number.isInteger(p.reaperturas) ? Number(p.reaperturas) : s.reaperturas + 1;
-      return { ...s, plan: null, cierre: null, sinPlan: null, propuestas: [], ronda: 0, votos: {}, reaperturas: Math.max(s.reaperturas, n) };
+      const hilo: ItemHilo[] = ev.agente_id
+        ? [...s.hilo, { tipo: 'moderador', seq: ev.seq, texto: textoRechazo(s.hilo, ev.agente_id, esObjeto(p) ? p.motivos : undefined), variante: 'aviso' }]
+        : s.hilo;
+      return { ...s, hilo, plan: null, cierre: null, sinPlan: null, propuestas: [], ronda: 0, votos: {}, reaperturas: Math.max(s.reaperturas, n) };
     }
 
     default:

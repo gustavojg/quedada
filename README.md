@@ -1,3 +1,5 @@
+[English](README.en.md) · Español
+
 # quedada
 
 Agentes con personalidad que negocian por ti el plan del fin de semana en Madrid. Cada persona del grupo
@@ -14,12 +16,16 @@ producto en `docs/` (PRD, arquitectura, diseño, decisiones), memoria del proyec
 
 ## Arrancar
 
+Con Node 24:
+
 ```bash
-corepack enable                 # pnpm 11 (packageManager de package.json)
-pnpm install                    # raíz y web/ (pnpm-lock.yaml)
-pnpm build                      # exporta la web a web/out + sitemap.xml y robots.txt
-pnpm start                      # http://127.0.0.1:3000 (API + web)
+corepack enable && pnpm install && pnpm local
 ```
+
+Abre http://127.0.0.1:3000. `pnpm local` es `pnpm build && pnpm start`: exporta la web a `web/out` (con
+sitemap.xml y robots.txt) y arranca la API y la web en un solo proceso y puerto. No hace falta ninguna
+cuenta, clave de API ni secreto: las variables de entorno, todas con valor por defecto, están en
+`.env.example`.
 
 Para desarrollar con recarga en caliente: `pnpm dev` (http://127.0.0.1:3000; Next reenvía `/api` y `/health`
 al servidor Hono en :3001).
@@ -27,9 +33,22 @@ al servidor Hono en :3001).
 Pruebas: `pnpm typecheck && pnpm test`; tras `pnpm build`, `pnpm test:build`. E2E con Chromium:
 `pnpm exec playwright install chromium` (una vez) y `pnpm e2e`. Variables de entorno en `.env.example`.
 
+## Pruebas visuales
+
+`pnpm test:visual` compara capturas de la mesa («tras la ronda 2» y «plan final», a 360 × 800 y 1280 × 800)
+con sus referencias (ADR 0007). Requiere Docker: el script (`scripts/test-visual.ts`) lanza
+`docker run --rm` de la imagen `mcr.microsoft.com/playwright:v1.65.1-noble` (la misma versión exacta que
+`@playwright/test`) con el repo montado en `/work`, instala dependencias en un volumen aparte, construye y
+ejecuta `playwright test -c playwright.visual.config.ts`. No pasa variables del host al contenedor.
+
+Las referencias (`tests/visual/mesa.spec.ts-snapshots/`) solo se generan o actualizan dentro de esa imagen,
+con `pnpm test:visual --update-snapshots`, en un commit aparte que aprueba gus. Nunca se hacen en el host:
+las fuentes y el renderizado cambian de una máquina a otra. Al subir Playwright cambian a la vez la imagen y
+las referencias.
+
 ## Verificación manual de la negociación
 
-Sin interfaz todavía: la API y el SSE se prueban con `curl`. Con `pnpm start` en marcha:
+Sin pasar por la interfaz, la API y el SSE se prueban con `curl`. Con `pnpm start` en marcha:
 
 ```bash
 curl -XPOST localhost:3000/api/quedadas/rapida            # → {"id":"<id>"} (Lucía, Marcos y Dani, próximo finde)
@@ -191,3 +210,7 @@ bloquea).
 - Toda respuesta lleva CSP, `X-Frame-Options`, `Referrer-Policy`, COOP y `nosniff`; HSTS si `BASE_URL` es
   https o el proxy manda `x-forwarded-proto: https`. La CSP permite `'unsafe-inline'` porque el export de
   Next inlinea los scripts de hidratación (deuda aceptada).
+
+## Licencia
+
+MIT. Sin servicios de pago, sin cuentas y sin claves: todo funciona en local.

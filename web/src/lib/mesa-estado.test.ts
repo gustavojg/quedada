@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { aplicar, cuando, cuanto, estadoInicial, fechaLarga, nombrePlan, type EstadoMesa, type PlanFinal } from './mesa-estado.js';
+import { MOTIVOS } from './aprobacion.js';
+import { aplicar, cuando, cuanto, estadoInicial, ETIQUETAS_MOTIVO, fechaLarga, nombrePlan, type EstadoMesa, type PlanFinal } from './mesa-estado.js';
 import type { EventoMesa } from './sse.js';
 
 let seq = 0;
@@ -211,18 +212,36 @@ describe('aprobación en el reducer', () => {
     expect(e.votos).toEqual({});
   });
 
-  it('`reapertura` vacía los votos, fija reaperturas y retira el plan; no copia los motivos', () => {
-    const e = reducir([
-      ...fin(),
-      ev('voto', 0, { decision: 'si' }, 'lucia'),
-      ev('voto', 0, { decision: 'no' }, 'marcos'),
-      ev('reapertura', 0, { reaperturas: 1, motivos: ['muy_caro'] }, 'marcos'),
-    ]);
+  it('`reapertura` vacía los votos, fija reaperturas y retira el plan; deja el rechazo con sus motivos en el hilo', () => {
+    const antes = reducir([...fin(), ev('voto', 0, { decision: 'si' }, 'lucia'), ev('voto', 0, { decision: 'no' }, 'marcos')]);
+    // Payload real de src/quedadas/aprobacion.ts: `{ reaperturas, motivos }`, con agente_id = quien rechaza.
+    const e = aplicar(antes, ev('reapertura', 0, { reaperturas: 1, motivos: ['muy_caro', 'lejos'] }, 'marcos'));
     expect(e.votos).toEqual({});
     expect(e.reaperturas).toBe(1);
     expect(e.plan).toBeNull();
     expect(e.cierre).toBeNull();
+    // El hilo anterior se conserva y se le suma el rótulo del rechazo, con el nombre y los motivos en texto.
+    expect(e.hilo.slice(0, antes.hilo.length)).toEqual(antes.hilo);
+    expect(e.hilo).toHaveLength(antes.hilo.length + 1);
+    expect(e.hilo.at(-1)).toEqual({ tipo: 'moderador', seq: e.ultimoSeq, texto: 'Marcos dice «No me vale»: es muy caro y me pilla lejos.', variante: 'aviso' });
+    // Solo la etiqueta: el valor crudo del motivo no se guarda.
     expect(JSON.stringify(e)).not.toContain('muy_caro');
+  });
+
+  it('las etiquetas del rótulo de rechazo son las de MOTIVOS (aprobacion.ts), en minúscula', () => {
+    expect(ETIQUETAS_MOTIVO).toEqual(Object.fromEntries(MOTIVOS.map((m) => [m.valor, m.etiqueta[0]!.toLowerCase() + m.etiqueta.slice(1)])));
+  });
+
+  it('`reapertura`: un motivo desconocido no se copia y, sin motivos conocidos, el rótulo va sin ellos', () => {
+    const e = reducir([...fin(), ev('reapertura', 0, { reaperturas: 1, motivos: ['<script>', 'otro'] }, 'lucia')]);
+    expect(e.hilo.at(-1)).toMatchObject({ texto: 'Lucía dice «No me vale»: otro motivo.', variante: 'aviso' });
+    const sin = reducir([...fin(), ev('reapertura', 0, { reaperturas: 1, motivos: ['<script>'] }, 'dani')]);
+    // Dani no habló en el hilo: se usa su id, nunca un nombre inventado.
+    expect(sin.hilo.at(-1)).toMatchObject({ texto: 'dani dice «No me vale».', variante: 'aviso' });
+    expect(JSON.stringify(sin)).not.toContain('<script>');
+    // Sin quién rechazó no hay rótulo (no se inventa el nombre).
+    const anon = reducir([...fin(), ev('reapertura', 0, { reaperturas: 1, motivos: ['lejos'] })]);
+    expect(anon.hilo.at(-1)).not.toMatchObject({ variante: 'aviso' });
   });
 
   it('`cierre` aprobada conserva los votos', () => {
