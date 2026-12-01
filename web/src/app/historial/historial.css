@@ -140,6 +140,7 @@
 
 /* Vacío y error: una superficie con borde y todo centrado, como la caja de estado del mockup. */
 .sf-historial__caja {
+  display: grid;
   justify-items: center;
   gap: var(--spacing-4);
   padding: var(--spacing-6) var(--spacing-4);
@@ -148,6 +149,8 @@
   background: var(--color-background-surface);
   text-align: center;
 }
+/* globals.css da a .sf-boton justify-self: start; en la caja, «Quedada rápida» y «Reintentar» van centrados. */
+.sf-historial__caja .sf-boton { justify-self: center; }
 .sf-historial__caja > p { max-inline-size: 60ch; text-wrap: pretty; }
 /* Dentro de la caja, el aviso no lleva un segundo borde: la caja ya lo enmarca. */
 .sf-historial__caja .sf-historial__error {

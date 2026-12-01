@@ -211,6 +211,10 @@ describe('VistaHistorial', () => {
     expect(regla).toMatch(/padding:\s*var\(--spacing-/);
     expect(regla).toMatch(/justify-items:\s*center/);
     expect(regla).toMatch(/text-align:\s*center/);
+    // .sf-boton lleva justify-self: start en globals.css: sin display: grid y esta regla, el botón queda a la izquierda.
+    expect(regla).toMatch(/display:\s*grid/);
+    const boton = /\.sf-historial__caja\s+\.sf-boton\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(boton).toMatch(/justify-self:\s*center/);
     const vacio = await html(<VistaHistorial carga={await cargarHistorial(async () => [])} onReintentar={() => {}} />);
     expect(vacio).toMatch(/class="[^"]*sf-historial__vacio[^"]*sf-historial__caja|class="[^"]*sf-historial__caja[^"]*sf-historial__vacio/);
     const error = await html(<VistaHistorial carga={{ tipo: 'error' }} onReintentar={() => {}} />);
