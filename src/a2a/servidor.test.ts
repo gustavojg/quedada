@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { crearQuedada } from '../quedadas/repo.js';
 import { testApp } from '../testing.js';
 import { Respuesta, type Turno } from './mensajes.js';
 import { obtenerSecreto, tokenAgente } from './tokens.js';
@@ -227,5 +228,71 @@ describe('POST /agents/:id/a2a', () => {
     const res = await app.request('/agents/lucia/otra-cosa');
     expect(res.status).toBe(404);
     expect(res.headers.get('content-type')).toContain('application/json');
+  });
+});
+
+describe('persona congelada por quedada_id', () => {
+  const nuevaQuedada = (t: ReturnType<typeof preparar>, id = 'qc1') =>
+    crearQuedada(t.deps.db, { id, sabado: '2026-12-05', semilla: 42, maxRondas: 6, rapida: false, now: t.deps.now(), participantes: ['lucia', 'dani'] });
+  const enviar = (t: ReturnType<typeof preparar>, qid: string | undefined, agente = 'lucia', token = t.tokenDe(agente)) =>
+    post(t.app, enviarV1(7, JSON.stringify({ ...turnoDePrueba(), ...(qid ? { quedada_id: qid } : {}) })), { authorization: `Bearer ${token}`, 'a2a-version': '1.0' }, agente);
+  const texto = async (res: Response) => ((await res.json()) as any).result.message.parts[0].text as string;
+  const editar = (t: ReturnType<typeof preparar>, agente: string) => {
+    const f = t.deps.db.prepare('SELECT personalidad_json, preferencias_json FROM agente WHERE id = ?').get(agente) as any;
+    const per = { ...JSON.parse(f.personalidad_json), nombre: 'Otra', terquedad: 1 };
+    const pref = { ...JSON.parse(f.preferencias_json), presupuesto_max: 0, lineas_rojas: ['presupuesto', 'distancia_max', 'alcohol'] };
+    t.deps.db.prepare('UPDATE agente SET personalidad_json = ?, preferencias_json = ? WHERE id = ?').run(JSON.stringify(per), JSON.stringify(pref), agente);
+  };
+
+  it('(a) editar el agente no cambia la respuesta con quedada_id', async () => {
+    const t = preparar();
+    nuevaQuedada(t);
+    const antes = await texto(await enviar(t, 'qc1'));
+    editar(t, 'lucia');
+    expect(await texto(await enviar(t, 'qc1'))).toBe(antes);
+  });
+
+  it('(b) agente borrado + token v1 + quedada_id → 200 con la respuesta congelada', async () => {
+    const t = preparar();
+    nuevaQuedada(t);
+    const antes = await texto(await enviar(t, 'qc1'));
+    t.deps.db.prepare('DELETE FROM agente WHERE id = ?').run('lucia');
+    const res = await enviar(t, 'qc1');
+    expect(res.status).toBe(200);
+    expect(await texto(res)).toBe(antes);
+  });
+
+  it('(c) quedada_id sin participante para ese agente → 401', async () => {
+    const t = preparar();
+    nuevaQuedada(t);
+    await esErrorAuth(await enviar(t, 'qc1', 'marcos'));
+    await esErrorAuth(await enviar(t, 'inexistente'));
+  });
+
+  it('(d) agente borrado sin quedada_id → 401', async () => {
+    const t = preparar();
+    t.deps.db.prepare('DELETE FROM agente WHERE id = ?').run('lucia');
+    await esErrorAuth(await enviar(t, undefined));
+  });
+
+  it('(e) la card refleja el agente vivo, sin preferencias; borrado → 404', async () => {
+    const t = preparar();
+    nuevaQuedada(t);
+    editar(t, 'lucia');
+    const res = await t.app.request('/agents/lucia/.well-known/agent-card.json');
+    const card = await res.text();
+    expect(JSON.parse(card).name).toBe('Otra');
+    expect(card).not.toContain('presupuesto_max');
+    expect(card).not.toContain('lineas_rojas');
+    t.deps.db.prepare('DELETE FROM agente WHERE id = ?').run('lucia');
+    expect((await t.app.request('/agents/lucia/.well-known/agent-card.json')).status).toBe(404);
+  });
+
+  it('(f) token inventado para un agente borrado → 401', async () => {
+    const t = preparar();
+    nuevaQuedada(t);
+    t.deps.db.prepare('DELETE FROM agente WHERE id = ?').run('lucia');
+    await esErrorAuth(await enviar(t, 'qc1', 'lucia', 'A'.repeat(43)));
+    await esErrorAuth(await enviar(t, 'qc1', 'lucia', tokenAgente(obtenerSecreto(t.deps.db), 'lucia', 2)));
   });
 });

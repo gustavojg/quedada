@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { A2A_VERSION_HEADER, Role, type Message } from '@a2a-js/sdk';
 import {
   DefaultRequestHandler,
@@ -21,7 +21,7 @@ import { Personalidad, Preferencias, type Persona, type Plan } from '../contenid
 import { mulberry32 } from '../motor/prng.js';
 import { construirCard, construirCardSdk } from './card.js';
 import { leerTurno, LIMITE_CUERPO, Respuesta } from './mensajes.js';
-import { verificarToken } from './tokens.js';
+import { obtenerSecreto, tokenAgente, verificarToken } from './tokens.js';
 
 /**
  * Agentes A2A locales bajo `/agents/:id/` (ADR 0002, docs/spike-a2a.md).
@@ -94,8 +94,19 @@ function leerPersonalidad(deps: Deps, id: string) {
   return Personalidad.parse(JSON.parse(fila.personalidad_json));
 }
 
-/** Fila completa del agente como Persona; null si no existe, lanza si está corrupta. */
-function leerPersona(deps: Deps, id: string): Persona | null {
+/**
+ * Persona del agente como Persona; null si no existe, lanza si está corrupta. Con `quedadaId` es la copia
+ * congelada de `participante` (null si ese agente no participa en la quedada); sin él, la fila viva de `agente`.
+ */
+function leerPersona(deps: Deps, id: string, quedadaId?: string): Persona | null {
+  if (quedadaId !== undefined) {
+    const f = deps.db.prepare('SELECT persona_json FROM participante WHERE quedada_id = ? AND agente_id = ?').get(quedadaId, id) as
+      | { persona_json: string }
+      | undefined;
+    if (!f) return null;
+    const p = JSON.parse(f.persona_json) as { personalidad?: unknown; preferencias?: unknown };
+    return { id, personalidad: Personalidad.parse(p.personalidad), preferencias: Preferencias.parse(p.preferencias) };
+  }
   const fila = deps.db.prepare('SELECT personalidad_json, preferencias_json FROM agente WHERE id = ?').get(id) as
     | { personalidad_json: string; preferencias_json: string }
     | undefined;
@@ -105,6 +116,27 @@ function leerPersona(deps: Deps, id: string): Persona | null {
     personalidad: Personalidad.parse(JSON.parse(fila.personalidad_json)),
     preferencias: Preferencias.parse(JSON.parse(fila.preferencias_json)),
   };
+}
+
+/** `quedada_id` de la primera parte de texto del mensaje, sin validar del todo (`leerTurno` lo hace después). */
+function extraerQuedadaId(cuerpo: Record<string, unknown>): string | undefined {
+  try {
+    const params = cuerpo.params as { message?: { parts?: { text?: unknown }[] } } | undefined;
+    const texto = params?.message?.parts?.[0]?.text;
+    if (typeof texto !== 'string') return undefined;
+    const q = (JSON.parse(texto) as { quedada_id?: unknown } | null)?.quedada_id;
+    return typeof q === 'string' ? q : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Agente borrado a mitad de negociación: solo vale el token de versión 1 (la que firma el moderador). */
+function tokenDeAgenteBorrado(deps: Deps, id: string, presentado: string): boolean {
+  if (deps.db.prepare('SELECT 1 FROM agente WHERE id = ?').get(id)) return false;
+  const esperado = Buffer.from(tokenAgente(obtenerSecreto(deps.db), id, 1));
+  const dado = Buffer.from(presentado);
+  return dado.length === esperado.length && timingSafeEqual(dado, esperado);
 }
 
 export function a2aRoutes(deps: Deps): Hono {
@@ -128,7 +160,8 @@ export function a2aRoutes(deps: Deps): Hono {
     async (c, next) => {
       const auth = c.req.header('authorization') ?? '';
       const m = /^Bearer ([A-Za-z0-9_-]+)$/.exec(auth);
-      if (!m || !verificarToken(deps.db, c.req.param('id'), m[1]!)) return noAutorizado(c);
+      const aid = c.req.param('id');
+      if (!m || !(verificarToken(deps.db, aid, m[1]!) || tokenDeAgenteBorrado(deps, aid, m[1]!))) return noAutorizado(c);
       return next();
     },
     bodyLimit({
@@ -137,10 +170,6 @@ export function a2aRoutes(deps: Deps): Hono {
     }),
     async (c) => {
       const id = c.req.param('id');
-      const persona = leerPersona(deps, id);
-      if (!persona) return noAutorizado(c);
-      const { personalidad } = persona;
-
       let cuerpo: Record<string, unknown>;
       try {
         const v: unknown = JSON.parse(await c.req.text());
@@ -149,6 +178,10 @@ export function a2aRoutes(deps: Deps): Hono {
       } catch {
         return c.json(errorRpc(-32700, 'JSON no válido'));
       }
+
+      const persona = leerPersona(deps, id, extraerQuedadaId(cuerpo));
+      if (!persona) return noAutorizado(c);
+      const { personalidad } = persona;
 
       const version = c.req.header(A2A_VERSION_HEADER) || '0.3';
       const card = construirCardSdk({ id, personalidad }, deps.config.baseUrl);
