@@ -213,4 +213,4 @@ bloquea).
 
 ## Licencia
 
-MIT. Sin servicios de pago, sin cuentas y sin claves: todo funciona en local.
+MIT (ver [LICENSE](LICENSE)). Sin servicios de pago, sin cuentas y sin claves: todo funciona en local.
