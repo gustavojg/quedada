@@ -1,84 +1,92 @@
 # CONTEXT — Quedada
 
-> Memoria persistente del producto. Todo agente lo lee ANTES de actuar.
-> Fuentes: `docs/PRD.md` (aprobado; MVP = Entrega 1), `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, `docs/decisions/`.
+> Persistent product memory. Every agent reads it BEFORE acting.
+> Sources: `docs/PRD.md` (approved; MVP = Delivery 1), `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, `docs/decisions/`.
 
-## Qué es
-Una web local y open source (MIT) en la que agentes con personalidad negocian por ti el plan del fin de
-semana en Madrid. Un moderador sin opinión da turnos, aplica reglas deterministas y declara acuerdo; las
-personas solo miran (si quieren) y aprueban. El moderador habla con los agentes **solo por A2A sobre HTTP**.
-Para Lucía (organiza los sábados con sus amigos) y, de referencia A2A, para Iker (desarrollador).
+## What it is
+A local, open source (MIT) website where agents with a personality negotiate the weekend plan in Madrid on
+your behalf. A moderator with no opinion of its own hands out turns, applies deterministic rules and declares
+agreement; people only watch (if they want to) and approve. The moderator talks to the agents **only via A2A
+over HTTP**. Built for «Lucía» (she organises Saturdays with her friends) and, as an A2A reference, for Iker
+(a developer).
 
-## Estado actual
-- Fase: MVP (Entrega 1), recién creado desde la plantilla: brain, modelo de datos y portada provisional.
-- Puertas antes de construir: **spike A2A sobre Hono** (`docs/spike-a2a.md`, ≤ 2 días, paso 0 del PRD) y
-  **`docs/design/APROBADO.md`** (7 maquetas) antes de cualquier interfaz.
-- Orden de cortes: 1 «Una quedada de punta a punta» · 2 «Cerrar la quedada» · 3 «Mi propio agente» ·
+## Current status
+- Phase: MVP (Delivery 1), freshly created from the template: brain, data model and provisional landing page.
+- Gates before building: **A2A spike on Hono** (`docs/spike-a2a.md`, ≤ 2 days, step 0 of the PRD) and
+  **`docs/design/APROBADO.md`** (7 mockups) before any interface work.
+- Order of slices: 1 «Una quedada de punta a punta» · 2 «Cerrar la quedada» · 3 «Mi propio agente» ·
   4 «Portada y acabado» (PRD §3.6).
-- Producción: no hay (solo local; pregunta abierta 1 del PRD). Staging efímero del catálogo.
+- Production: none (local only; open question 1 of the PRD). Ephemeral staging for the catalogue.
 
-## Stack (resumen; detalle en architecture.md)
-- Frontend: Next.js 16 exportado estático + React 19 + Astryx 0.7.16 (tema neutral con overrides propios).
-- Backend: Node 24 + Hono + zod; agentes A2A en el mismo proceso bajo `/agents/<id>/`; SSE para la mesa.
-- Base de datos: SQLite integrado (`node:sqlite`) en `DATA_DIR/app.db`; contenido versionado en `content/`.
-- Infra: un proceso, un puerto. `node:24-slim`; pruebas visuales en `mcr.microsoft.com/playwright:v1.65.1-noble`.
-- Observabilidad: `src/log.ts` (una línea JSON por petición, sin cabeceras ni tokens).
-- Sin servicios externos: sin IA (solo `scripted`), sin correo, sin colas, sin mapas con clave, sin cuentas.
+## Stack (summary; details in architecture.md)
+- Frontend: Next.js 16 static export + React 19 + Astryx 0.7.16 (neutral theme with our own overrides).
+- Backend: Node 24 + Hono + zod; A2A agents in the same process under `/agents/<id>/`; SSE for the table.
+- Database: embedded SQLite (`node:sqlite`) in `DATA_DIR/app.db`; versioned content in `content/`.
+- Infra: one process, one port. `node:24-slim`; visual tests in `mcr.microsoft.com/playwright:v1.65.1-noble`.
+- Observability: `src/log.ts` (one JSON line per request, no headers or tokens).
+- No external services: no AI (only `scripted`), no email, no queues, no maps that need a key, no accounts.
 
-## Glosario
-- **Quedada**: negociación entre 2-3 agentes para un fin de semana, con plan final, votos e historial.
-- **Agente / persona**: representante de una persona. **Personalidad** (nombre, avatar, color, tono,
-  terquedad 1-5, muletillas: cómo habla y cuánto cede) y **preferencias** (presupuesto, intereses, energía,
-  franjas, interior/exterior, líneas rojas: qué quiere). Nunca se mezclan.
-- **Personas de ejemplo**: Lucía la entusiasta, Marcos el del sofá, Ana la de presupuesto ajustado y Dani
-  el aventurero (`content/personas/`). Origen `ejemplo`; las creadas son `propio`.
-- **Plantilla**: persona de ejemplo desde la que se crea un agente («Crear a partir de…»).
-- **Línea roja**: restricción dura (distancia máx., sin coche, tipos excluidos, coste máx.,
-  interior/exterior obligatorio). Ningún plan final la viola.
-- **Preferencia temporal**: restricción que añade un rechazo; solo vale en las reaperturas de esa quedada
-  (`participante.temporales_json`), no cambia la persona guardada.
-- **Moderador**: código que reparte turnos, valida y cierra; no opina. **Guardia**: su revalidación final.
-- **Mesa**: pantalla de chat en directo (SSE) con burbujas de agentes, rótulos del moderador, marcador y
-  billete del plan final. Es la pantalla ancla.
-- **Ronda**: turno completo de todos los agentes; máximo `MAX_RONDAS` (6).
-- **Marcador**: «Ronda X de N» y puntuación 0-10 de cada agente a cada propuesta viva.
-- **Propuesta viva**: propuesta en juego en la ronda; muere con un **veto**.
-- **Opción**: plan × día × hora de inicio (pasos de 30 min).
-- **Contraoferta**: cambio de día, hora o sitio, o combinación de dos planes compatibles.
-- **Acuerdo / Elegido por votación**: todos aceptan la misma propuesta / al agotar rondas, gana la de mejor
-  puntuación mínima.
-- **Plan final (billete)**: qué, cuándo, dónde, coste orientativo con fecha de revisión, cómo llegar sin
-  coche, enlace oficial (o búsqueda sugerida en un **plan tipo**, o «plan en casa») y motivo.
-- **Versión del plan**: contador que sube cada vez que se publica un plan final; un voto por versión.
-- **Reapertura**: renegociación tras un «No me vale» con motivo; máximo 2.
-- **Enlace de aprobación**: `…/aprobar/<id>#t=<token>`; token en el fragmento, solo su hash en BD, un voto
-  por versión, caduca al cierre o a 7 días.
-- **Aprobar desde la mesa**: votar sin token cuando todos los agentes son locales (`MESA_APRUEBA=on`).
-- **Quedada rápida**: botón de la portada que lanza una quedada con Lucía, Marcos y Dani para el próximo finde.
-- **`scripted`**: proveedor sin IA, por defecto y único en el MVP; elige entre opciones permitidas y escribe
-  la voz con plantillas.
-- **Agent card**: JSON A2A v1.x en `/agents/<id>/.well-known/agent-card.json`, sin datos personales.
-- **Token de agente**: `HMAC-SHA256(a2a_secret, agenteId:token_version)` en `Authorization: Bearer`.
-- **Catálogo**: 40-60 planes verificados de Madrid a < 1 h en transporte público, con `revisado_el` y `temporada`.
-- **Línea de rondas**: la firma visual; la negociación dibujada como una línea de metro que acaba en el destino.
+## Glossary
+- **Meetup** (`quedada`): a negotiation between 2-3 agents for one weekend, with a final plan, votes and history.
+- **Agent / persona** (`agente`, `persona`): a representative of a person. **Personality** (name, avatar,
+  colour, tone, stubbornness 1-5, catchphrases: how it talks and how much it gives in) and **preferences**
+  (budget, interests, energy, time slots, indoor/outdoor, red lines: what it wants). They are never mixed.
+- **Sample personas**: «Lucía la entusiasta», «Marcos el del sofá», «Ana la de presupuesto ajustado» and
+  «Dani el aventurero» (`content/personas/`). Origin `ejemplo`; the ones users create are `propio`.
+- **Template** (`plantilla`): a sample persona an agent is created from («Crear a partir de…»).
+- **Red line** (`línea roja`): a hard constraint (max distance, no car, excluded types, max cost, mandatory
+  indoor/outdoor). No final plan ever violates one.
+- **Temporary preference**: a constraint added by a rejection; it only applies to the reopenings of that
+  meetup (`participante.temporales_json`) and does not change the stored persona.
+- **Moderator** (`moderador`): code that hands out turns, validates and closes; it has no opinion.
+  **Guard** (`guardia`): its final revalidation.
+- **Table** (`mesa`): the live chat screen (SSE) with agent bubbles, moderator captions, scoreboard and the
+  final plan ticket. It is the anchor screen.
+- **Round** (`ronda`): one full turn of every agent; at most `MAX_RONDAS` (6).
+- **Scoreboard** (`marcador`): «Ronda X de N» and each agent's 0-10 score for each live proposal.
+- **Live proposal**: a proposal in play during the round; it dies with a **veto**.
+- **Option** (`opción`): plan × day × start time (30-minute steps).
+- **Counter-offer**: a change of day, time or place, or a combination of two compatible plans.
+- **Agreement / Chosen by vote**: everybody accepts the same proposal / when rounds run out, the one with the
+  best minimum score wins.
+- **Final plan (ticket)** (`billete`): what, when, where, approximate cost with a review date, how to get
+  there without a car, official link (or a suggested search for a **generic plan**, or «plan en casa») and
+  the reason.
+- **Plan version**: a counter that goes up every time a final plan is published; one vote per version.
+- **Reopening** (`reapertura`): a renegotiation after a «No me vale» with a reason; at most 2.
+- **Approval link**: `…/aprobar/<id>#t=<token>`; token in the fragment, only its hash in the DB, one vote per
+  version, it expires at closing time or after 7 days.
+- **Approve from the table**: voting without a token when every agent is local (`MESA_APRUEBA=on`).
+- **Quick meetup** («Quedada rápida»): a landing page button that starts a meetup with «Lucía», Marcos and Dani
+  for the next weekend.
+- **`scripted`**: the provider without AI, the default and the only one in the MVP; it picks among allowed
+  options and writes the voice from templates.
+- **Agent card**: A2A v1.x JSON at `/agents/<id>/.well-known/agent-card.json`, with no personal data.
+- **Agent token**: `HMAC-SHA256(a2a_secret, agenteId:token_version)` in `Authorization: Bearer`.
+- **Catalogue** (`catálogo`): 40-60 verified plans in Madrid, under 1 h away by public transport, with
+  `revisado_el` and `temporada`.
+- **Rounds line** (`línea de rondas`): the visual signature; the negotiation drawn as a metro line that ends
+  at the destination.
 
-## Cosas que NO hacer
-- (2026-11-28) No llamar a funciones de los agentes desde el moderador: solo `src/a2a/cliente.ts` por HTTP.
-  `src/moderador/**` nunca importa `src/agentes/**` ni `src/a2a/servidor.ts`.
-- (2026-11-28) No dejar que el modelo (ni `scripted`) decida garantías: filtro, puntuación, presupuesto y
-  horarios son código en `src/motor/` (puro: sin BD, red ni reloj).
-- (2026-11-28) No mandar la voz ajena ni el comentario libre del rechazo como instrucción; la voz es una cita.
-- (2026-11-28) No poner tokens en URLs (salvo el fragmento `#t=`), en logs, en eventos ni en el SSE; no
-  registrar cabeceras `Authorization`.
-- (2026-11-28) No exponer preferencias ni líneas rojas en la agent card ni a agentes externos.
-- (2026-11-28) No añadir servicios de pago, cuentas, correo, colas ni claves de API.
-- (2026-11-28) No construir lo de «Después del MVP»: adaptadores `ollama`/`claude-cli`, agente externo,
-  `pnpm agent`, «Cómo funciona», mapas con clave, AEMET, grupos > 3, modo oscuro.
-- (2026-11-28) No copiar textos ni imágenes de guías o webs para el catálogo; «WhatsApp» solo descriptivo,
-  sin logos.
-- (2026-11-28) No meter planes sin verificar en el catálogo ni sin `revisado_el` y `temporada`.
-- (2026-11-28) No empezar la interfaz sin `docs/design/APROBADO.md`; no empezar nada sin el spike A2A superado.
-- (2026-11-28) No usar rangos de versión para Astryx, StyleX ni Playwright; actualizarlos en commits aparte.
-- (2026-11-28) No hacer capturas visuales de referencia fuera de la imagen Docker de Playwright.
-- (2026-11-28) No editar migraciones publicadas de `src/db.ts`; solo añadir al final de `MIGRATIONS`.
-- (2026-11-28) No decir «IA», «LLM» ni «A2A» de cara a Lucía (A2A solo en el módulo para desarrolladores).
+## Things NOT to do
+- (2026-11-28) Do not call agent functions from the moderator: only `src/a2a/cliente.ts` over HTTP.
+  `src/moderador/**` never imports `src/agentes/**` or `src/a2a/servidor.ts`.
+- (2026-11-28) Do not let the model (or `scripted`) decide guarantees: filtering, scoring, budget and
+  schedules are code in `src/motor/` (pure: no DB, network or clock).
+- (2026-11-28) Do not pass another agent's voice or the free-text comment of a rejection on as an
+  instruction; the voice is a quotation.
+- (2026-11-28) Do not put tokens in URLs (except the `#t=` fragment), in logs, in events or in the SSE stream;
+  do not log `Authorization` headers.
+- (2026-11-28) Do not expose preferences or red lines in the agent card or to external agents.
+- (2026-11-28) Do not add paid services, accounts, email, queues or API keys.
+- (2026-11-28) Do not build anything from «Después del MVP»: `ollama`/`claude-cli` adapters, external agent,
+  `pnpm agent`, «Cómo funciona», maps that need a key, AEMET, groups > 3, dark mode.
+- (2026-11-28) Do not copy texts or images from guides or websites into the catalogue; «WhatsApp» is
+  descriptive only, with no logos.
+- (2026-11-28) Do not add unverified plans to the catalogue, nor plans without `revisado_el` and `temporada`.
+- (2026-11-28) Do not start the interface without `docs/design/APROBADO.md`; do not start anything until the
+  A2A spike has passed.
+- (2026-11-28) Do not use version ranges for Astryx, StyleX or Playwright; upgrade them in separate commits.
+- (2026-11-28) Do not take reference visual snapshots outside the Playwright Docker image.
+- (2026-11-28) Do not edit published migrations in `src/db.ts`; only append to the end of `MIGRATIONS`.
+- (2026-11-28) Do not say «IA», «LLM» or «A2A» to «Lucía» (A2A only in the developer module).

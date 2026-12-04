@@ -1,22 +1,24 @@
-# 0006 — Rutas dinámicas sobre el export estático y contenido en ficheros
+# 0006 — Dynamic routes over the static export, and content in files
 
-## Contexto
-El export estático de Next no genera páginas para ids que no existen en el build (`/mesa/<id>`,
-`/aprobar/<id>`, `/agentes/<id>`, `/historial/<id>`). F1 exige que personalidades y catálogo vivan en ficheros
-validados con esquema y que la app no arranque si se rompen, diciendo fichero y campo.
+## Context
+Next's static export does not generate pages for ids that do not exist at build time (`/mesa/<id>`,
+`/aprobar/<id>`, `/agentes/<id>`, `/historial/<id>`). F1 requires personalities and the catalogue to live in
+schema-validated files, and the app to refuse to start if they break, naming the file and field.
 
-## Decisión
-- `src/shells.ts` mapea esas rutas al `index.html` de una página genérica del export (`mesa/`, `aprobar/`,
-  `agentes/editar/`); el id se lee en cliente de `location.pathname`. Se registra antes de `mountWeb` y solo
-  actúa si la ruta no existe como fichero o directorio del export.
-- `content/` (repo) guarda personas, catálogo (un JSON por plan), voces de `scripted` y la demo grabada, en
-  JSON validado con zod en `src/contenido/`. Error de arranque: `<fichero>: <ruta.del.campo>: <motivo>`.
+## Decision
+- `src/shells.ts` maps those routes to the `index.html` of a generic page in the export (`mesa/`, `aprobar/`,
+  `agentes/editar/`); the id is read on the client from `location.pathname`. It is registered before
+  `mountWeb` and only acts if the route does not exist as a file or directory of the export.
+- `content/` (repo) holds personas, the catalogue (one JSON per plan), the `scripted` voices and the recorded
+  demo, in JSON validated with zod in `src/contenido/`. Startup error:
+  `<fichero>: <ruta.del.campo>: <motivo>`.
 
-## Alternativas descartadas
-- Ids en query (`/mesa/?id=`): el PRD fija la forma `…/aprobar/<id>#t=<token>`; se usa el mismo patrón en todo.
-- SSR de Next: el stack no lo soporta (`not_when`).
-- YAML: una dependencia más sin necesidad; JSON se valida igual y CONTRIBUTING lo explica.
+## Rejected alternatives
+- Ids in the query (`/mesa/?id=`): the PRD sets the shape `…/aprobar/<id>#t=<token>`; the same pattern is
+  used everywhere.
+- Next SSR: the stack does not support it (`not_when`).
+- YAML: one more dependency with no need; JSON is validated just as well and CONTRIBUTING explains it.
 
-## Consecuencias
-- Añadir una página con id = añadir una entrada a `shells.ts` y su test.
-- Las ediciones de personas de ejemplo van a BD; «Restaurar» vuelve a leer el fichero.
+## Consequences
+- Adding a page with an id = adding an entry to `shells.ts` and its test.
+- Edits to sample personas go to the DB; «Restaurar» reads the file again.

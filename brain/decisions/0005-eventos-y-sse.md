@@ -1,24 +1,24 @@
-# 0005 — Log de eventos en SQLite y SSE con reanudación
+# 0005 — Event log in SQLite and SSE with resumption
 
-## Contexto
-F3: la mesa recibe la negociación ronda a ronda por SSE; si se pierde la conexión, recupera lo que falta sin
-duplicados. F4: el historial guarda la transcripción completa con rechazos y motivos. No hay cola ni tareas
-asíncronas en el catálogo (`async-jobs` unavailable).
+## Context
+F3: the table receives the negotiation round by round over SSE; if the connection drops, it recovers what is
+missing without duplicates. F4: the history stores the full transcript with rejections and reasons. There is
+no queue or async job support in the catalogue (`async-jobs` unavailable).
 
-## Decisión
-- Cada mensaje (agente, moderador, plan final, voto, reapertura, cierre, descartado) es una fila de `evento` con
-  `seq` creciente por quedada. El SSE usa `id: seq`, reenvía `seq > Last-Event-ID` (o `?desde=`) desde la BD y
-  luego se suscribe al emisor en memoria (`moderador/bus.ts`).
-- La negociación corre como promesa en el mismo proceso tras `POST /api/quedadas`, con `TURNO_PAUSA_MS` entre
-  mensajes. Al arrancar se reanudan las quedadas en `negociando` reejecutando su versión: por determinismo
-  produce los mismos eventos y los existentes se ignoran por PK.
-- La transcripción del historial es el mismo log, leído con la mesa en solo lectura.
+## Decision
+- Every message (agent, moderator, final plan, vote, reopening, closing, discarded) is a row of `evento` with
+  an increasing `seq` per meetup. The SSE stream uses `id: seq`, replays `seq > Last-Event-ID` (or `?desde=`)
+  from the DB and then subscribes to the in-memory emitter (`moderador/bus.ts`).
+- The negotiation runs as a promise in the same process after `POST /api/quedadas`, with `TURNO_PAUSA_MS`
+  between messages. On startup, meetups in `negociando` are resumed by re-running their version: thanks to
+  determinism it produces the same events, and the existing ones are ignored by PK.
+- The history transcript is the same log, read with the table in read-only mode.
 
-## Alternativas descartadas
-- WebSocket: bidireccional innecesario; SSE reconecta solo y encaja con Hono (`streamSSE`).
-- Cola o worker aparte: < 30 s por negociación, un proceso basta.
-- Guardar solo el resultado: no habría historial ni reconexión sin huecos.
+## Rejected alternatives
+- WebSocket: bidirectional is unnecessary; SSE reconnects by itself and fits Hono (`streamSSE`).
+- A separate queue or worker: < 30 s per negotiation, one process is enough.
+- Storing only the result: there would be no history and no gap-free reconnection.
 
-## Consecuencias
-- El cliente deduplica por `seq`. `EventSource` no deja fijar cabeceras al reabrir, de ahí `?desde=`.
-- La demo de la portada es un volcado de este mismo formato (`content/demo/ejemplo.json`).
+## Consequences
+- The client deduplicates by `seq`. `EventSource` does not allow setting headers on reopen, hence `?desde=`.
+- The landing page demo is a dump in this very format (`content/demo/ejemplo.json`).

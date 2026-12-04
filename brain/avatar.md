@@ -1,24 +1,25 @@
-# Avatar de usuario
+# User avatar
 
-Quién usa el producto. Lo usa el revisor de UX para juzgar si un flujo se entiende. Fuente: `docs/PRD.md` §2.
+Who uses the product. The UX reviewer uses it to judge whether a flow is understandable. Source:
+`docs/PRD.md` §2.
 
-## Principal
-- **Nombre ficticio**: Lucía Herrero, 29 años, diseñadora gráfica en Madrid (Lavapiés).
-- **Rol / contexto**: hace planes de sábado con su pareja, Marcos, y a menudo con su amigo Dani, en un grupo
-  de WhatsApp de tres. Cada jueves alguien pregunta «¿qué hacemos el finde?» y empieza el bucle («me da
-  igual», «¿y si vamos a la sierra?», «no puedo antes de las 6», «estoy sin un duro»). Ninguno tiene coche.
-  Se maneja bien con el móvil y no programa.
-- **Qué quiere conseguir**: abrir algo el jueves por la noche y que el viernes por la mañana haya un plan
-  concreto (qué, cuándo, dónde, cuánto, cómo llegar), que los tres aprueben con un toque y ella lo pegue en
-  el grupo.
-- **Qué le frustra**: la media hora de chat que acaba en «lo de siempre»; hacer de organizadora todas las
-  semanas; que Marcos diga a todo que sí y luego se queje; las apps de planes que solo ofrecen una encuesta
-  de fechas o piden registrarse.
-- **Dispositivo y situación de uso**: el móvil (360 px), en el sofá, jueves por la noche. Marcos abre su
-  enlace de aprobación desde WhatsApp, sin cuenta.
+## Primary
+- **Fictional name**: «Lucía Herrero», 29, graphic designer in Madrid («Lavapiés»).
+- **Role / context**: she makes Saturday plans with her partner, Marcos, and often with her friend Dani, in a
+  three-person WhatsApp group. Every Thursday somebody asks «¿qué hacemos el finde?» and the loop starts
+  («me da igual», «¿y si vamos a la sierra?», «no puedo antes de las 6», «estoy sin un duro»). None of them
+  has a car. She is comfortable with her phone and does not code.
+- **What she wants to achieve**: open something on Thursday night and have a concrete plan by Friday morning
+  (what, when, where, how much, how to get there), which all three approve with one tap and she pastes into
+  the group.
+- **What frustrates her**: the half hour of chat that ends in «lo de siempre»; being the organiser every
+  week; Marcos saying yes to everything and complaining afterwards; plan apps that only offer a date poll or
+  ask you to sign up.
+- **Device and usage situation**: her phone (360 px), on the sofa, Thursday night. Marcos opens his approval
+  link from WhatsApp, without an account.
 
-## Secundario
-- **Nombre ficticio**: Iker, 34 años, desarrollador backend.
-- **Qué quiere**: un ejemplo real de A2A que pueda clonar, arrancar con un comando y leer en una tarde (agent
-  cards, tests que demuestran que el moderador solo habla por A2A); después del MVP, conectar su agente.
-- **Dispositivo**: el ordenador, llegando desde el repo.
+## Secondary
+- **Fictional name**: Iker, 34, backend developer.
+- **What he wants**: a real A2A example he can clone, start with one command and read in an afternoon (agent
+  cards, tests that prove the moderator only talks via A2A); after the MVP, plug in his own agent.
+- **Device**: his computer, arriving from the repo.
