@@ -26,6 +26,8 @@ export const TRADUCIDOS: string[] = [
   "docs/decisions/0005-eventos-y-sse.md",
   "docs/decisions/0006-rutas-dinamicas-y-contenido.md",
   "docs/decisions/0007-pruebas-visuales.md",
+  "docs/ARCHITECTURE.md",
+  "docs/CONTEXT.md",
 ];
 
 const root = resolve(__dirname, "..");

@@ -1,58 +1,68 @@
-# Contexto — Quedada (borrador del brain)
+# Context — Quedada (brain draft)
 
-## Qué es
-Una web local y open source (MIT) en la que agentes con personalidad negocian por ti el plan del fin de
-semana en Madrid. Un moderador sin opinión da turnos, aplica reglas deterministas y declara acuerdo; las
-personas solo miran (si quieren) y aprueban. El moderador habla con los agentes solo por A2A sobre HTTP.
+## What it is
+A local, open source (MIT) website where agents with a personality negotiate the weekend plan in Madrid on
+your behalf. A moderator with no opinion of its own hands out turns, applies deterministic rules and declares
+agreement; people only watch (if they want to) and approve. The moderator talks to the agents only via A2A
+over HTTP.
 
-## Para quién
-- **Lucía** (avatar principal): organiza los sábados con Marcos y Dani; no programa; quiere un plan concreto
-  sin media hora de chat, aprobado con un toque y listo para pegar en WhatsApp.
-- **Iker** (secundario): desarrollador que busca un ejemplo legible de A2A con tests de propiedades.
+## Who it is for
+- **«Lucía»** (primary avatar): organises Saturdays with Marcos and Dani; does not code; wants a concrete plan
+  without half an hour of chat, approved with one tap and ready to paste into WhatsApp.
+- **Iker** (secondary): a developer looking for a readable A2A example with property tests.
 
-## Glosario
-- **Quedada**: una negociación entre 2-3 agentes para un fin de semana, con su plan final, votos e historial.
-- **Agente / persona**: representante de una persona. Tiene **personalidad** (nombre, avatar, color, tono,
-  terquedad 1-5, muletillas: cómo habla y cuánto cede) y **preferencias** (presupuesto, intereses, energía,
-  franjas, interior/exterior, líneas rojas: qué quiere). Nunca se mezclan.
-- **Personas de ejemplo**: Lucía la entusiasta, Marcos el del sofá, Ana la de presupuesto ajustado y Dani el
-  aventurero (`content/personas/`).
-- **Línea roja**: restricción dura (distancia máx., sin coche, tipos excluidos, coste máx., interior/exterior
-  obligatorio). Ningún plan final la viola.
-- **Preferencia temporal**: restricción que añade un rechazo; solo vale en las reaperturas de esa quedada.
-- **Moderador**: código que reparte turnos, valida y cierra; no opina.
-- **Mesa**: pantalla de chat en directo (SSE) con burbujas de agentes y del moderador, marcador y plan final.
-- **Marcador**: «Ronda X de N» y puntuación de cada agente a cada propuesta viva.
-- **Propuesta viva**: propuesta en juego en la ronda; muere con un veto.
-- **Contraoferta**: cambio de día, hora o sitio, o combinación de dos planes compatibles.
-- **Acuerdo / Elegido por votación**: todos aceptan la misma propuesta / al agotar rondas, gana la de mejor
-  puntuación mínima.
-- **Plan final**: qué, cuándo, dónde, coste orientativo con fecha de revisión, cómo llegar sin coche, enlace
-  oficial (o sugerencia de búsqueda en un **plan tipo**, o «plan en casa») y motivo.
-- **Reapertura**: renegociación tras un «No me vale» con motivo; máximo 2.
-- **Enlace de aprobación**: `…/aprobar/<id>#t=<token>`; un voto por versión del plan; caduca al cierre o a 7 días.
-- **Quedada rápida**: botón de la portada que lanza una quedada con 3 personas de ejemplo para el próximo finde.
-- **`scripted`**: proveedor sin IA, por defecto y único en el MVP; elige entre opciones permitidas y escribe
-  la voz con plantillas.
-- **Agent card**: JSON A2A v1.x del agente en `/agents/<id>/.well-known/agent-card.json`, sin datos personales.
-- **Catálogo**: 40-60 planes verificados de Madrid a < 1 h en transporte público, con `revisado_el` y `temporada`.
+## Glossary
+- **Meetup** (`quedada`): a negotiation between 2-3 agents for one weekend, with its final plan, votes and
+  history.
+- **Agent / persona**: a representative of a person. It has a **personality** (name, avatar, colour, tone,
+  stubbornness 1-5, catchphrases: how it talks and how much it gives in) and **preferences** (budget,
+  interests, energy, time slots, indoor/outdoor, red lines: what it wants). They are never mixed.
+- **Sample personas**: «Lucía la entusiasta», «Marcos el del sofá», «Ana la de presupuesto ajustado» and
+  «Dani el aventurero» (`content/personas/`).
+- **Red line**: a hard constraint (max distance, no car, excluded types, max cost, mandatory
+  indoor/outdoor). No final plan ever violates one.
+- **Temporary preference**: a constraint added by a rejection; it only applies to the reopenings of that
+  meetup.
+- **Moderator**: code that hands out turns, validates and closes; it has no opinion.
+- **Table** (`mesa`): the live chat screen (SSE) with agent and moderator bubbles, scoreboard and final plan.
+- **Scoreboard**: «Ronda X de N» and each agent's score for each live proposal.
+- **Live proposal**: a proposal in play during the round; it dies with a veto.
+- **Counter-offer**: a change of day, time or place, or a combination of two compatible plans.
+- **Agreement / Chosen by vote**: everybody accepts the same proposal / when rounds run out, the one with the
+  best minimum score wins.
+- **Final plan**: what, when, where, approximate cost with a review date, how to get there without a car,
+  official link (or a suggested search for a **generic plan**, or «plan en casa») and the reason.
+- **Reopening**: a renegotiation after a «No me vale» with a reason; at most 2.
+- **Approval link**: `…/aprobar/<id>#t=<token>`; one vote per plan version; it expires at closing time or
+  after 7 days.
+- **Quick meetup** («Quedada rápida»): a landing page button that starts a meetup with 3 sample personas for
+  the next weekend.
+- **`scripted`**: the provider without AI, the default and the only one in the MVP; it picks among allowed
+  options and writes the voice from templates.
+- **Agent card**: the agent's A2A v1.x JSON at `/agents/<id>/.well-known/agent-card.json`, with no personal
+  data.
+- **Catalogue**: 40-60 verified plans in Madrid, under 1 h away by public transport, with `revisado_el` and
+  `temporada`.
 
 ## Stack
-`node-hono-next`: Node 24 + Hono + SQLite (`node:sqlite`) + Next.js 16 exportado estático + React 19 +
-Astryx 0.7.16 + StyleX 0.19.2; `@a2a-js/sdk` v1.x (versión fijada tras el spike); vitest, Playwright 1.65.1
-(visuales en su imagen Docker). Un proceso, un puerto. Ver `docs/ARCHITECTURE.md` y `docs/decisions/`.
+`node-hono-next`: Node 24 + Hono + SQLite (`node:sqlite`) + Next.js 16 static export + React 19 +
+Astryx 0.7.16 + StyleX 0.19.2; `@a2a-js/sdk` v1.x (version pinned after the spike); vitest, Playwright 1.65.1
+(visual tests in its Docker image). One process, one port. See `docs/ARCHITECTURE.md` and `docs/decisions/`.
 
-## Qué NO hacer
-- No llamar a funciones de los agentes desde el moderador: solo `a2a/cliente.ts` por HTTP.
-- No dejar que el modelo (ni `scripted`) decida garantías: filtro, puntuación, presupuesto y horarios son código.
-- No mandar la voz ajena ni el comentario libre como instrucción; la voz es una cita.
-- No poner tokens en URLs (salvo el fragmento `#t=`), en logs, en eventos ni en el SSE; no registrar cabeceras.
-- No exponer preferencias ni líneas rojas en la agent card ni a agentes externos.
-- No añadir servicios de pago, cuentas, correo, colas ni claves de API.
-- No construir lo de «Después del MVP»: adaptadores `ollama`/`claude-cli`, agente externo, `pnpm agent`,
-  «Cómo funciona», mapas con clave, AEMET, grupos > 3.
-- No copiar textos ni imágenes de guías o webs para el catálogo; «WhatsApp» solo descriptivo, sin logos.
-- No meter planes sin verificar en el catálogo ni sin `revisado_el` y `temporada`.
-- No empezar la interfaz sin `docs/design/APROBADO.md`; no empezar nada sin el spike A2A superado.
-- No usar rangos de versión para Astryx, StyleX ni Playwright; actualizarlos en commits aparte.
-- No hacer capturas visuales de referencia fuera de la imagen Docker de Playwright.
+## What NOT to do
+- Do not call agent functions from the moderator: only `a2a/cliente.ts` over HTTP.
+- Do not let the model (or `scripted`) decide guarantees: filtering, scoring, budget and schedules are code.
+- Do not pass another agent's voice or the free-text comment on as an instruction; the voice is a quotation.
+- Do not put tokens in URLs (except the `#t=` fragment), in logs, in events or in the SSE stream; do not log
+  headers.
+- Do not expose preferences or red lines in the agent card or to external agents.
+- Do not add paid services, accounts, email, queues or API keys.
+- Do not build anything from «Después del MVP»: `ollama`/`claude-cli` adapters, external agent, `pnpm agent`,
+  «Cómo funciona», maps that need a key, AEMET, groups > 3.
+- Do not copy texts or images from guides or websites into the catalogue; «WhatsApp» is descriptive only,
+  with no logos.
+- Do not add unverified plans to the catalogue, nor plans without `revisado_el` and `temporada`.
+- Do not start the interface without `docs/design/APROBADO.md`; do not start anything until the A2A spike has
+  passed.
+- Do not use version ranges for Astryx, StyleX or Playwright; upgrade them in separate commits.
+- Do not take reference visual snapshots outside the Playwright Docker image.
