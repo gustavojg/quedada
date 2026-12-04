@@ -383,3 +383,7 @@ Ninguna: gus aceptó las 4 propuestas.
 5. ¿Qué modelo de Ollama recomendamos por defecto en el README (por tamaño o por calidad en castellano)?
 6. ¿Apruebas una transcripción de ejemplo de `scripted` antes del build, junto con las maquetas, como prueba de que es «lo bastante graciosa»?
 7. ¿Te valen los valores propuestos en la tabla de motivos de rechazo (−1 € sobre el coste rechazado, −10 min de trayecto, recordatorio 2 h antes en el `.ics`), o quieres otros?
+
+## Cambios
+
+- 2026-12-04 · e9cb0d3925 · Documentar LLM_PROVIDER en la tabla de variables de OPERACION.md (PR #8)
