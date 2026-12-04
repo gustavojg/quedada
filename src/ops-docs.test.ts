@@ -58,4 +58,8 @@ describe("OPERACION.md y .env.example", () => {
       expect(activas.has(v), v).toBe(true);
     }
   });
+
+  it("la tabla documenta LLM_PROVIDER", () => {
+    expect(tabla().has("LLM_PROVIDER")).toBe(true);
+  });
 });
