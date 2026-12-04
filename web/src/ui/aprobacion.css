@@ -1,0 +1,318 @@
+/*
+ * Aprobación del plan (docs/design/mockups/aprobar-id.html y mesa-id.html): el voto de /aprobar/<id>/ (lo
+ * que pinta el estado de carga está en src/app/aprobar/aprobar.css), el formulario de motivos (src/ui/FormMotivos.tsx) y la aprobación de la mesa (EstadoAprobacion,
+ * EnlacesAprobacion y BotonesAccion). Solo tokens de Astryx y de docs/design/tokens.css; las medidas se
+ * derivan del espaciado (56 px de botón de voto, 44 px de zona táctil). Lo importan las composiciones que se
+ * cargan diferidas (FormMotivos y las de la mesa): no cuenta en el CSS de carga de ninguna ruta.
+ */
+.sf-aprobar,
+.sf-aprobacion {
+  --sf-boton-voto: calc(var(--spacing-12) + var(--spacing-2)); /* «Me vale» / «No me vale»: 56 px */
+  --sf-objetivo: calc(var(--spacing-4) * 2.75); /* zona táctil mínima: 44 px */
+}
+
+.sf-aprobar__voto {
+  display: grid;
+  gap: var(--spacing-3);
+}
+.sf-aprobar__subtitulo {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+}
+.sf-aprobar__acciones,
+.sf-aprobacion__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+.sf-aprobar__boton { min-block-size: var(--sf-boton-voto); }
+.sf-aprobar__meta,
+.sf-aprobacion__meta {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+.sf-aprobar__rotulo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: var(--spacing-3);
+  border-radius: var(--radius-element);
+  background: var(--color-background-muted);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+/* Estados: icono, palabra y borde completo; nunca solo color. */
+.sf-aprobar__estado:empty { display: none; }
+.sf-aprobar__estado,
+.sf-aprobar__aviso,
+.sf-aprobar__alerta,
+.sf-aprobacion__alerta,
+.sf-aprobacion__aviso,
+.sf-motivos__error {
+  display: flex;
+  align-items: start;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: var(--border-width) solid var(--color-text-primary);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+  font-weight: var(--font-weight-bold);
+}
+.sf-aprobar__estado { color: var(--color-text-success); border-color: var(--color-text-success); }
+.sf-aprobar__alerta,
+.sf-aprobacion__alerta,
+.sf-motivos__error { color: var(--color-text-error); border-color: var(--color-text-error); }
+
+/* Botones desactivados (límite de reaperturas, voto en vuelo): apagados y sin pulsar. */
+.sf-aprobar .sf-boton:disabled,
+.sf-aprobacion .sf-boton:disabled,
+.sf-motivos .sf-boton:disabled {
+  border-color: var(--color-border);
+  background: var(--color-background-muted);
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+}
+
+/* Formulario de motivos («No me vale»). */
+.sf-motivos {
+  --sf-objetivo: calc(var(--spacing-4) * 2.75);
+  display: grid;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+  accent-color: var(--color-accent);
+}
+.sf-motivos[hidden] { display: none; }
+.sf-motivos fieldset {
+  display: grid;
+  gap: var(--spacing-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sf-motivos legend {
+  margin-block-end: var(--spacing-3);
+  padding: 0;
+  font-weight: var(--font-weight-bold);
+}
+.sf-motivos__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+.sf-motivos .chip {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-block-size: var(--sf-objetivo);
+  padding: var(--spacing-2) var(--spacing-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--sf-pill);
+  background: var(--color-background-muted);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+.sf-motivos .chip input { margin: 0; accent-color: var(--color-accent); }
+.sf-motivos .chip-check:has(:checked) {
+  border-color: var(--color-text-primary);
+  background: var(--color-background-surface);
+  font-weight: var(--font-weight-bold);
+}
+.sf-motivos .chip-check:has(:focus-visible) {
+  outline: var(--sf-borde-fuerte) solid var(--color-accent);
+  outline-offset: var(--sf-borde-fuerte);
+}
+.sf-motivos__campo {
+  display: grid;
+  gap: var(--spacing-2);
+}
+.sf-motivos__campo > label { font-weight: var(--font-weight-bold); }
+.sf-motivos textarea {
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: var(--spacing-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+  color: var(--color-text-primary);
+  caret-color: var(--color-accent);
+  font: inherit;
+  font-size: max(1rem, 1em);
+}
+.sf-motivos textarea:focus-visible {
+  outline: var(--sf-borde-fuerte) solid var(--color-accent);
+  outline-offset: var(--sf-borde-fuerte);
+}
+.sf-motivos textarea[aria-invalid="true"] { border-color: var(--color-text-error); }
+.sf-motivos__contador {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+.sf-motivos__enviar { justify-self: start; }
+
+/* Aprobación en la mesa: una tarjeta por agente con su estado en texto e icono. */
+.sf-aprobacion {
+  display: grid;
+  gap: var(--spacing-3);
+}
+.sf-aprobacion__titulo {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+}
+.sf-aprobacion__votos {
+  display: grid;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sf-aprobacion__voto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+}
+.sf-aprobacion__nombre { font-weight: var(--font-weight-bold); }
+.sf-aprobacion__estado {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin-inline-start: auto;
+  font-weight: var(--font-weight-bold);
+}
+.sf-aprobacion__estado--si { color: var(--color-text-success); }
+.sf-aprobacion__estado--no { color: var(--color-text-error); }
+.sf-aprobacion__estado--falta { color: var(--color-text-secondary); }
+.sf-aprobacion__temporales {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sf-aprobacion__temporal {
+  padding: var(--spacing-1) var(--spacing-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--sf-pill);
+  background: var(--color-background-muted);
+  font-size: var(--font-size-sm);
+}
+.sf-aprobacion__voto-acciones {
+  display: grid;
+  gap: var(--spacing-3);
+  flex-basis: 100%;
+}
+.sf-aprobacion .sf-boton,
+.sf-aprobacion .sf-enlace-boton { min-block-size: var(--sf-objetivo); }
+.sf-aprobacion__resumen { margin: 0; font-weight: var(--font-weight-bold); }
+.sf-aprobacion__cita {
+  margin: 0;
+  padding-inline-start: var(--spacing-3);
+  border-inline-start: var(--sf-borde-fuerte) solid var(--color-border);
+  color: var(--color-text-secondary);
+}
+.sf-aprobacion__cita p { margin: 0; }
+
+/* Enlaces para votar desde el móvil. */
+.sf-enlaces {
+  display: grid;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3) var(--spacing-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+}
+.sf-enlaces__titulo {
+  margin: 0;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+}
+.sf-enlaces__lista {
+  display: grid;
+  gap: var(--spacing-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sf-enlaces__lista li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.sf-enlaces__respaldo {
+  box-sizing: border-box;
+  flex-basis: 100%;
+  min-inline-size: 0;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-element);
+  background: var(--color-background-muted);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+}
+.sf-enlaces__copiado,
+.sf-cierre__copiado {
+  color: var(--color-text-success);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+.sf-enlaces__copiado:empty,
+.sf-cierre__copiado:empty { display: none; }
+
+/* Llevar el plan al grupo: «Copiar para WhatsApp» y «Añadir al calendario». */
+.sf-cierre {
+  display: grid;
+  gap: var(--spacing-3);
+}
+.sf-cierre__respaldo {
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: var(--spacing-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-element);
+  background: var(--color-background-muted);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+}
+
+:where(.sf-enlaces__respaldo, .sf-cierre__respaldo):focus-visible {
+  outline: var(--sf-borde-fuerte) solid var(--color-accent);
+  outline-offset: var(--sf-borde-fuerte);
+}
+
+/* Iconos en línea (en la mesa los define mesa.css; /aprobar no lo carga). */
+.sf-aprobar .sf-icono,
+.sf-motivos .sf-icono {
+  flex: none;
+  inline-size: var(--sf-icono);
+  block-size: var(--sf-icono);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

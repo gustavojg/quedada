@@ -16,12 +16,31 @@
 @import "@astryxdesign/core/astryx.css";
 @import "@astryxdesign/theme-neutral/theme.css";
 
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/BricolageGrotesque-Variable-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/JetBrainsMono-Variable-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /*
  * Tokens de Quedada (docs/DESIGN.md, «## Tokens»): sobremesa madrileña, crema de servilleta, ladrillo de
  * Lavapiés y tinta café. Solo tema claro (Modo oscuro: no). Mismos nombres y valores que
  * docs/design/tokens.css (lo genera la fábrica; lo vigila `sf design tokens-check`). Figtree es la de
- * next/font (--font-figtree, con su reserva ajustada); Bricolage Grotesque y JetBrains Mono caen a la
- * reserva hasta que se añadan sus woff2 a web/public/fonts/ (ADR 0007).
+ * next/font (--font-figtree, con su reserva ajustada); Bricolage Grotesque y JetBrains Mono son woff2
+ * propios de web/public/fonts/ (OFL-1.1, ADR 0007), declarados justo encima con swap; la reserva
+ * hace de respaldo mientras cargan.
  */
 [data-astryx-theme="neutral"] {
   color-scheme: light;
@@ -54,6 +73,23 @@
   --color-text-error: #9F1239;
   --color-text-success: #1E7A3C;
   --font-family-code: "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  /* Color de cada persona de ejemplo (brain/design-brief.md, «Paleta»): solo gráfico, nunca lleva texto. */
+  --color-agente-lucia: #A86F00;
+  --color-agente-marcos: #3B4F8F;
+  --color-agente-ana: #6E4A9E;
+  --color-agente-dani: #13707A;
+
+  /* Medidas de la mesa (docs/design/mockups/mesa-id.html), derivadas de los tokens de espaciado. */
+  --sf-control: var(--spacing-12); /* alto mínimo de botón: 48 px (≥ 44 px táctiles) */
+  --sf-avatar: calc(var(--spacing-4) * 2.5); /* 40 px */
+  --sf-avatar-sm: calc(var(--spacing-4) * 2); /* 32 px */
+  --sf-icono: calc(var(--spacing-4) * 1.25); /* 20 px */
+  --sf-hilo-ancho: 42.5rem; /* medida máxima del hilo: 680 px */
+  --sf-lectura-ancho: 70rem; /* ancho máximo de la mesa: 1120 px */
+  --sf-franja: calc(var(--border-width) * 4);
+  --sf-borde-fuerte: calc(var(--border-width) * 2);
+  --sf-pill: calc(var(--spacing-12) * 20);
 }
 
 /*
@@ -220,3 +256,121 @@
   outline: var(--spacing-0-5) solid var(--color-accent);
   outline-offset: var(--spacing-0-5);
 }
+
+/*
+ * Piezas comunes de las páginas de la quedada. Lo de cada pantalla va aparte para no cargarlo en todas las
+ * rutas (perf-budget.json): src/app/mesa/mesa.css y src/app/nueva/nueva.css (lo que se ve al cargar, enlazado
+ * solo en su ruta) y src/ui/hilo.css, marcador.css y billete.css (lo que se pinta cuando llegan los datos;
+ * viaja con el chunk diferido de su componente).
+ */
+.sf-pagina {
+  display: grid;
+  gap: var(--spacing-4);
+  max-inline-size: var(--sf-lectura-ancho);
+  margin-inline: auto;
+}
+.sf-oculto {
+  position: absolute;
+  inline-size: var(--border-width);
+  block-size: var(--border-width);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.sf-boton,
+.sf-enlace-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  gap: var(--spacing-2);
+  min-block-size: var(--sf-control);
+  min-inline-size: var(--sf-control);
+  padding: var(--spacing-2) var(--spacing-6);
+  border: var(--sf-borde-fuerte) solid var(--color-text-primary);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+  cursor: pointer;
+}
+.sf-boton:hover,
+.sf-enlace-boton:hover { background: var(--color-background-muted); }
+.sf-boton--primario,
+.sf-boton--primario:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.sf-boton[aria-disabled="true"] {
+  border-color: var(--color-border);
+  background: var(--color-background-muted);
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+}
+.sf-vacio,
+.sf-aviso {
+  display: grid;
+  gap: var(--spacing-3);
+  justify-items: start;
+}
+.sf-vacio p,
+.sf-aviso p { margin: 0; }
+.sf-esqueleto--avatar-sm {
+  inline-size: var(--sf-avatar-sm);
+  block-size: var(--sf-avatar-sm);
+  border-radius: var(--sf-pill);
+}
+
+.sf-esqueleto {
+  display: block;
+  border-radius: var(--radius-element);
+  background: var(--color-background-muted);
+}
+.sf-esqueleto--avatar {
+  inline-size: var(--sf-avatar);
+  block-size: var(--sf-avatar);
+  border-radius: var(--sf-pill);
+}
+.sf-esqueleto--linea { block-size: var(--spacing-4); }
+.sf-esqueleto--corta { inline-size: 60%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sf-esqueleto { animation: sf-latido 1.6s ease-in-out infinite; }
+}
+@keyframes sf-latido {
+  50% { opacity: 0.35; }
+}
+
+:where(.sf-boton, .sf-enlace-boton):focus-visible {
+  outline: var(--spacing-0-5) solid var(--color-accent);
+  outline-offset: var(--spacing-0-5);
+}
+
+.sf-portada-botones {
+  display: grid;
+  gap: var(--spacing-3);
+  justify-items: start;
+}
+.sf-portada-botones__rapida {
+  display: grid;
+  gap: var(--spacing-2);
+  justify-items: start;
+}
+.sf-portada-botones__rapida p { margin: 0; }
+@media (min-width: 40rem) {
+  .sf-portada-botones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+  }
+}
+
+/*
+ * /aprobar/<id>/ (src/app/aprobar/page.tsx): quien vota llega desde un enlace, sin cuenta, y la cabecera no
+ * lleva navegación (docs/design/mockups/aprobar-id.html). CSS puro, sin parpadeo al hidratar; display: none
+ * también la saca del orden de tabulación. :has() es Baseline «Widely available» (.mwgrc).
+ */
+.sf-frame:has(.sf-aprobar) .sf-nav { display: none; }

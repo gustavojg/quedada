@@ -1,0 +1,190 @@
+{
+  "apertura": {
+    "entusiasta": [
+      "¡Yo traigo «{plan}» el {dia} a las {hora}! Os va a encantar, {muletilla}",
+      "Pongo en la mesa «{plan}», el {dia} a las {hora}. Lo veo clarísimo, {muletilla}",
+      "¡Atentos! «{plan}» el {dia} a las {hora}, {muletilla}"
+    ],
+    "perezoso": [
+      "Yo propongo «{plan}» el {dia} a las {hora}. Sin madrugar, {muletilla}",
+      "Por decir algo: «{plan}», el {dia} a las {hora}. Tranquilito, {muletilla}",
+      "«{plan}» el {dia} a las {hora} y no nos complicamos, {muletilla}"
+    ],
+    "ahorrador": [
+      "Propongo «{plan}» el {dia} a las {hora}. Sale bien de precio, {muletilla}",
+      "Yo digo «{plan}», el {dia} a las {hora}. Cuentas claras, {muletilla}",
+      "«{plan}» el {dia} a las {hora}, que el bolsillo también opina, {muletilla}"
+    ],
+    "aventurero": [
+      "¡«{plan}» el {dia} a las {hora}! Algo distinto para variar, {muletilla}",
+      "Mi apuesta: «{plan}», el {dia} a las {hora}. Ni se os ocurra decir que no, {muletilla}",
+      "Traigo «{plan}» para el {dia} a las {hora}, {muletilla}"
+    ],
+    "neutro": [
+      "Propongo «{plan}» el {dia} a las {hora}. ¿Qué os parece?",
+      "Mi propuesta es «{plan}», el {dia} a las {hora}, {muletilla}"
+    ]
+  },
+  "puntua_alto": {
+    "entusiasta": [
+      "¡«{plan}» me gusta mucho! Aun así, os traigo otra cosa, {muletilla}",
+      "«{plan}» pinta genial, de verdad. Pero dejadme proponer algo, {muletilla}"
+    ],
+    "perezoso": [
+      "«{plan}» no está mal, ¿eh? Pero se me ocurre algo más fácil, {muletilla}",
+      "«{plan}» me vale casi. Casi, {muletilla}"
+    ],
+    "ahorrador": [
+      "«{plan}» me cuadra bastante. Antes de cerrar, mirad esta otra, {muletilla}",
+      "«{plan}» está bien de precio. Aun así, tengo una mejor, {muletilla}"
+    ],
+    "aventurero": [
+      "«{plan}» tiene su gracia. Pero podemos apuntar más alto, {muletilla}",
+      "Me gusta «{plan}», no os voy a engañar. Aun así, subo la apuesta, {muletilla}"
+    ],
+    "neutro": [
+      "«{plan}» me parece bien. Propongo una alternativa por si acaso.",
+      "«{plan}» puntúa alto para mí. Aun así, dejo otra opción."
+    ]
+  },
+  "puntua_bajo": {
+    "entusiasta": [
+      "Uy, «{plan}» no me enamora. Tengo algo mejor, {muletilla}",
+      "«{plan}»… no sé yo. Escuchad esto, {muletilla}"
+    ],
+    "perezoso": [
+      "«{plan}» me da una pereza que no veas. Mejor otra cosa, {muletilla}",
+      "Uf, «{plan}» no. Algo más tranquilo, {muletilla}"
+    ],
+    "ahorrador": [
+      "«{plan}» no me convence nada. Busquemos algo más sensato, {muletilla}",
+      "Con «{plan}» no lo veo. Os propongo otra, {muletilla}"
+    ],
+    "aventurero": [
+      "¿«{plan}»? Eso es muy poca cosa. Os traigo algo con más chispa, {muletilla}",
+      "«{plan}» me deja frío. Vamos a por algo mejor, {muletilla}"
+    ],
+    "neutro": [
+      "«{plan}» no me encaja. Propongo otra opción.",
+      "«{plan}» puntúa bajo para mí. Os dejo una alternativa."
+    ]
+  },
+  "acepta": {
+    "entusiasta": [
+      "¡«{plan}» el {dia} a las {hora}! Yo me apunto ya, {muletilla}",
+      "¡Hecho! «{plan}», el {dia} a las {hora}, {muletilla}",
+      "¡Sí, sí y sí a «{plan}»! {muletilla}"
+    ],
+    "perezoso": [
+      "Venga, «{plan}» el {dia} a las {hora}. Me vale, {muletilla}",
+      "«{plan}» me sirve. No le demos más vueltas, {muletilla}",
+      "Vale, «{plan}». Que alguien me avise el {dia}, {muletilla}"
+    ],
+    "ahorrador": [
+      "«{plan}» el {dia} a las {hora}, y a buen precio. Trato hecho, {muletilla}",
+      "Acepto «{plan}». Las cuentas salen, {muletilla}",
+      "Me apunto a «{plan}» el {dia}. Así sí, {muletilla}"
+    ],
+    "aventurero": [
+      "¡«{plan}» el {dia} a las {hora}, vamos! {muletilla}",
+      "Acepto «{plan}». Ya le buscaremos el punto, {muletilla}",
+      "¡Trato! «{plan}» el {dia}, {muletilla}"
+    ],
+    "neutro": [
+      "Acepto «{plan}» el {dia} a las {hora}.",
+      "«{plan}» me vale. Por mi parte, cerrado."
+    ]
+  },
+  "contraoferta": {
+    "entusiasta": [
+      "¿Y si hacemos «{plan}» el {dia} a las {hora}? Va a ser lo más, {muletilla}",
+      "Cambio de idea: «{plan}», el {dia} a las {hora}. Lo bordamos, {muletilla}",
+      "Os propongo «{plan}» el {dia} a las {hora}, {muletilla}"
+    ],
+    "perezoso": [
+      "Mejor «{plan}» el {dia} a las {hora}. Menos lío, {muletilla}",
+      "¿Y «{plan}», el {dia} a las {hora}? Es lo más cómodo, {muletilla}",
+      "Yo tiraría por «{plan}» el {dia} a las {hora}, {muletilla}"
+    ],
+    "ahorrador": [
+      "Contraoferta: «{plan}» el {dia} a las {hora}. Más barato y igual de bien, {muletilla}",
+      "¿Qué tal «{plan}», el {dia} a las {hora}? Sale mejor de precio, {muletilla}",
+      "Yo digo «{plan}» el {dia} a las {hora}, {muletilla}"
+    ],
+    "aventurero": [
+      "Subo la apuesta: «{plan}» el {dia} a las {hora}, {muletilla}",
+      "¿Y si probamos «{plan}», el {dia} a las {hora}? Algo distinto, {muletilla}",
+      "Contraoferta con chispa: «{plan}» el {dia} a las {hora}, {muletilla}"
+    ],
+    "neutro": [
+      "Propongo «{plan}» el {dia} a las {hora} como alternativa.",
+      "¿Y si cambiamos a «{plan}», el {dia} a las {hora}?"
+    ]
+  },
+  "rechaza": {
+    "entusiasta": [
+      "Ay, así no me cuadra nada. Lo siento mucho, {muletilla}",
+      "Con lo que hay en la mesa no puedo, de verdad. Me sabe fatal, {muletilla}"
+    ],
+    "perezoso": [
+      "No, no y no. Así me quedo en casa, {muletilla}",
+      "Paso de lo que hay. No me sale, {muletilla}"
+    ],
+    "ahorrador": [
+      "Con estas cuentas no puedo. Lo siento, {muletilla}",
+      "No me salen los números con nada de esto, {muletilla}"
+    ],
+    "aventurero": [
+      "Nada de esto me convence. Así no voy, {muletilla}",
+      "Rechazo lo que hay. Ninguna me encaja, {muletilla}"
+    ],
+    "neutro": [
+      "No puedo aceptar ninguna de las propuestas.",
+      "Rechazo lo que hay en la mesa. No me encaja."
+    ]
+  },
+  "cede": {
+    "entusiasta": [
+      "Bueno, venga, «{plan}» el {dia} a las {hora}. Lo pasaremos bien igual, {muletilla}",
+      "Vale, cedo con «{plan}». Que la compañía es lo que cuenta, {muletilla}"
+    ],
+    "perezoso": [
+      "Bueno, «{plan}». Por no discutir, {muletilla}",
+      "Vale, me rindo: «{plan}» el {dia} a las {hora}, {muletilla}"
+    ],
+    "ahorrador": [
+      "Lo dejo pasar: «{plan}» el {dia} a las {hora}. Pero la próxima eligen mis cuentas, {muletilla}",
+      "Vale, «{plan}». Me aprieto el cinturón, {muletilla}"
+    ],
+    "aventurero": [
+      "Venga, cedo con «{plan}». La próxima la elijo yo, {muletilla}",
+      "«{plan}» el {dia} a las {hora}, vale. Ya lo haremos épico, {muletilla}"
+    ],
+    "neutro": [
+      "Cedo: acepto «{plan}» el {dia} a las {hora}.",
+      "No es mi favorita, pero acepto «{plan}»."
+    ]
+  },
+  "veto": {
+    "entusiasta": [
+      "Uy, «{plan}» no puede ser, me salta una línea roja. Os traigo otra, {muletilla}",
+      "«{plan}» no, lo siento. Pero tengo un planazo, {muletilla}"
+    ],
+    "perezoso": [
+      "«{plan}» ni de broma, eso no lo hago. Algo más fácil, {muletilla}",
+      "Con «{plan}» no cuentes. Otra cosa, {muletilla}"
+    ],
+    "ahorrador": [
+      "«{plan}» queda fuera, que se me va de lo que puedo. Os traigo otra, {muletilla}",
+      "A «{plan}» le pongo veto. Mirad esta otra, {muletilla}"
+    ],
+    "aventurero": [
+      "«{plan}» no, eso lo veto. Os traigo algo mejor, {muletilla}",
+      "Veto a «{plan}», lo siento. Escuchad mi idea, {muletilla}"
+    ],
+    "neutro": [
+      "Veto «{plan}»: incumple una de mis líneas rojas.",
+      "«{plan}» no me vale por una línea roja. Propongo otra opción."
+    ]
+  }
+}

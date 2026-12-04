@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mockup: Historial (/historial/) — quedada</title>
+  <link rel="stylesheet" href="astryx-tokens.css">
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    /* Heredado de la pantalla ancla (mesa-id.html): solo tokens de Astryx (ADR 0006) y las cifras de layout.md. */
+    :root {
+      color-scheme: light;
+      --layout-reading-width: 70rem; /* ancho máximo de lectura: 1120 px */
+      --space-module: var(--spacing-3); /* dentro del módulo: 12 px */
+      --space-between-modules: var(--spacing-6); /* entre módulos: 24 px */
+      --space-page-block: var(--spacing-12); /* entre bloques de página: 48 px */
+      --space-page-inset: var(--spacing-4); /* margen lateral a 360: 16 px */
+      --layout-control: var(--spacing-12); /* alto mínimo de botón: 48 px */
+      --layout-avatar-small: calc(var(--spacing-4) * 2); /* 32 px */
+      --layout-icon-inline: calc(var(--spacing-4) * 1.25); /* 20 px */
+      --layout-mini-linea: calc(var(--spacing-12) * 2); /* mini línea de rondas: 96 px */
+      --layout-fecha: calc(var(--spacing-12) * 2.5); /* columna de fecha: 120 px */
+      --layout-ilustracion: calc(var(--spacing-12) * 4); /* ilustración de la mesa: 192 px */
+      --layout-border-strong: calc(var(--border-width) * 2);
+    }
+    ::selection { background: var(--color-accent); color: var(--color-on-accent); }
+    body { margin: 0; background: var(--color-background-surface); color: var(--color-text-primary); font-family: var(--font-family-body); font-size: var(--font-size-base); line-height: 1.5; }
+    .sprite { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }
+    .sheet-title { margin: 0; padding: var(--space-page-inset); color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+    main.sheet { display: grid; gap: var(--space-page-block); justify-items: center; padding-block-end: var(--space-page-block); }
+    [data-viewport] { container: viewport / inline-size; inline-size: 100%; box-sizing: border-box; padding: var(--space-between-modules) var(--space-page-inset) var(--space-page-block); background: var(--color-background-muted); }
+    /* Rejilla de 12 columnas; el eje es el borde izquierdo de la columna 1. */
+    .page { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--spacing-6); row-gap: var(--space-page-block); max-inline-size: var(--layout-reading-width); margin-inline: auto; }
+    .page > * { grid-column: 1 / -1; min-inline-size: 0; }
+    a { color: var(--color-accent); text-underline-offset: calc(var(--border-width) * 3); }
+    a:focus-visible, button:focus-visible { outline: var(--layout-border-strong) solid var(--color-accent); outline-offset: var(--layout-border-strong); }
+    h1, h2, h3 { margin: 0; font-family: var(--font-family-heading); font-weight: var(--font-weight-bold); line-height: 1.2; text-wrap: balance; }
+    h1 { font-size: var(--font-size-2xl); }
+    h2 { font-size: var(--font-size-xl); line-height: 1.3; }
+    h3 { font-size: var(--font-size-base); }
+    p { margin: 0; max-inline-size: 65ch; text-wrap: pretty; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    figure { margin: 0; }
+    .meta { color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: 1.4; }
+    .cifra { font-variant-numeric: tabular-nums; }
+
+    /* Cabecera y pie del sitio, como en la ancla */
+    .site-header, .site-footer { display: flex; flex-wrap: wrap; align-items: safe center; justify-content: space-between; gap: var(--space-module); }
+    .brand, .brand-mono { display: inline-flex; align-items: center; gap: var(--spacing-2); color: var(--color-text-primary); text-decoration: none; }
+    .brand-nombre { font-family: var(--font-family-heading); font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); line-height: 1; }
+    .logo-simbolo { inline-size: var(--layout-avatar-small); block-size: var(--layout-avatar-small); }
+    .nav-list { display: flex; flex-wrap: wrap; gap: var(--space-module); }
+    .nav-list a { color: var(--color-text-primary); }
+    .nav-list a[aria-current="page"] { font-weight: var(--font-weight-bold); text-decoration-thickness: var(--layout-border-strong); }
+    .site-footer { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+    .brand-mono .brand-nombre { font-size: var(--font-size-lg); }
+    .favicon { display: inline-flex; align-items: center; gap: var(--spacing-2); }
+    .favicon svg { inline-size: var(--layout-avatar-small); block-size: var(--layout-avatar-small); }
+
+    .avatar-sm { inline-size: var(--layout-avatar-small); block-size: var(--layout-avatar-small); flex: none; color: var(--color-text-primary); }
+    .icon { inline-size: var(--layout-icon-inline); block-size: var(--layout-icon-inline); flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-2); min-block-size: var(--layout-control); padding: var(--spacing-2) var(--spacing-6); border: var(--layout-border-strong) solid var(--color-text-primary); border-radius: var(--radius-element); font: inherit; font-weight: var(--font-weight-bold); text-decoration: none; cursor: pointer; }
+    .button-primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+    .button-secondary { background: var(--color-background-surface); color: var(--color-text-primary); }
+    .button-secondary:hover { background: var(--color-background-muted); }
+    .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-module); }
+
+    /* Mini línea de rondas, como la de la mesa */
+    .mini-linea { display: block; inline-size: var(--layout-mini-linea); block-size: auto; }
+    .linea-hecha { stroke: var(--color-text-primary); stroke-width: 3; fill: none; }
+    .linea-pendiente { stroke: var(--color-border); stroke-width: 2; stroke-dasharray: 3 4; fill: none; }
+    .estacion-hecha { fill: var(--color-text-primary); }
+    .estacion-destino { fill: var(--color-accent); }
+    .estacion-libre, .estacion-destino-libre { fill: var(--color-background-surface); stroke: var(--color-border); stroke-width: 2; }
+
+    /* Historial: cada fila es un enlace a su transcripción; manda cómo acabó. */
+    .contenido { display: grid; gap: var(--space-page-block); }
+    .page-cabecera { display: grid; gap: var(--spacing-2); }
+    .filas { display: grid; gap: var(--space-module); }
+    .fila { display: grid; gap: var(--spacing-2); padding: var(--space-module) var(--spacing-4); color: var(--color-text-primary); text-decoration: none; background: var(--color-background-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-element); }
+    .fila:hover { border-color: var(--color-text-primary); }
+    .fila-plan { display: grid; gap: var(--spacing-2); }
+    .fila-titulo { color: var(--color-accent); font-weight: var(--font-weight-bold); text-decoration: underline; text-underline-offset: calc(var(--border-width) * 3); }
+    .avatares { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-2); }
+    .estado { display: inline-flex; align-items: center; gap: var(--spacing-2); font-weight: var(--font-weight-bold); }
+    .estado-ok { color: var(--color-success); }
+    .estado-falta { color: var(--color-text-secondary); }
+
+    /* Estados vacío y error: icono, palabra y borde completo de 1 px; nunca solo color. */
+    .estados { display: grid; gap: var(--space-between-modules); }
+    .estados-rejilla { display: grid; gap: var(--space-between-modules); }
+    .estado-caja { display: grid; gap: var(--space-module); align-content: start; padding: var(--spacing-4); background: var(--color-background-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-element); }
+    .error-texto { display: flex; align-items: start; gap: var(--spacing-2); padding: var(--spacing-2) var(--space-module); border: var(--border-width) solid var(--color-text-primary); border-radius: var(--radius-element); font-weight: var(--font-weight-bold); }
+    .ilustracion { inline-size: min(100%, var(--layout-ilustracion)); block-size: auto; }
+    .mesa-tablero { fill: var(--color-background-surface); stroke: var(--color-text-primary); stroke-width: 2; }
+    .mesa-silla-libre { fill: var(--color-background-surface); stroke: var(--color-border); stroke-width: 2; stroke-dasharray: 4 4; }
+
+    @container viewport (inline-size > 720px) {
+      .fila { grid-template-columns: var(--layout-fecha) minmax(0, 1fr) auto var(--layout-mini-linea); column-gap: var(--spacing-6); align-items: center; }
+      .estados-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--spacing-6); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Iconos, avatares y logotipo: SVG dibujado a mano, colores solo con var(--color-…). -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="logo-simbolo" viewBox="0 0 32 32">
+      <path d="M3 7 L15 12.5 M3 16 H15 M3 25 L15 19.5" style="fill: none; stroke: var(--color-text-primary); stroke-width: 3; stroke-linecap: round;"></path>
+      <rect x="16" y="9" width="14" height="14" rx="3" style="fill: var(--color-accent);"></rect>
+    </symbol>
+    <symbol id="logo-mono" viewBox="0 0 32 32">
+      <path d="M3 7 L15 12.5 M3 16 H15 M3 25 L15 19.5" style="fill: none; stroke: var(--color-text-secondary); stroke-width: 3; stroke-linecap: round;"></path>
+      <rect x="16" y="9" width="14" height="14" rx="3" style="fill: var(--color-text-secondary);"></rect>
+    </symbol>
+    <symbol id="favicon" viewBox="0 0 32 32">
+      <rect x="0" y="0" width="32" height="32" rx="7" style="fill: var(--color-background-muted);"></rect>
+      <path d="M5 9 L14 13.5 M5 16 H14 M5 23 L14 18.5" style="fill: none; stroke: var(--color-text-primary); stroke-width: 2.5; stroke-linecap: round;"></path>
+      <rect x="15" y="10" width="12" height="12" rx="2.5" style="fill: var(--color-accent);"></rect>
+    </symbol>
+    <symbol id="av-lucia" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></circle>
+      <path d="M8 17 Q20 4 32 17" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <circle cx="15" cy="20" r="1.6" style="fill: currentColor;"></circle>
+      <circle cx="25" cy="20" r="1.6" style="fill: currentColor;"></circle>
+      <ellipse cx="20" cy="27" rx="3.5" ry="2.6" style="fill: currentColor;"></ellipse>
+      <circle cx="29" cy="10" r="4.5" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2; stroke-dasharray: 2.4 1.4;"></circle>
+      <circle cx="29" cy="10" r="1.8" style="fill: currentColor;"></circle>
+    </symbol>
+    <symbol id="av-marcos" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></circle>
+      <path d="M11 18 H18 M22 18 H29 M12 18 Q14.5 21 17 18 M23 18 Q25.5 21 28 18" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <path d="M16 26 H24" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <path d="M6 31 Q20 24 34 31" style="fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round;"></path>
+    </symbol>
+    <symbol id="av-dani" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></circle>
+      <path d="M9 15 Q20 1 31 15 Z" style="fill: currentColor;"></path>
+      <circle cx="20" cy="5" r="2.2" style="fill: currentColor;"></circle>
+      <circle cx="15" cy="20" r="1.6" style="fill: currentColor;"></circle>
+      <circle cx="25" cy="20" r="1.6" style="fill: currentColor;"></circle>
+      <path d="M15 25 Q20 29 25 25" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <path d="M10 33 L14 27" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+    </symbol>
+    <symbol id="av-ana" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></circle>
+      <path d="M10 15 Q20 5 30 15" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <circle cx="15" cy="19" r="1.6" style="fill: currentColor;"></circle>
+      <circle cx="25" cy="19" r="1.6" style="fill: currentColor;"></circle>
+      <path d="M16 24 Q20 26.5 24 24" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <ellipse cx="27" cy="31" rx="6" ry="4.2" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></ellipse>
+      <path d="M25.5 27.6 H28.5 M23 35 V36.5 M31 35 V36.5" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 L10 17 L19 7"></path></symbol>
+    <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7 V12 L15 14"></path></symbol>
+    <symbol id="i-aviso" viewBox="0 0 24 24"><path d="M12 3 L22 20 H2 Z"></path><path d="M12 10 V14 M12 17 V17.01"></path></symbol>
+    <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18"></path></symbol>
+    <symbol id="i-repetir" viewBox="0 0 24 24"><path d="M4 9 A8 8 0 0 1 19 7 M20 3 V8 H15 M20 15 A8 8 0 0 1 5 17 M4 21 V16 H9"></path></symbol>
+  </svg>
+  <p class="sheet-title">Mockup «Historial» (/historial/) a 360 y 1280 px: cinco quedadas con su fecha, quién se sentó, el plan, cómo acabó (en texto con icono) y su mini línea de rondas. Debajo, sus estados vacío y error.</p>
+  <main class="sheet">
+    <section data-viewport="360" style="max-width:360px" aria-label="Vista a 360 px">
+      <div class="page">
+        <header class="site-header">
+          <a class="brand" href="inicio.html" aria-label="quedada, inicio">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-simbolo"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </a>
+          <nav aria-label="Principal, vista a 360 px">
+            <ul class="nav-list">
+              <li><a href="nueva.html">Nueva quedada</a></li>
+              <li><a href="agentes.html">Mis agentes</a></li>
+              <li><a href="historial.html" aria-current="page">Historial</a></li>
+            </ul>
+          </nav>
+        </header>
+
+        <div class="contenido">
+          <div class="page-cabecera">
+            <h1 id="v360-titulo">Historial</h1>
+            <p class="meta cifra">5 quedadas en esta instalación, de la más reciente a la más antigua.</p>
+          </div>
+
+          <section aria-labelledby="v360-titulo">
+            <ul class="filas">
+              <li><a class="fila" href="historial-id.html">
+                <span class="meta cifra"><time datetime="2026-11-28">Sáb 28 nov</time></span>
+                <span class="fila-plan"><span class="fila-titulo">Matadero, Madrid Río y vermú</span><span class="avatares"><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-marcos"></use></svg><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-dani"></use></svg> <span class="meta">Lucía, Marcos y Dani</span></span></span>
+                <span class="estado estado-falta"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-reloj"></use></svg> Falta el voto de Marcos</span>
+                <svg class="mini-linea" viewBox="0 0 96 16" role="img" aria-label="Acuerdo en la ronda 4 de 6"><path class="linea-hecha" d="M8 8 H56"></path><path class="linea-pendiente" d="M62 8 H88"></path><circle class="estacion-hecha" cx="8" cy="8" r="4"></circle><circle class="estacion-hecha" cx="24" cy="8" r="4"></circle><circle class="estacion-hecha" cx="40" cy="8" r="4"></circle><rect class="estacion-destino" x="51" y="3" width="10" height="10" rx="2"></rect><circle class="estacion-libre" cx="72" cy="8" r="3.5"></circle><circle class="estacion-libre" cx="88" cy="8" r="3.5"></circle></svg>
+              </a></li>
+              <li><a class="fila" href="historial-id.html">
+                <span class="meta cifra"><time datetime="2026-11-22">Dom 22 nov</time></span>
+                <span class="fila-plan"><span class="fila-titulo">Mercado de San Fernando y Retiro</span><span class="avatares"><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-ana"></use></svg> <span class="meta">Lucía y Ana</span></span></span>
+                <span class="estado estado-ok"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Aprobada, tras una reapertura</span>
+                <svg class="mini-linea" viewBox="0 0 96 16" role="img" aria-label="Acuerdo en la ronda 4 de 6, tras una reapertura"><path class="linea-hecha" d="M8 8 H56"></path><path class="linea-pendiente" d="M62 8 H88"></path><circle class="estacion-hecha" cx="8" cy="8" r="4"></circle><circle class="estacion-hecha" cx="24" cy="8" r="4"></circle><circle class="estacion-hecha" cx="40" cy="8" r="4"></circle><rect class="estacion-destino" x="51" y="3" width="10" height="10" rx="2"></rect><circle class="estacion-libre" cx="72" cy="8" r="3.5"></circle><circle class="estacion-libre" cx="88" cy="8" r="3.5"></circle></svg>
+              </a></li>
+              <li><a class="fila" href="historial-id.html">
+                <span class="meta cifra"><time datetime="2026-11-14">Sáb 14 nov</time></span>
+                <span class="fila-plan"><span class="fila-titulo">Bolera en Plaza de España</span><span class="avatares"><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-marcos"></use></svg><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-dani"></use></svg><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-ana"></use></svg> <span class="meta">Marcos, Dani y Ana</span></span></span>
+                <span class="estado estado-ok"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Aprobada, elegida por votación</span>
+                <svg class="mini-linea" viewBox="0 0 96 16" role="img" aria-label="Elegido por votación en la ronda 6 de 6"><path class="linea-hecha" d="M8 8 H83"></path><circle class="estacion-hecha" cx="8" cy="8" r="4"></circle><circle class="estacion-hecha" cx="24" cy="8" r="4"></circle><circle class="estacion-hecha" cx="40" cy="8" r="4"></circle><circle class="estacion-hecha" cx="56" cy="8" r="4"></circle><circle class="estacion-hecha" cx="72" cy="8" r="4"></circle><rect class="estacion-destino" x="83" y="3" width="10" height="10" rx="2"></rect></svg>
+              </a></li>
+              <li><a class="fila" href="historial-id.html">
+                <span class="meta cifra"><time datetime="2026-11-07">Sáb 7 nov</time></span>
+                <span class="fila-plan"><span class="fila-titulo">Sin plan</span><span class="avatares"><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-ana"></use></svg><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-dani"></use></svg> <span class="meta">Ana y Dani</span></span></span>
+                <span class="estado"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-cerrar"></use></svg> Sin plan posible</span>
+                <svg class="mini-linea" viewBox="0 0 96 16" role="img" aria-label="Seis rondas sin plan posible"><path class="linea-hecha" d="M8 8 H72"></path><path class="linea-pendiente" d="M76 8 H83"></path><circle class="estacion-hecha" cx="8" cy="8" r="4"></circle><circle class="estacion-hecha" cx="24" cy="8" r="4"></circle><circle class="estacion-hecha" cx="40" cy="8" r="4"></circle><circle class="estacion-hecha" cx="56" cy="8" r="4"></circle><circle class="estacion-hecha" cx="72" cy="8" r="4"></circle><rect class="estacion-destino-libre" x="83" y="3" width="10" height="10" rx="2"></rect></svg>
+              </a></li>
+              <li><a class="fila" href="historial-id.html">
+                <span class="meta cifra"><time datetime="2026-10-31">Sáb 31 oct</time></span>
+                <span class="fila-plan"><span class="fila-titulo">Cancelada</span><span class="avatares"><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-dani"></use></svg> <span class="meta">Lucía y Dani</span></span></span>
+                <span class="estado estado-falta"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-cerrar"></use></svg> Cancelada antes de empezar</span>
+                <svg class="mini-linea" viewBox="0 0 96 16" role="img" aria-label="Sin rondas"><path class="linea-pendiente" d="M8 8 H83"></path><circle class="estacion-libre" cx="8" cy="8" r="3.5"></circle><circle class="estacion-libre" cx="24" cy="8" r="3.5"></circle><circle class="estacion-libre" cx="40" cy="8" r="3.5"></circle><circle class="estacion-libre" cx="56" cy="8" r="3.5"></circle><circle class="estacion-libre" cx="72" cy="8" r="3.5"></circle><rect class="estacion-destino-libre" x="83" y="3" width="10" height="10" rx="2"></rect></svg>
+              </a></li>
+            </ul>
+          </section>
+        </div>
+
+        <section class="estados" aria-labelledby="v360-estados-t">
+          <h2 id="v360-estados-t">El historial vacío o con error</h2>
+          <div class="estados-rejilla">
+            <article class="estado-caja" aria-labelledby="v360-e1">
+              <h3 id="v360-e1">Antes de la primera quedada</h3>
+              <svg class="ilustracion" viewBox="0 0 192 120" aria-hidden="true" focusable="false"><circle class="mesa-silla-libre" cx="40" cy="38" r="16"></circle><circle class="mesa-silla-libre" cx="152" cy="38" r="16"></circle><circle class="mesa-silla-libre" cx="96" cy="100" r="16"></circle><circle class="mesa-tablero" cx="96" cy="56" r="34"></circle></svg>
+              <p>Aquí guardaremos vuestras quedadas. La primera tarda menos que el grupo en decir «me da igual».</p>
+              <div class="acciones"><button class="button button-primary" type="button">Quedada rápida</button></div>
+            </article>
+            <article class="estado-caja" aria-labelledby="v360-e2">
+              <h3 id="v360-e2">Si no carga</h3>
+              <p class="error-texto"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> <span>No hemos podido cargar el historial.</span></p>
+              <div class="acciones"><button class="button button-secondary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-repetir"></use></svg> Reintentar</button></div>
+            </article>
+          </div>
+        </section>
+
+        <footer class="site-footer">
+          <p class="brand-mono">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-mono"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </p>
+          <p>Código abierto con licencia MIT. Funciona en tu ordenador, sin cuentas.</p>
+          <p><a href="inicio.html#desarrolladores">Para desarrolladores: la agent card</a></p>
+          <figure class="favicon">
+            <svg viewBox="0 0 32 32" role="img" aria-label="Favicon de quedada"><use href="#favicon"></use></svg>
+            <figcaption class="meta">Favicon</figcaption>
+          </figure>
+        </footer>
+      </div>
+    </section>
+
+    <section data-viewport="1280" style="max-width:1280px" aria-label="Vista a 1280 px">
+      <div class="page">
+        <header class="site-header">
+          <a class="brand" href="inicio.html" aria-label="quedada, inicio">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-simbolo"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </a>
+          <nav aria-label="Principal, vista a 1280 px">
+            <ul class="nav-list">
+              <li><a href="nueva.html">Nueva quedada</a></li>
+              <li><a href="agentes.html">Mis agentes</a></li>
+              <li><a href="historial.html" aria-current="page">Historial</a></li>
+            </ul>
+          </nav>
+        </header>
+
+        <div class="contenido">
+          <div class="page-cabecera">
+            <h1 id="v1280-titulo">Historial</h1>
+            <p class="meta cifra">5 quedadas en esta instalación, de la más reciente a la más antigua.</p>
+          </div>
+
+          <section aria-labelledby="v1280-titulo">
+            <ul class="filas">
+              <li><a class="fila" href="historial-id.html">
+                <span class="meta cifra"><time datetime="2026-11-28">Sáb 28 nov</time></span>
+                <span class="fila-plan"><span class="fila-titulo">Matadero, Madrid Río y vermú</span><span class="avatares"><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-marcos"></use></svg><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-dani"></use></svg> <span class="meta">Lucía, Marcos y Dani</span></span></span>
+                <span class="estado estado-falta"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-reloj"></use></svg> Falta el voto de Marcos</span>
+                <svg class="mini-linea" viewBox="0 0 96 16" role="img" aria-label="Acuerdo en la ronda 4 de 6"><path class="linea-hecha" d="M8 8 H56"></path><path class="linea-pendiente" d="M62 8 H88"></path><circle class="estacion-hecha" cx="8" cy="8" r="4"></circle><circle class="estacion-hecha" cx="24" cy="8" r="4"></circle><circle class="estacion-hecha" cx="40" cy="8" r="4"></circle><rect class="estacion-destino" x="51" y="3" width="10" height="10" rx="2"></rect><circle class="estacion-libre" cx="72" cy="8" r="3.5"></circle><circle class="estacion-libre" cx="88" cy="8" r="3.5"></circle></svg>
+              </a></li>
+              <li><a class="fila" href="historial-id.html">
+                <span class="meta cifra"><time datetime="2026-11-22">Dom 22 nov</time></span>
+                <span class="fila-plan"><span class="fila-titulo">Mercado de San Fernando y Retiro</span><span class="avatares"><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-ana"></use></svg> <span class="meta">Lucía y Ana</span></span></span>
+                <span class="estado estado-ok"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Aprobada, tras una reapertura</span>
+                <svg class="mini-linea" viewBox="0 0 96 16" role="img" aria-label="Acuerdo en la ronda 4 de 6, tras una reapertura"><path class="linea-hecha" d="M8 8 H56"></path><path class="linea-pendiente" d="M62 8 H88"></path><circle class="estacion-hecha" cx="8" cy="8" r="4"></circle><circle class="estacion-hecha" cx="24" cy="8" r="4"></circle><circle class="estacion-hecha" cx="40" cy="8" r="4"></circle><rect class="estacion-destino" x="51" y="3" width="10" height="10" rx="2"></rect><circle class="estacion-libre" cx="72" cy="8" r="3.5"></circle><circle class="estacion-libre" cx="88" cy="8" r="3.5"></circle></svg>
+              </a></li>
+              <li><a class="fila" href="historial-id.html">
+                <span class="meta cifra"><time datetime="2026-11-14">Sáb 14 nov</time></span>
+                <span class="fila-plan"><span class="fila-titulo">Bolera en Plaza de España</span><span class="avatares"><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-marcos"></use></svg><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-dani"></use></svg><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-ana"></use></svg> <span class="meta">Marcos, Dani y Ana</span></span></span>
+                <span class="estado estado-ok"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Aprobada, elegida por votación</span>
+                <svg class="mini-linea" viewBox="0 0 96 16" role="img" aria-label="Elegido por votación en la ronda 6 de 6"><path class="linea-hecha" d="M8 8 H83"></path><circle class="estacion-hecha" cx="8" cy="8" r="4"></circle><circle class="estacion-hecha" cx="24" cy="8" r="4"></circle><circle class="estacion-hecha" cx="40" cy="8" r="4"></circle><circle class="estacion-hecha" cx="56" cy="8" r="4"></circle><circle class="estacion-hecha" cx="72" cy="8" r="4"></circle><rect class="estacion-destino" x="83" y="3" width="10" height="10" rx="2"></rect></svg>
+              </a></li>
+              <li><a class="fila" href="historial-id.html">
+                <span class="meta cifra"><time datetime="2026-11-07">Sáb 7 nov</time></span>
+                <span class="fila-plan"><span class="fila-titulo">Sin plan</span><span class="avatares"><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-ana"></use></svg><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-dani"></use></svg> <span class="meta">Ana y Dani</span></span></span>
+                <span class="estado"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-cerrar"></use></svg> Sin plan posible</span>
+                <svg class="mini-linea" viewBox="0 0 96 16" role="img" aria-label="Seis rondas sin plan posible"><path class="linea-hecha" d="M8 8 H72"></path><path class="linea-pendiente" d="M76 8 H83"></path><circle class="estacion-hecha" cx="8" cy="8" r="4"></circle><circle class="estacion-hecha" cx="24" cy="8" r="4"></circle><circle class="estacion-hecha" cx="40" cy="8" r="4"></circle><circle class="estacion-hecha" cx="56" cy="8" r="4"></circle><circle class="estacion-hecha" cx="72" cy="8" r="4"></circle><rect class="estacion-destino-libre" x="83" y="3" width="10" height="10" rx="2"></rect></svg>
+              </a></li>
+              <li><a class="fila" href="historial-id.html">
+                <span class="meta cifra"><time datetime="2026-10-31">Sáb 31 oct</time></span>
+                <span class="fila-plan"><span class="fila-titulo">Cancelada</span><span class="avatares"><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg><svg class="avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-dani"></use></svg> <span class="meta">Lucía y Dani</span></span></span>
+                <span class="estado estado-falta"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-cerrar"></use></svg> Cancelada antes de empezar</span>
+                <svg class="mini-linea" viewBox="0 0 96 16" role="img" aria-label="Sin rondas"><path class="linea-pendiente" d="M8 8 H83"></path><circle class="estacion-libre" cx="8" cy="8" r="3.5"></circle><circle class="estacion-libre" cx="24" cy="8" r="3.5"></circle><circle class="estacion-libre" cx="40" cy="8" r="3.5"></circle><circle class="estacion-libre" cx="56" cy="8" r="3.5"></circle><circle class="estacion-libre" cx="72" cy="8" r="3.5"></circle><rect class="estacion-destino-libre" x="83" y="3" width="10" height="10" rx="2"></rect></svg>
+              </a></li>
+            </ul>
+          </section>
+        </div>
+
+        <section class="estados" aria-labelledby="v1280-estados-t">
+          <h2 id="v1280-estados-t">El historial vacío o con error</h2>
+          <div class="estados-rejilla">
+            <article class="estado-caja" aria-labelledby="v1280-e1">
+              <h3 id="v1280-e1">Antes de la primera quedada</h3>
+              <svg class="ilustracion" viewBox="0 0 192 120" aria-hidden="true" focusable="false"><circle class="mesa-silla-libre" cx="40" cy="38" r="16"></circle><circle class="mesa-silla-libre" cx="152" cy="38" r="16"></circle><circle class="mesa-silla-libre" cx="96" cy="100" r="16"></circle><circle class="mesa-tablero" cx="96" cy="56" r="34"></circle></svg>
+              <p>Aquí guardaremos vuestras quedadas. La primera tarda menos que el grupo en decir «me da igual».</p>
+              <div class="acciones"><button class="button button-primary" type="button">Quedada rápida</button></div>
+            </article>
+            <article class="estado-caja" aria-labelledby="v1280-e2">
+              <h3 id="v1280-e2">Si no carga</h3>
+              <p class="error-texto"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> <span>No hemos podido cargar el historial.</span></p>
+              <div class="acciones"><button class="button button-secondary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-repetir"></use></svg> Reintentar</button></div>
+            </article>
+          </div>
+        </section>
+
+        <footer class="site-footer">
+          <p class="brand-mono">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-mono"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </p>
+          <p>Código abierto con licencia MIT. Funciona en tu ordenador, sin cuentas.</p>
+          <p><a href="inicio.html#desarrolladores">Para desarrolladores: la agent card</a></p>
+          <figure class="favicon">
+            <svg viewBox="0 0 32 32" role="img" aria-label="Favicon de quedada"><use href="#favicon"></use></svg>
+            <figcaption class="meta">Favicon</figcaption>
+          </figure>
+        </footer>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

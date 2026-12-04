@@ -1,0 +1,113 @@
+/*
+ * Hilo de la mesa (src/ui/Hilo.tsx; brain/design-brief.md, «Plantillas UI/UX»; docs/design/mockups/mesa-id.html):
+ * lo que se pinta cuando llegan los mensajes (avatares, colores de agente, voz, propuesta plegada, rótulos de
+ * acuerdo, votación y aviso, «está pensando…»). Lo importa Hilo.tsx, que se carga diferido: viaja con su chunk y
+ * no pesa en la carga de ninguna ruta (perf-budget.json). Lo que se ve al cargar la mesa (hilo, burbuja
+ * esqueleto y rótulo de ronda) está en src/app/mesa/mesa.css. Cuerpo de 16 px o más; controles de 44 × 44 px
+ * como mínimo. Solo tokens.
+ */
+.sf-agente--lucia { --sf-agente-color: var(--color-agente-lucia); }
+.sf-agente--marcos { --sf-agente-color: var(--color-agente-marcos); }
+.sf-agente--ana { --sf-agente-color: var(--color-agente-ana); }
+.sf-agente--dani { --sf-agente-color: var(--color-agente-dani); }
+.sf-agente--otro { --sf-agente-color: var(--color-border); }
+
+.sf-avatar {
+  flex: none;
+  inline-size: var(--sf-avatar);
+  block-size: var(--sf-avatar);
+  color: var(--color-text-primary);
+}
+.sf-avatar--sm {
+  inline-size: var(--sf-avatar-sm);
+  block-size: var(--sf-avatar-sm);
+}
+.sf-avatar__franja { fill: var(--sf-agente-color, var(--color-border)); }
+.sf-avatar__cara { fill: var(--color-background-surface); stroke: currentColor; stroke-width: 1.5; }
+.sf-avatar__trazo { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.sf-avatar__trazo--grueso { stroke-width: 3; }
+.sf-avatar__ojo, .sf-avatar__relleno { fill: currentColor; }
+.sf-avatar__flor { fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2; stroke-dasharray: 2.4 1.4; }
+
+.sf-burbuja__quien {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-2);
+  margin: 0;
+}
+.sf-voz {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+.sf-propuesta > summary {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--sf-control);
+  color: var(--color-text-accent);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+.sf-propuesta[open] > summary { margin-block-end: var(--spacing-2); }
+
+.sf-ficha {
+  display: grid;
+  gap: var(--spacing-2);
+  margin: 0;
+}
+.sf-ficha__fila {
+  display: grid;
+  grid-template-columns: minmax(0, calc(var(--spacing-12) * 2)) minmax(0, 1fr);
+  gap: var(--spacing-3);
+}
+.sf-ficha dt {
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-bold);
+}
+.sf-ficha dd {
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: break-word;
+  font-variant-numeric: tabular-nums;
+}
+.sf-notas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1) var(--spacing-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sf-rotulo--acuerdo { color: var(--color-text-success); }
+.sf-rotulo--votacion { color: var(--color-text-accent); }
+/* Aviso: icono, palabra y borde completo; nunca solo color. */
+.sf-rotulo--aviso {
+  border: var(--border-width) solid var(--color-text-primary);
+  color: var(--color-text-warning);
+}
+
+.sf-pensando {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+.sf-pensando__puntos {
+  inline-size: var(--spacing-6);
+  block-size: var(--spacing-2);
+  fill: var(--color-text-secondary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sf-pensando__puntos circle { animation: sf-latido 1.2s ease-in-out infinite; }
+  .sf-pensando__puntos circle:nth-child(2) { animation-delay: 0.2s; }
+  .sf-pensando__puntos circle:nth-child(3) { animation-delay: 0.4s; }
+}
+
+:where(.sf-propuesta > summary):focus-visible {
+  outline: var(--spacing-0-5) solid var(--color-accent);
+  outline-offset: var(--spacing-0-5);
+}

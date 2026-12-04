@@ -1,0 +1,45 @@
+{
+  "id": "el-rastro",
+  "nombre": "El Rastro de Madrid",
+  "tipo": "mercadillo",
+  "intereses": [
+    "cultura",
+    "comida",
+    "tranquilo"
+  ],
+  "zona": "La Latina",
+  "como_llegar": "Metro La Latina (L5) o Tirso de Molina (L1) para empezar en la plaza de Cascorro; Embajadores (L3, Cercanías) si se prefiere subir la Ribera de Curtidores.",
+  "trayecto_min": 10,
+  "requiere_coche": false,
+  "coste_pp": 0,
+  "duracion_min": 120,
+  "horario": {
+    "sabado": [],
+    "domingo": [
+      {
+        "desde": "09:00",
+        "hasta": "15:00"
+      }
+    ]
+  },
+  "temporada": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "ambiente": "exterior",
+  "energia": 2,
+  "plan_tipo": false,
+  "en_casa": false,
+  "url_oficial": "https://www.esmadrid.com/que-hacer-en-el-rastro",
+  "revisado_el": "2026-11-29"
+}

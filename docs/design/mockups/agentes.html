@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mockup: Mis agentes (/agentes/) — quedada</title>
+  <link rel="stylesheet" href="astryx-tokens.css">
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    /* Heredado de la pantalla ancla (mesa-id.html): solo tokens de Astryx (ADR 0006) y las cifras de layout.md. */
+    :root {
+      color-scheme: light;
+      --layout-reading-width: 70rem; /* ancho máximo de lectura: 1120 px */
+      --space-module: var(--spacing-3); /* dentro del módulo: 12 px */
+      --space-between-modules: var(--spacing-6); /* entre módulos: 24 px */
+      --space-page-block: var(--spacing-12); /* entre bloques de página: 48 px */
+      --space-page-inset: var(--spacing-4); /* margen lateral a 360: 16 px */
+      --layout-control: var(--spacing-12); /* alto mínimo de botón: 48 px */
+      --layout-target: calc(var(--spacing-4) * 2.75); /* zona táctil mínima del PRD: 44 px */
+      --layout-avatar-small: calc(var(--spacing-4) * 2); /* 32 px */
+      --layout-avatar-large: calc(var(--spacing-4) * 4); /* 64 px */
+      --layout-icon-inline: calc(var(--spacing-4) * 1.25); /* 20 px */
+      --layout-dt: calc(var(--spacing-12) * 2); /* rótulos de la ficha: 96 px */
+      --layout-ilustracion: calc(var(--spacing-12) * 4); /* ilustración de la mesa: 192 px */
+      --layout-border-strong: calc(var(--border-width) * 2);
+      --layout-pill: calc(var(--spacing-12) * 20);
+    }
+    ::selection { background: var(--color-accent); color: var(--color-on-accent); }
+    body { margin: 0; background: var(--color-background-surface); color: var(--color-text-primary); font-family: var(--font-family-body); font-size: var(--font-size-base); line-height: 1.5; }
+    .sprite { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }
+    .sheet-title { margin: 0; padding: var(--space-page-inset); color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+    main.sheet { display: grid; gap: var(--space-page-block); justify-items: center; padding-block-end: var(--space-page-block); }
+    [data-viewport] { container: viewport / inline-size; inline-size: 100%; box-sizing: border-box; padding: var(--space-between-modules) var(--space-page-inset) var(--space-page-block); background: var(--color-background-muted); }
+    /* Rejilla de 12 columnas; el eje es el borde izquierdo de la columna 1. */
+    .page { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--spacing-6); row-gap: var(--space-page-block); max-inline-size: var(--layout-reading-width); margin-inline: auto; }
+    .page > * { grid-column: 1 / -1; min-inline-size: 0; }
+    a { color: var(--color-accent); text-underline-offset: calc(var(--border-width) * 3); }
+    a:focus-visible, button:focus-visible { outline: var(--layout-border-strong) solid var(--color-accent); outline-offset: var(--layout-border-strong); }
+    h1, h2, h3 { margin: 0; font-family: var(--font-family-heading); font-weight: var(--font-weight-bold); line-height: 1.2; text-wrap: balance; }
+    h1 { font-size: var(--font-size-2xl); }
+    h2 { font-size: var(--font-size-xl); line-height: 1.3; }
+    h3 { font-size: var(--font-size-xl); line-height: 1.3; }
+    p { margin: 0; max-inline-size: 65ch; text-wrap: pretty; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    figure { margin: 0; }
+    .meta { color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: 1.4; }
+    .cifra { font-variant-numeric: tabular-nums; }
+    .nombre { font-weight: var(--font-weight-bold); }
+
+    /* Cabecera y pie del sitio, como en la ancla */
+    .site-header, .site-footer { display: flex; flex-wrap: wrap; align-items: safe center; justify-content: space-between; gap: var(--space-module); }
+    .brand, .brand-mono { display: inline-flex; align-items: center; gap: var(--spacing-2); color: var(--color-text-primary); text-decoration: none; }
+    .brand-nombre { font-family: var(--font-family-heading); font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); line-height: 1; }
+    .logo-simbolo { inline-size: var(--layout-avatar-small); block-size: var(--layout-avatar-small); }
+    .nav-list { display: flex; flex-wrap: wrap; gap: var(--space-module); }
+    .nav-list a { color: var(--color-text-primary); }
+    .nav-list a[aria-current="page"] { font-weight: var(--font-weight-bold); text-decoration-thickness: var(--layout-border-strong); }
+    .site-footer { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+    .brand-mono .brand-nombre { font-size: var(--font-size-lg); }
+    .favicon { display: inline-flex; align-items: center; gap: var(--spacing-2); }
+    .favicon svg { inline-size: var(--layout-avatar-small); block-size: var(--layout-avatar-small); }
+
+    .avatar-lg { inline-size: var(--layout-avatar-large); block-size: var(--layout-avatar-large); flex: none; color: var(--color-text-primary); }
+    .icon { inline-size: var(--layout-icon-inline); block-size: var(--layout-icon-inline); flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-2); min-block-size: var(--layout-control); padding: var(--spacing-2) var(--spacing-6); border: var(--layout-border-strong) solid var(--color-text-primary); border-radius: var(--radius-element); font: inherit; font-weight: var(--font-weight-bold); text-decoration: none; cursor: pointer; }
+    .button-primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+    .button-secondary { background: var(--color-background-surface); color: var(--color-text-primary); }
+    .button-secondary:hover { background: var(--color-background-muted); }
+    .button-small { min-block-size: var(--layout-target); padding: var(--spacing-2) var(--space-module); font-size: var(--font-size-sm); }
+    .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-module); }
+
+    /* Mis agentes: cabecera con la acción y rejilla de personajes */
+    .contenido { display: grid; gap: var(--space-page-block); }
+    .page-cabecera { display: grid; gap: var(--space-between-modules); }
+    .page-cabecera > div, .modulo-cabeza { display: grid; gap: var(--spacing-2); }
+    .page-cabecera .button { justify-self: start; }
+    .modulo { display: grid; gap: var(--space-between-modules); }
+    .rejilla-tarjetas { display: grid; gap: var(--space-between-modules); }
+    .tarjeta { display: grid; gap: var(--space-module); align-content: start; padding: var(--spacing-4); background: var(--color-background-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-element); }
+    .personaje-cabeza { display: flex; align-items: center; gap: var(--space-module); }
+    .personaje-cabeza > div { display: grid; }
+    .ficha { display: grid; gap: var(--spacing-2); margin: 0; }
+    .ficha div { display: grid; grid-template-columns: minmax(0, var(--layout-dt)) minmax(0, 1fr); gap: var(--space-module); }
+    .ficha dt { color: var(--color-text-secondary); font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); }
+    .ficha dd { margin: 0; }
+    .etiqueta { font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); }
+    .chips { display: flex; flex-wrap: wrap; gap: var(--spacing-2); }
+    .chip { display: inline-flex; align-items: center; gap: var(--spacing-2); padding: var(--spacing-2) var(--space-module); background: var(--color-background-muted); border: var(--border-width) solid var(--color-border); border-radius: var(--layout-pill); font-size: var(--font-size-sm); }
+    .tarjeta-acciones { display: flex; flex-wrap: wrap; gap: var(--space-module); padding-block-start: var(--spacing-2); }
+
+    /* Estados vacío, error y confirmación: icono, palabra y borde completo de 1 px; nunca solo color. */
+    .estados { display: grid; gap: var(--space-between-modules); }
+    .estados-rejilla { display: grid; gap: var(--space-between-modules); }
+    .estado-caja { display: grid; gap: var(--space-module); align-content: start; padding: var(--spacing-4); background: var(--color-background-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-element); }
+    .estado-caja h3 { font-size: var(--font-size-base); }
+    .error-texto { display: flex; align-items: start; gap: var(--spacing-2); padding: var(--spacing-2) var(--space-module); border: var(--border-width) solid var(--color-text-primary); border-radius: var(--radius-element); font-weight: var(--font-weight-bold); }
+    .dialogo-muestra { display: grid; gap: var(--space-module); padding: var(--spacing-4); background: var(--color-background-surface); border: var(--layout-border-strong) solid var(--color-text-primary); border-radius: var(--radius-element); }
+    .ilustracion { inline-size: min(100%, var(--layout-ilustracion)); block-size: auto; }
+    .mesa-tablero { fill: var(--color-background-surface); stroke: var(--color-text-primary); stroke-width: 2; }
+    .mesa-silla { fill: var(--color-background-muted); stroke: var(--color-text-primary); stroke-width: 2; }
+    .mesa-silla-libre { fill: var(--color-background-surface); stroke: var(--color-border); stroke-width: 2; stroke-dasharray: 4 4; }
+
+    @container viewport (inline-size > 720px) {
+      .page-cabecera { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+      .rejilla-tarjetas { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--spacing-6); }
+      .estados-rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--spacing-6); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Iconos, avatares y logotipo: SVG dibujado a mano, colores solo con var(--color-…). -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="logo-simbolo" viewBox="0 0 32 32">
+      <path d="M3 7 L15 12.5 M3 16 H15 M3 25 L15 19.5" style="fill: none; stroke: var(--color-text-primary); stroke-width: 3; stroke-linecap: round;"></path>
+      <rect x="16" y="9" width="14" height="14" rx="3" style="fill: var(--color-accent);"></rect>
+    </symbol>
+    <symbol id="logo-mono" viewBox="0 0 32 32">
+      <path d="M3 7 L15 12.5 M3 16 H15 M3 25 L15 19.5" style="fill: none; stroke: var(--color-text-secondary); stroke-width: 3; stroke-linecap: round;"></path>
+      <rect x="16" y="9" width="14" height="14" rx="3" style="fill: var(--color-text-secondary);"></rect>
+    </symbol>
+    <symbol id="favicon" viewBox="0 0 32 32">
+      <rect x="0" y="0" width="32" height="32" rx="7" style="fill: var(--color-background-muted);"></rect>
+      <path d="M5 9 L14 13.5 M5 16 H14 M5 23 L14 18.5" style="fill: none; stroke: var(--color-text-primary); stroke-width: 2.5; stroke-linecap: round;"></path>
+      <rect x="15" y="10" width="12" height="12" rx="2.5" style="fill: var(--color-accent);"></rect>
+    </symbol>
+    <symbol id="av-lucia" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></circle>
+      <path d="M8 17 Q20 4 32 17" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <circle cx="15" cy="20" r="1.6" style="fill: currentColor;"></circle>
+      <circle cx="25" cy="20" r="1.6" style="fill: currentColor;"></circle>
+      <ellipse cx="20" cy="27" rx="3.5" ry="2.6" style="fill: currentColor;"></ellipse>
+      <circle cx="29" cy="10" r="4.5" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2; stroke-dasharray: 2.4 1.4;"></circle>
+      <circle cx="29" cy="10" r="1.8" style="fill: currentColor;"></circle>
+    </symbol>
+    <symbol id="av-marcos" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></circle>
+      <path d="M11 18 H18 M22 18 H29 M12 18 Q14.5 21 17 18 M23 18 Q25.5 21 28 18" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <path d="M16 26 H24" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <path d="M6 31 Q20 24 34 31" style="fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round;"></path>
+    </symbol>
+    <symbol id="av-dani" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></circle>
+      <path d="M9 15 Q20 1 31 15 Z" style="fill: currentColor;"></path>
+      <circle cx="20" cy="5" r="2.2" style="fill: currentColor;"></circle>
+      <circle cx="15" cy="20" r="1.6" style="fill: currentColor;"></circle>
+      <circle cx="25" cy="20" r="1.6" style="fill: currentColor;"></circle>
+      <path d="M15 25 Q20 29 25 25" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <path d="M10 33 L14 27" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+    </symbol>
+    <symbol id="av-ana" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></circle>
+      <path d="M10 15 Q20 5 30 15" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <circle cx="15" cy="19" r="1.6" style="fill: currentColor;"></circle>
+      <circle cx="25" cy="19" r="1.6" style="fill: currentColor;"></circle>
+      <path d="M16 24 Q20 26.5 24 24" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <ellipse cx="27" cy="31" rx="6" ry="4.2" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></ellipse>
+      <path d="M25.5 27.6 H28.5 M23 35 V36.5 M31 35 V36.5" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+    </symbol>
+    <symbol id="av-pepa" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></circle>
+      <path d="M8 14 Q14 6 20 11 Q26 6 32 14" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <circle cx="14.5" cy="20" r="4" style="fill: none; stroke: currentColor; stroke-width: 2;"></circle>
+      <circle cx="25.5" cy="20" r="4" style="fill: none; stroke: currentColor; stroke-width: 2;"></circle>
+      <path d="M18.5 20 H21.5 M16 28 Q20 30.5 24 28" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+    </symbol>
+    <symbol id="i-aviso" viewBox="0 0 24 24"><path d="M12 3 L22 20 H2 Z"></path><path d="M12 10 V14 M12 17 V17.01"></path></symbol>
+    <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5 V19 M5 12 H19"></path></symbol>
+    <symbol id="i-editar" viewBox="0 0 24 24"><path d="M4 20 L5 15 L15.5 4.5 L19.5 8.5 L9 19 Z M13.5 6.5 L17.5 10.5"></path></symbol>
+    <symbol id="i-restaurar" viewBox="0 0 24 24"><path d="M4 12 A8 8 0 1 0 7 5.8 M4 4 V9 H9"></path></symbol>
+    <symbol id="i-borrar" viewBox="0 0 24 24"><path d="M4 7 H20 M9 7 V4 H15 V7 M6 7 L7 20 H17 L18 7 M10 11 V16 M14 11 V16"></path></symbol>
+    <symbol id="i-repetir" viewBox="0 0 24 24"><path d="M4 9 A8 8 0 0 1 19 7 M20 3 V8 H15 M20 15 A8 8 0 0 1 5 17 M4 21 V16 H9"></path></symbol>
+  </svg>
+  <p class="sheet-title">Mockup «Mis agentes» (/agentes/) a 360 y 1280 px: tu agente Pepa y las cuatro personas de ejemplo con su tono, sus preferencias y sus líneas rojas. Debajo, sus estados vacío (sin agentes propios), error al cargar y la confirmación de borrado.</p>
+  <main class="sheet">
+    <section data-viewport="360" style="max-width:360px" aria-label="Vista a 360 px">
+      <div class="page">
+        <header class="site-header">
+          <a class="brand" href="inicio.html" aria-label="quedada, inicio">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-simbolo"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </a>
+          <nav aria-label="Principal, vista a 360 px">
+            <ul class="nav-list">
+              <li><a href="nueva.html">Nueva quedada</a></li>
+              <li><a href="agentes.html" aria-current="page">Mis agentes</a></li>
+              <li><a href="historial.html">Historial</a></li>
+            </ul>
+          </nav>
+        </header>
+
+        <div class="contenido">
+          <div class="page-cabecera">
+            <div>
+              <h1 id="v360-titulo">Mis agentes</h1>
+              <p class="meta">Cada agente habla por alguien del grupo. Úsalos tal cual o cámbiales lo que quieras.</p>
+            </div>
+            <a class="button button-primary" href="agentes-nuevo.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mas"></use></svg> Crear agente</a>
+          </div>
+
+          <section class="modulo" aria-labelledby="v360-propios-t">
+            <h2 id="v360-propios-t">Tus agentes</h2>
+            <ul class="rejilla-tarjetas">
+              <li class="tarjeta">
+                <div class="personaje-cabeza"><svg class="avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-pepa"></use></svg><div><h3>Pepa</h3><p class="meta">copiada de Ana</p></div></div>
+                <p>Hace cuentas antes de hablar. Terquedad 3 de 5.</p>
+                <dl class="ficha cifra">
+                  <div><dt>Presupuesto</dt><dd>Hasta 18 €</dd></div>
+                  <div><dt>Le gusta</dt><dd>Mercados, teatro, paseos</dd></div>
+                  <div><dt>Sábado</dt><dd>12:00 a 23:00</dd></div>
+                </dl>
+                <p class="etiqueta" id="v360-rojas-pepa">Líneas rojas</p>
+                <ul class="chips" aria-labelledby="v360-rojas-pepa"><li class="chip">Sin coche</li><li class="chip">Máximo 25 min</li></ul>
+                <div class="tarjeta-acciones"><a class="button button-secondary button-small" href="agentes-id.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-editar"></use></svg> Editar</a><button class="button button-secondary button-small" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-borrar"></use></svg> Borrar</button></div>
+              </li>
+            </ul>
+          </section>
+
+          <section class="modulo" aria-labelledby="v360-ejemplo-t">
+            <div class="modulo-cabeza">
+              <h2 id="v360-ejemplo-t">Personas de ejemplo</h2>
+              <p class="meta">Se pueden editar y volver a su versión original; no se pueden borrar.</p>
+            </div>
+            <ul class="rejilla-tarjetas">
+              <li class="tarjeta">
+                <div class="personaje-cabeza"><svg class="avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg><div><h3>Lucía</h3><p class="meta">la entusiasta</p></div></div>
+                <p>Habla con exclamaciones y cede rápido. Terquedad 2 de 5.</p>
+                <dl class="ficha cifra">
+                  <div><dt>Presupuesto</dt><dd>Hasta 25 €</dd></div>
+                  <div><dt>Le gusta</dt><dd>Exposiciones, mercados, terrazas</dd></div>
+                  <div><dt>Sábado</dt><dd>10:00 a 20:00</dd></div>
+                </dl>
+                <p class="etiqueta" id="v360-rojas-lucia">Líneas rojas</p>
+                <ul class="chips" aria-labelledby="v360-rojas-lucia"><li class="chip">Sin coche</li><li class="chip">Máximo 40 min</li></ul>
+                <div class="tarjeta-acciones"><a class="button button-secondary button-small" href="agentes-id.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-editar"></use></svg> Editar</a><button class="button button-secondary button-small" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-restaurar"></use></svg> Restaurar</button></div>
+              </li>
+              <li class="tarjeta">
+                <div class="personaje-cabeza"><svg class="avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-marcos"></use></svg><div><h3>Marcos</h3><p class="meta">el del sofá</p></div></div>
+                <p>Tranquilo y con sorna; le cuesta ceder. Terquedad 4 de 5.</p>
+                <dl class="ficha cifra">
+                  <div><dt>Presupuesto</dt><dd>Hasta 15 €</dd></div>
+                  <div><dt>Le gusta</dt><dd>Juegos de mesa, cine, terrazas</dd></div>
+                  <div><dt>Sábado</dt><dd>12:00 a 21:00</dd></div>
+                </dl>
+                <p class="etiqueta" id="v360-rojas-marcos">Líneas rojas</p>
+                <ul class="chips" aria-labelledby="v360-rojas-marcos"><li class="chip">Sin coche</li><li class="chip">Sin sierra</li><li class="chip">Máximo 30 min</li></ul>
+                <div class="tarjeta-acciones"><a class="button button-secondary button-small" href="agentes-id.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-editar"></use></svg> Editar</a><button class="button button-secondary button-small" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-restaurar"></use></svg> Restaurar</button></div>
+              </li>
+              <li class="tarjeta">
+                <div class="personaje-cabeza"><svg class="avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-ana"></use></svg><div><h3>Ana</h3><p class="meta">la de presupuesto ajustado</p></div></div>
+                <p>Hace cuentas antes de hablar. Terquedad 3 de 5.</p>
+                <dl class="ficha cifra">
+                  <div><dt>Presupuesto</dt><dd>Hasta 10 €</dd></div>
+                  <div><dt>Le gusta</dt><dd>Parques, museos gratis, paseos</dd></div>
+                  <div><dt>Sábado</dt><dd>11:00 a 19:00</dd></div>
+                </dl>
+                <p class="etiqueta" id="v360-rojas-ana">Líneas rojas</p>
+                <ul class="chips" aria-labelledby="v360-rojas-ana"><li class="chip">Sin coche</li><li class="chip">Más de 10 € por persona</li></ul>
+                <div class="tarjeta-acciones"><a class="button button-secondary button-small" href="agentes-id.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-editar"></use></svg> Editar</a><button class="button button-secondary button-small" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-restaurar"></use></svg> Restaurar</button></div>
+              </li>
+              <li class="tarjeta">
+                <div class="personaje-cabeza"><svg class="avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-dani"></use></svg><div><h3>Dani</h3><p class="meta">el aventurero</p></div></div>
+                <p>Propone lejos y madruga por gusto. Terquedad 3 de 5.</p>
+                <dl class="ficha cifra">
+                  <div><dt>Presupuesto</dt><dd>Hasta 30 €</dd></div>
+                  <div><dt>Le gusta</dt><dd>Sierra, pádel, conciertos</dd></div>
+                  <div><dt>Sábado</dt><dd>8:00 a 22:00</dd></div>
+                </dl>
+                <p class="etiqueta" id="v360-rojas-dani">Líneas rojas</p>
+                <ul class="chips" aria-labelledby="v360-rojas-dani"><li class="chip">Sin coche</li><li class="chip">Solo exterior</li></ul>
+                <div class="tarjeta-acciones"><a class="button button-secondary button-small" href="agentes-id.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-editar"></use></svg> Editar</a><button class="button button-secondary button-small" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-restaurar"></use></svg> Restaurar</button></div>
+              </li>
+            </ul>
+          </section>
+        </div>
+
+        <section class="estados" aria-labelledby="v360-estados-t">
+          <h2 id="v360-estados-t">Mis agentes sin agentes propios, con error o al borrar</h2>
+          <div class="estados-rejilla">
+            <article class="estado-caja" aria-labelledby="v360-e1">
+              <h3 id="v360-e1">Sin agentes propios</h3>
+              <svg class="ilustracion" viewBox="0 0 192 120" aria-hidden="true" focusable="false"><circle class="mesa-silla" cx="40" cy="38" r="16"></circle><circle class="mesa-silla" cx="152" cy="38" r="16"></circle><circle class="mesa-silla-libre" cx="96" cy="100" r="16"></circle><circle class="mesa-tablero" cx="96" cy="56" r="34"></circle></svg>
+              <p>Aún no tienes agente propio. Copia a uno de estos y cambia 3 cosas.</p>
+              <div class="acciones"><a class="button button-secondary" href="agentes-nuevo.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mas"></use></svg> Crear agente</a></div>
+            </article>
+            <article class="estado-caja" aria-labelledby="v360-e2">
+              <h3 id="v360-e2">Si no cargan</h3>
+              <p class="error-texto"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> <span>No hemos podido cargar tus agentes.</span></p>
+              <div class="acciones"><button class="button button-secondary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-repetir"></use></svg> Reintentar</button></div>
+            </article>
+            <article class="estado-caja" aria-labelledby="v360-e3">
+              <h3 id="v360-e3">Al pulsar «Borrar»</h3>
+              <div class="dialogo-muestra" role="group" aria-labelledby="v360-dlg-t">
+                <p class="nombre" id="v360-dlg-t">¿Borrar a Pepa?</p>
+                <p>Las quedadas pasadas no cambian.</p>
+                <div class="acciones"><button class="button button-secondary" type="button">Cancelar</button><button class="button button-secondary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-borrar"></use></svg> Borrar a Pepa</button></div>
+              </div>
+              <p class="meta">En el producto es un diálogo modal: atrapa el foco, Esc lo cierra y el foco vuelve a «Borrar».</p>
+            </article>
+          </div>
+        </section>
+
+        <footer class="site-footer">
+          <p class="brand-mono">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-mono"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </p>
+          <p>Código abierto con licencia MIT. Funciona en tu ordenador, sin cuentas.</p>
+          <p><a href="inicio.html#desarrolladores">Para desarrolladores: la agent card</a></p>
+          <figure class="favicon">
+            <svg viewBox="0 0 32 32" role="img" aria-label="Favicon de quedada"><use href="#favicon"></use></svg>
+            <figcaption class="meta">Favicon</figcaption>
+          </figure>
+        </footer>
+      </div>
+    </section>
+
+    <section data-viewport="1280" style="max-width:1280px" aria-label="Vista a 1280 px">
+      <div class="page">
+        <header class="site-header">
+          <a class="brand" href="inicio.html" aria-label="quedada, inicio">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-simbolo"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </a>
+          <nav aria-label="Principal, vista a 1280 px">
+            <ul class="nav-list">
+              <li><a href="nueva.html">Nueva quedada</a></li>
+              <li><a href="agentes.html" aria-current="page">Mis agentes</a></li>
+              <li><a href="historial.html">Historial</a></li>
+            </ul>
+          </nav>
+        </header>
+
+        <div class="contenido">
+          <div class="page-cabecera">
+            <div>
+              <h1 id="v1280-titulo">Mis agentes</h1>
+              <p class="meta">Cada agente habla por alguien del grupo. Úsalos tal cual o cámbiales lo que quieras.</p>
+            </div>
+            <a class="button button-primary" href="agentes-nuevo.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mas"></use></svg> Crear agente</a>
+          </div>
+
+          <section class="modulo" aria-labelledby="v1280-propios-t">
+            <h2 id="v1280-propios-t">Tus agentes</h2>
+            <ul class="rejilla-tarjetas">
+              <li class="tarjeta">
+                <div class="personaje-cabeza"><svg class="avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-pepa"></use></svg><div><h3>Pepa</h3><p class="meta">copiada de Ana</p></div></div>
+                <p>Hace cuentas antes de hablar. Terquedad 3 de 5.</p>
+                <dl class="ficha cifra">
+                  <div><dt>Presupuesto</dt><dd>Hasta 18 €</dd></div>
+                  <div><dt>Le gusta</dt><dd>Mercados, teatro, paseos</dd></div>
+                  <div><dt>Sábado</dt><dd>12:00 a 23:00</dd></div>
+                </dl>
+                <p class="etiqueta" id="v1280-rojas-pepa">Líneas rojas</p>
+                <ul class="chips" aria-labelledby="v1280-rojas-pepa"><li class="chip">Sin coche</li><li class="chip">Máximo 25 min</li></ul>
+                <div class="tarjeta-acciones"><a class="button button-secondary button-small" href="agentes-id.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-editar"></use></svg> Editar</a><button class="button button-secondary button-small" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-borrar"></use></svg> Borrar</button></div>
+              </li>
+            </ul>
+          </section>
+
+          <section class="modulo" aria-labelledby="v1280-ejemplo-t">
+            <div class="modulo-cabeza">
+              <h2 id="v1280-ejemplo-t">Personas de ejemplo</h2>
+              <p class="meta">Se pueden editar y volver a su versión original; no se pueden borrar.</p>
+            </div>
+            <ul class="rejilla-tarjetas">
+              <li class="tarjeta">
+                <div class="personaje-cabeza"><svg class="avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg><div><h3>Lucía</h3><p class="meta">la entusiasta</p></div></div>
+                <p>Habla con exclamaciones y cede rápido. Terquedad 2 de 5.</p>
+                <dl class="ficha cifra">
+                  <div><dt>Presupuesto</dt><dd>Hasta 25 €</dd></div>
+                  <div><dt>Le gusta</dt><dd>Exposiciones, mercados, terrazas</dd></div>
+                  <div><dt>Sábado</dt><dd>10:00 a 20:00</dd></div>
+                </dl>
+                <p class="etiqueta" id="v1280-rojas-lucia">Líneas rojas</p>
+                <ul class="chips" aria-labelledby="v1280-rojas-lucia"><li class="chip">Sin coche</li><li class="chip">Máximo 40 min</li></ul>
+                <div class="tarjeta-acciones"><a class="button button-secondary button-small" href="agentes-id.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-editar"></use></svg> Editar</a><button class="button button-secondary button-small" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-restaurar"></use></svg> Restaurar</button></div>
+              </li>
+              <li class="tarjeta">
+                <div class="personaje-cabeza"><svg class="avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-marcos"></use></svg><div><h3>Marcos</h3><p class="meta">el del sofá</p></div></div>
+                <p>Tranquilo y con sorna; le cuesta ceder. Terquedad 4 de 5.</p>
+                <dl class="ficha cifra">
+                  <div><dt>Presupuesto</dt><dd>Hasta 15 €</dd></div>
+                  <div><dt>Le gusta</dt><dd>Juegos de mesa, cine, terrazas</dd></div>
+                  <div><dt>Sábado</dt><dd>12:00 a 21:00</dd></div>
+                </dl>
+                <p class="etiqueta" id="v1280-rojas-marcos">Líneas rojas</p>
+                <ul class="chips" aria-labelledby="v1280-rojas-marcos"><li class="chip">Sin coche</li><li class="chip">Sin sierra</li><li class="chip">Máximo 30 min</li></ul>
+                <div class="tarjeta-acciones"><a class="button button-secondary button-small" href="agentes-id.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-editar"></use></svg> Editar</a><button class="button button-secondary button-small" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-restaurar"></use></svg> Restaurar</button></div>
+              </li>
+              <li class="tarjeta">
+                <div class="personaje-cabeza"><svg class="avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-ana"></use></svg><div><h3>Ana</h3><p class="meta">la de presupuesto ajustado</p></div></div>
+                <p>Hace cuentas antes de hablar. Terquedad 3 de 5.</p>
+                <dl class="ficha cifra">
+                  <div><dt>Presupuesto</dt><dd>Hasta 10 €</dd></div>
+                  <div><dt>Le gusta</dt><dd>Parques, museos gratis, paseos</dd></div>
+                  <div><dt>Sábado</dt><dd>11:00 a 19:00</dd></div>
+                </dl>
+                <p class="etiqueta" id="v1280-rojas-ana">Líneas rojas</p>
+                <ul class="chips" aria-labelledby="v1280-rojas-ana"><li class="chip">Sin coche</li><li class="chip">Más de 10 € por persona</li></ul>
+                <div class="tarjeta-acciones"><a class="button button-secondary button-small" href="agentes-id.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-editar"></use></svg> Editar</a><button class="button button-secondary button-small" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-restaurar"></use></svg> Restaurar</button></div>
+              </li>
+              <li class="tarjeta">
+                <div class="personaje-cabeza"><svg class="avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-dani"></use></svg><div><h3>Dani</h3><p class="meta">el aventurero</p></div></div>
+                <p>Propone lejos y madruga por gusto. Terquedad 3 de 5.</p>
+                <dl class="ficha cifra">
+                  <div><dt>Presupuesto</dt><dd>Hasta 30 €</dd></div>
+                  <div><dt>Le gusta</dt><dd>Sierra, pádel, conciertos</dd></div>
+                  <div><dt>Sábado</dt><dd>8:00 a 22:00</dd></div>
+                </dl>
+                <p class="etiqueta" id="v1280-rojas-dani">Líneas rojas</p>
+                <ul class="chips" aria-labelledby="v1280-rojas-dani"><li class="chip">Sin coche</li><li class="chip">Solo exterior</li></ul>
+                <div class="tarjeta-acciones"><a class="button button-secondary button-small" href="agentes-id.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-editar"></use></svg> Editar</a><button class="button button-secondary button-small" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-restaurar"></use></svg> Restaurar</button></div>
+              </li>
+            </ul>
+          </section>
+        </div>
+
+        <section class="estados" aria-labelledby="v1280-estados-t">
+          <h2 id="v1280-estados-t">Mis agentes sin agentes propios, con error o al borrar</h2>
+          <div class="estados-rejilla">
+            <article class="estado-caja" aria-labelledby="v1280-e1">
+              <h3 id="v1280-e1">Sin agentes propios</h3>
+              <svg class="ilustracion" viewBox="0 0 192 120" aria-hidden="true" focusable="false"><circle class="mesa-silla" cx="40" cy="38" r="16"></circle><circle class="mesa-silla" cx="152" cy="38" r="16"></circle><circle class="mesa-silla-libre" cx="96" cy="100" r="16"></circle><circle class="mesa-tablero" cx="96" cy="56" r="34"></circle></svg>
+              <p>Aún no tienes agente propio. Copia a uno de estos y cambia 3 cosas.</p>
+              <div class="acciones"><a class="button button-secondary" href="agentes-nuevo.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mas"></use></svg> Crear agente</a></div>
+            </article>
+            <article class="estado-caja" aria-labelledby="v1280-e2">
+              <h3 id="v1280-e2">Si no cargan</h3>
+              <p class="error-texto"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> <span>No hemos podido cargar tus agentes.</span></p>
+              <div class="acciones"><button class="button button-secondary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-repetir"></use></svg> Reintentar</button></div>
+            </article>
+            <article class="estado-caja" aria-labelledby="v1280-e3">
+              <h3 id="v1280-e3">Al pulsar «Borrar»</h3>
+              <div class="dialogo-muestra" role="group" aria-labelledby="v1280-dlg-t">
+                <p class="nombre" id="v1280-dlg-t">¿Borrar a Pepa?</p>
+                <p>Las quedadas pasadas no cambian.</p>
+                <div class="acciones"><button class="button button-secondary" type="button">Cancelar</button><button class="button button-secondary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-borrar"></use></svg> Borrar a Pepa</button></div>
+              </div>
+              <p class="meta">En el producto es un diálogo modal: atrapa el foco, Esc lo cierra y el foco vuelve a «Borrar».</p>
+            </article>
+          </div>
+        </section>
+
+        <footer class="site-footer">
+          <p class="brand-mono">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-mono"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </p>
+          <p>Código abierto con licencia MIT. Funciona en tu ordenador, sin cuentas.</p>
+          <p><a href="inicio.html#desarrolladores">Para desarrolladores: la agent card</a></p>
+          <figure class="favicon">
+            <svg viewBox="0 0 32 32" role="img" aria-label="Favicon de quedada"><use href="#favicon"></use></svg>
+            <figcaption class="meta">Favicon</figcaption>
+          </figure>
+        </footer>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -95,7 +95,8 @@ describe('purga de astryx.css (funciones puras)', () => {
   });
 
   it('lee los componentes que importa web/src', () => {
-    expect(purga.astryxImports(path.join(webDir, 'src'))).toEqual(expect.arrayContaining(['Card', 'Heading', 'Text']));
+    // La portada dejó de usar Card (corte 4); Heading y Text siguen en todas las pantallas.
+    expect(purga.astryxImports(path.join(webDir, 'src'))).toEqual(expect.arrayContaining(['Heading', 'Text']));
   });
 
   it('un reexportador (AstryxMarco) solo cuenta los nombres que alguien importa de él', () => {

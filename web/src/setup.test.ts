@@ -1,6 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { createElement, type ReactElement } from 'react';
+import { prerender } from 'react-dom/static';
 import { describe, expect, it } from 'vitest';
+import { APP_NAME, NAV } from './config';
+import { Frame } from './ui/Frame';
 
 // vitest corre desde web/: las rutas se resuelven contra el cwd para no depender de import.meta.
 const web = process.cwd();
@@ -64,6 +68,29 @@ describe('build ligero', () => {
     for (const face of css.match(/@font-face\s*{[^}]*}/g) ?? []) expect(face).toMatch(/font-display:\s*swap/);
   });
 
+  it('(i) globals.css declara Bricolage Grotesque y JetBrains Mono con @font-face propio, swap, woff2 existentes y sin CDN', () => {
+    const css = read('src/app/globals.css');
+    const faces = css.match(/@font-face\s*{[^}]*}/g) ?? [];
+    const esperadas = [
+      ['Bricolage Grotesque', 'BricolageGrotesque-Variable-latin.woff2'],
+      ['JetBrains Mono', 'JetBrainsMono-Variable-latin.woff2'],
+    ];
+    for (const [familia, fichero] of esperadas) {
+      const face = faces.find((f) => f.includes(`font-family: "${familia}"`) || f.includes(`font-family: '${familia}'`));
+      expect(face, familia).toBeDefined();
+      expect(face).toMatch(/font-display:\s*swap/);
+      const ruta = face?.match(/src:\s*url\((["'])(\/fonts\/[^"')]+\.woff2)\1\)/)?.[2];
+      expect(ruta, `${familia} src`).toBe(`/fonts/${fichero}`);
+      expect(existsSync(join(web, 'public', ruta as string))).toBe(true);
+    }
+    expect(css).not.toMatch(/https?:\/\//);
+    expect(css).not.toMatch(/\/\/fonts\.googleapis|fonts\.gstatic|@import\s+url\(/);
+    const imports = css.match(/@import[^;]*;/g) ?? [];
+    for (const i of imports) expect(i).toMatch(/@astryxdesign\//);
+    expect(imports).toHaveLength(3);
+    expect(css).not.toMatch(/hasta que se a[ñn]adan sus woff2/);
+  });
+
   it('(d) layout.tsx carga solo la WOFF2 latina con next/font/local: preload y font-display swap', () => {
     const src = read('src/app/layout.tsx');
     expect(src).toContain("from 'next/font/local'");
@@ -114,7 +141,45 @@ describe('marco ligero', () => {
   // Lista blanca de islas: añadir otra es una decisión visible en este test (y en el presupuesto de bundle).
   // AstryxMarco.tsx es el reexportador del marco de cliente de Astryx (solo pesa si alguien lo importa) y
   // NavDiferido.tsx la plantilla de isla diferida con next/dynamic (la portada no la usa).
-  const ISLANDS = ['src/ui/AstryxMarco.tsx', 'src/ui/Nav.tsx', 'src/ui/NavDiferido.tsx'];
+  // BotonesPortada.tsx es la isla de los botones de la portada («Quedada rápida» y «Crear una quedada»).
+  // MesaIsla.tsx y NuevaIsla.tsx son las islas de /mesa/<id>/ y /nueva/. Hilo.tsx, Marcador.tsx y Billete.tsx
+  // son composiciones sin estado que pinta la isla de la mesa con lo que llega por SSE: al importarlas una
+  // isla viajan al cliente, así que llevan 'use client' (frontera explícita; tests/build/islas.test.ts).
+  // AgentesIsla.tsx, editar/EditarAgenteIsla.tsx y nuevo/NuevoAgenteIsla.tsx son las islas de /agentes/,
+  // /agentes/<id>/ y /agentes/nuevo/. TarjetaPersona.tsx (tarjeta y diálogo de borrar), FormAgente.tsx y
+  // EtiquetasLineasRojas.tsx son composiciones que pintan esas islas (FormAgente, diferido con lazy).
+  // aprobar/AprobarIsla.tsx es la isla de /aprobar/<id>/ (lee y borra el #t= del enlace y vota con Bearer).
+  // FormMotivos.tsx es el formulario de «No me vale» (chips de motivo y comentario) que comparten /aprobar y
+  // la mesa; lo cargan diferido con import(). EstadoAprobacion.tsx (votos por agente y voto desde la mesa),
+  // EnlacesAprobacion.tsx («Copiar enlace», tokens solo en sessionStorage) y BotonesAccion.tsx («Copiar para
+  // WhatsApp» y «Añadir al calendario») son composiciones de la aprobación que la isla de la mesa pide con import().
+  // historial/HistorialIsla.tsx es la isla de /historial/ (lista de quedadas: tabla en escritorio y tarjetas
+  // en móvil); /historial/<id>/ reutiliza la isla de la mesa en solo lectura.
+  const ISLANDS = [
+    'src/app/BotonesPortada.tsx',
+    'src/app/agentes/AgentesIsla.tsx',
+    'src/app/agentes/editar/EditarAgenteIsla.tsx',
+    'src/app/agentes/nuevo/NuevoAgenteIsla.tsx',
+    'src/app/aprobar/AprobarIsla.tsx',
+    'src/app/historial/HistorialIsla.tsx',
+    'src/app/mesa/MesaIsla.tsx',
+    'src/app/nueva/NuevaIsla.tsx',
+    'src/ui/AstryxMarco.tsx',
+    'src/ui/Billete.tsx',
+    'src/ui/BotonesAccion.tsx',
+    'src/ui/DemoPortada.tsx',
+    'src/ui/DemoViva.tsx',
+    'src/ui/EnlacesAprobacion.tsx',
+    'src/ui/EstadoAprobacion.tsx',
+    'src/ui/EtiquetasLineasRojas.tsx',
+    'src/ui/FormAgente.tsx',
+    'src/ui/FormMotivos.tsx',
+    'src/ui/Hilo.tsx',
+    'src/ui/Marcador.tsx',
+    'src/ui/Nav.tsx',
+    'src/ui/NavDiferido.tsx',
+    'src/ui/TarjetaPersona.tsx',
+  ];
 
   it('Frame.tsx es un componente de servidor sin AppShell, TopNav ni proveedores de cliente de Astryx', () => {
     const src = read('src/ui/Frame.tsx');
@@ -145,6 +210,85 @@ describe('marco ligero', () => {
     expect(read('src/ui/NavDiferido.tsx')).toMatch(/from\s+['"]next\/dynamic['"]/);
     expect(read('src/ui/NavDiferido.tsx')).toMatch(/import\(['"]\.\/Nav['"]\)/);
     for (const f of ['src/app/layout.tsx', 'src/app/page.tsx', 'src/ui/Frame.tsx']) expect(read(f), f).not.toMatch(/from\s+['"][^'"]*(NavDiferido|AstryxMarco)['"]/);
+  });
+});
+
+describe('páginas /nueva/ y /mesa/<id>/', () => {
+  // Las islas cargan Heading, Text y las composiciones con React.lazy: prerender (react-dom/static) espera a
+  // que se resuelvan, como el export estático del build; renderToStaticMarkup pintaría solo los fallbacks.
+  const pagina = async (ruta: 'nueva' | 'mesa') => {
+    const { default: Page } = (await import(`./app/${ruta}/page.tsx`)) as { default: () => ReactElement };
+    const { prelude } = await prerender(createElement(Frame, { brand: APP_NAME, nav: NAV, children: createElement(Page) }));
+    return new Response(prelude).text();
+  };
+
+  it('NAV lleva «Nueva quedada» a /nueva/', () => {
+    expect(NAV).toContainEqual({ href: '/nueva/', label: 'Nueva quedada' });
+  });
+
+  it('NAV lleva «Mis agentes» a /agentes/, después de «Nueva quedada»', () => {
+    expect(NAV).toContainEqual({ href: '/agentes/', label: 'Mis agentes' });
+    expect(NAV.findIndex((n) => n.href === '/agentes/')).toBe(NAV.findIndex((n) => n.href === '/nueva/') + 1);
+  });
+
+  it('NAV lleva «Historial» a /historial/, después de «Mis agentes»', () => {
+    expect(NAV).toContainEqual({ href: '/historial/', label: 'Historial' });
+    expect(NAV.findIndex((n) => n.href === '/historial/')).toBe(NAV.findIndex((n) => n.href === '/agentes/') + 1);
+  });
+
+  it.each(['nueva', 'mesa'] as const)('/%s/ es de servidor, se pinta bajo Frame y sin estilos sueltos', async (ruta) => {
+    expect(read(`src/app/${ruta}/page.tsx`)).not.toMatch(/^\s*['"]use client['"]/);
+    const html = await pagina(ruta);
+    expect(html).toMatch(/<main[^>]*id="contenido"/);
+    expect(html).toContain('href="/nueva/"');
+    expect(html).not.toContain('style=');
+    expect(html).not.toContain('<style');
+  });
+
+  it('/nueva/ arranca con esqueletos de agentes y de fines de semana, y «Empezar» desactivado', async () => {
+    const html = await pagina('nueva');
+    expect(html).toMatch(/<h1[^>]*>(?:(?!<\/h1>).)*Nueva quedada/s);
+    expect(html).toContain('sf-elegir--cargando');
+    expect(html).toContain('Empezar');
+    expect(html).toMatch(/<button[^>]*aria-disabled="true"[^>]*>|<button[^>]*disabled=""/);
+  });
+
+  it('/mesa/ arranca en carga: «Preparando la mesa…» y línea de rondas en gris', async () => {
+    const html = await pagina('mesa');
+    expect(html).toContain('Preparando la mesa…');
+    expect(html).toContain('sf-linea-rondas');
+  });
+
+  it('/mesa/: «Marcador» controla un id que existe y no choca con el id por defecto de <Marcador>', async () => {
+    const html = await pagina('mesa');
+    const destino = html.match(/<button[^>]*sf-mesa__abrir-marcador[^>]*aria-controls="([^"]+)"/)?.[1];
+    expect(destino).toBeDefined();
+    expect(html.split(`id="${destino}"`).length - 1).toBe(1);
+    const { Marcador } = await import('./ui/Marcador');
+    const marcador = await new Response(
+      (await prerender(createElement(Marcador, { ronda: 1, maxRondas: 6, participantes: [], propuestas: [], elegida: null }))).prelude,
+    ).text();
+    expect(marcador).toContain('id="marcador"');
+    expect(marcador).not.toContain(`id="${destino}"`);
+    expect(html.split('id="marcador"').length - 1).toBeLessThanOrEqual(1);
+  });
+
+  it('validación de la selección: 2 o 3 agentes', async () => {
+    const { estadoSeleccion } = await import('./app/nueva/NuevaIsla');
+    expect(estadoSeleccion(0)).toEqual({ valida: false, texto: 'Elige 2 o 3 agentes (llevas 0)' });
+    expect(estadoSeleccion(1)).toEqual({ valida: false, texto: 'Elige 2 o 3 agentes (llevas 1)' });
+    expect(estadoSeleccion(2)).toEqual({ valida: true, texto: '2 de 3 elegidos' });
+    expect(estadoSeleccion(3)).toEqual({ valida: true, texto: '3 de 3 elegidos' });
+    expect(estadoSeleccion(4)).toEqual({ valida: false, texto: 'Elige 2 o 3 agentes (llevas 4)' });
+  });
+
+  it('la isla de la mesa lee el id de /mesa/<id>/', async () => {
+    const { idDeRuta } = await import('./app/mesa/MesaIsla');
+    expect(idDeRuta('/mesa/abc_-1/')).toBe('abc_-1');
+    expect(idDeRuta('/mesa/abc')).toBe('abc');
+    expect(idDeRuta('/historial/abc/')).toBe('abc');
+    expect(idDeRuta('/mesa/')).toBeNull();
+    expect(idDeRuta('/mesa/a/b/')).toBeNull();
   });
 });
 

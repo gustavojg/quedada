@@ -9,6 +9,7 @@ import { sembrarPersonas } from '../contenido/sembrar.js';
 import { openDb } from '../db.js';
 import { testApp } from '../testing.js';
 import { crearClienteA2A, ErrorA2A, NoAutorizado } from './cliente.js';
+import { Respuesta } from './mensajes.js';
 import { a2aRoutes } from './servidor.js';
 import { obtenerSecreto, tokenAgente } from './tokens.js';
 
@@ -24,6 +25,17 @@ async function levantar(construir: (baseUrl: string) => Hono): Promise<{ server:
 }
 
 const cerrar = (s: ServerType) => new Promise<void>((ok) => s.close(() => ok()));
+
+/** Turno de apertura válido: el servidor ya no acepta texto libre (responde -32602). */
+const TURNO = JSON.stringify({
+  ronda: 1,
+  max_rondas: 6,
+  sabado: '2026-12-05',
+  semilla: 1,
+  temporales: [],
+  propuestas: [],
+  voces_previas: [],
+});
 
 describe('cliente A2A contra servidores reales (puerto 0)', () => {
   let principal: { server: ServerType; base: string };
@@ -45,10 +57,17 @@ describe('cliente A2A contra servidores reales (puerto 0)', () => {
       tokenTercero = tokenAgente(obtenerSecreto(db), 'tercero', 1);
       const deps: Deps = {
         db,
-        mailer: { send: async () => {} },
         now: () => new Date('2026-01-01T10:00:00Z'),
         clientIp: () => '203.0.113.2',
-        config: { webDir: os.tmpdir(), baseUrl: `${base}/ext` },
+        config: {
+          webDir: os.tmpdir(),
+          baseUrl: `${base}/ext`,
+          llmProvider: 'scripted',
+          maxRondas: 6,
+          turnoPausaMs: 0,
+          turnoTimeoutMs: 5000,
+          mesaAprueba: true,
+        },
       };
       const app = new Hono();
       app.route('/ext/agents', a2aRoutes(deps));
@@ -76,8 +95,9 @@ describe('cliente A2A contra servidores reales (puerto 0)', () => {
     const cliente = crearClienteA2A({ fetch: (req) => fetch(req) });
     const lucia = await cliente.resolverCard(principal.base, 'lucia');
     const tercero = await cliente.resolverCard(`${externo.base}/ext`, 'tercero');
-    expect((await cliente.enviarTurno(lucia, tokenDe('lucia'), 'tu turno')).texto).toBeTypeOf('string');
-    expect((await cliente.enviarTurno(tercero, tokenTercero, 'tu turno')).texto).toBeTypeOf('string');
+    expect(Respuesta.safeParse(JSON.parse((await cliente.enviarTurno(lucia, tokenDe('lucia'), TURNO)).texto)).success).toBe(true);
+    expect(Respuesta.safeParse(JSON.parse((await cliente.enviarTurno(tercero, tokenTercero, TURNO)).texto)).success).toBe(true);
+    await expect(cliente.enviarTurno(lucia, tokenDe('lucia'), 'tu turno')).rejects.toMatchObject({ code: -32602 });
     await expect(cliente.enviarTurno(lucia, '', 'tu turno')).rejects.toBeInstanceOf(NoAutorizado);
     await expect(cliente.enviarTurno(lucia, tokenDe('marcos'), 'tu turno')).rejects.toBeInstanceOf(NoAutorizado);
     await expect(cliente.enviarTurno(tercero, tokenDe('lucia'), 'tu turno')).rejects.toBeInstanceOf(NoAutorizado);
@@ -93,7 +113,7 @@ describe('cliente A2A contra servidores reales (puerto 0)', () => {
     });
     const token = tokenDe('marcos');
     const marcos = await cliente.resolverCard(principal.base, 'marcos');
-    await cliente.enviarTurno(marcos, token, 'tu turno');
+    await cliente.enviarTurno(marcos, token, TURNO);
     expect(vistas).toHaveLength(2);
     for (const v of vistas) {
       expect(v.url).not.toContain(token);
@@ -109,7 +129,7 @@ describe('cliente A2A sin sockets (fetch = app.fetch)', () => {
     const { app, deps } = testApp();
     const cliente = crearClienteA2A({ fetch: (req) => app.fetch(req) });
     const card = await cliente.resolverCard(deps.config.baseUrl, 'lucia');
-    const r = await cliente.enviarTurno(card, tokenAgente(obtenerSecreto(deps.db), 'lucia', 1), 'hola');
+    const r = await cliente.enviarTurno(card, tokenAgente(obtenerSecreto(deps.db), 'lucia', 1), TURNO);
     expect(r.texto.length).toBeGreaterThan(0);
     await expect(cliente.enviarTurno(card, 'malo', 'hola')).rejects.toBeInstanceOf(NoAutorizado);
   });

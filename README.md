@@ -1,3 +1,5 @@
+[English](README.en.md) · Español
+
 # quedada
 
 Agentes con personalidad que negocian por ti el plan del fin de semana en Madrid. Cada persona del grupo
@@ -14,18 +16,57 @@ producto en `docs/` (PRD, arquitectura, diseño, decisiones), memoria del proyec
 
 ## Arrancar
 
+Con Node 24:
+
 ```bash
-corepack enable                 # pnpm 11 (packageManager de package.json)
-pnpm install                    # raíz y web/ (pnpm-lock.yaml)
-pnpm build                      # exporta la web a web/out + sitemap.xml y robots.txt
-pnpm start                      # http://127.0.0.1:3000 (API + web)
+corepack enable && pnpm install && pnpm local
 ```
+
+Abre http://127.0.0.1:3000. `pnpm local` es `pnpm build && pnpm start`: exporta la web a `web/out` (con
+sitemap.xml y robots.txt) y arranca la API y la web en un solo proceso y puerto. No hace falta ninguna
+cuenta, clave de API ni secreto: las variables de entorno, todas con valor por defecto, están en
+`.env.example`.
 
 Para desarrollar con recarga en caliente: `pnpm dev` (http://127.0.0.1:3000; Next reenvía `/api` y `/health`
 al servidor Hono en :3001).
 
 Pruebas: `pnpm typecheck && pnpm test`; tras `pnpm build`, `pnpm test:build`. E2E con Chromium:
 `pnpm exec playwright install chromium` (una vez) y `pnpm e2e`. Variables de entorno en `.env.example`.
+
+## Pruebas visuales
+
+`pnpm test:visual` compara capturas de la mesa («tras la ronda 2» y «plan final», a 360 × 800 y 1280 × 800)
+con sus referencias (ADR 0007). Requiere Docker: el script (`scripts/test-visual.ts`) lanza
+`docker run --rm` de la imagen `mcr.microsoft.com/playwright:v1.65.1-noble` (la misma versión exacta que
+`@playwright/test`) con el repo montado en `/work`, instala dependencias en un volumen aparte, construye y
+ejecuta `playwright test -c playwright.visual.config.ts`. No pasa variables del host al contenedor.
+
+Las referencias (`tests/visual/mesa.spec.ts-snapshots/`) solo se generan o actualizan dentro de esa imagen,
+con `pnpm test:visual --update-snapshots`, en un commit aparte que aprueba gus. Nunca se hacen en el host:
+las fuentes y el renderizado cambian de una máquina a otra. Al subir Playwright cambian a la vez la imagen y
+las referencias.
+
+## Verificación manual de la negociación
+
+Sin pasar por la interfaz, la API y el SSE se prueban con `curl`. Con `pnpm start` en marcha:
+
+```bash
+curl -XPOST localhost:3000/api/quedadas/rapida            # → {"id":"<id>"} (Lucía, Marcos y Dani, próximo finde)
+curl -N localhost:3000/api/quedadas/<id>/eventos          # SSE: id: <seq>, event: <tipo>, data: {...}; acaba en «cierre»
+curl -N -H 'Last-Event-ID: 5' localhost:3000/api/quedadas/<id>/eventos   # reanuda desde seq > 5 (o ?desde=5)
+curl localhost:3000/api/quedadas/<id>                     # estado, plan final y participantes
+```
+
+Si el proceso se reinicia a mitad, al arrancar se reanudan las quedadas en `negociando` sin duplicar eventos.
+
+Medición de duración (informativa, sin umbral que bloquee; objetivo del MVP < 30 s):
+
+| Fecha | Comando | Escenario | Resultado |
+|---|---|---|---|
+| 2026-11-29 | `POST /api/quedadas/rapida` en proceso con `testApp({config: {turnoPausaMs: 400}})` y espera a la promesa (`pnpm vitest run` de un test temporal; `pnpm start` no se pudo lanzar en el sandbox de la fábrica) | 3 agentes, 6 rondas, `TURNO_PAUSA_MS=400`, 26 eventos | 10,5 s · 10,6 s · 10,6 s (3 ejecuciones, Node 24.22, 16 CPU) |
+
+Para repetirla contra el servidor real: `TURNO_PAUSA_MS=400 pnpm start` y
+`time curl -sN localhost:3000/api/quedadas/<id>/eventos` cortando en el `cierre`.
 
 ## Presupuesto de bundle
 
@@ -35,7 +76,7 @@ bloqueante porque es determinista: mide el build, no la red. Lighthouse y las me
 informativas y nunca bloquean.
 
 ```json
-{ "maxJsBytes": 645120, "maxCssBytes": 139264, "staticRoutes": [] }
+{ "maxJsBytes": 645120, "maxCssBytes": 124928, "staticRoutes": [] }
 ```
 
 - `maxJsBytes`: JS de primera carga por ruta. `maxCssBytes`: CSS total por ruta.
@@ -53,6 +94,9 @@ informativas y nunca bloquean.
   no bloquea. Baja los valores cuando el producto lo permita; para subirlos hace falta una spec con su
   motivo. Si salta, arregla el código: islas `'use client'` pequeñas, `next/dynamic` bajo el pliegue,
   imports directos de cada componente.
+- 2026-11-30, portada del corte 4: el CSS baja a 124928 B (medido 118 183 B + 5 %) porque la portada deja de
+  usar `Card` y la purga quita sus estilos; el JS sigue en 645120 B con la portada nueva (la mesa de ejemplo
+  carga su código en chunks diferidos: `web/src/ui/DemoPortada.tsx` es solo la frontera).
 - Islas: `tests/build/islas.test.ts` falla si un componente de servidor de `web/src` (sin `'use client'`,
   o `Frame.tsx`/`layout`/`page`) acaba en un chunk de cliente, y `tests/build/astryx-cliente.test.ts` si la
   portada carga `AppShell`, `TopNav`, `Theme`, `Layout` o `InternationalizationProvider` sin usarlos. El
@@ -166,3 +210,7 @@ bloquea).
 - Toda respuesta lleva CSP, `X-Frame-Options`, `Referrer-Policy`, COOP y `nosniff`; HSTS si `BASE_URL` es
   https o el proxy manda `x-forwarded-proto: https`. La CSP permite `'unsafe-inline'` porque el export de
   Next inlinea los scripts de hidratación (deuda aceptada).
+
+## Licencia
+
+MIT (ver [LICENSE](LICENSE)). Sin servicios de pago, sin cuentas y sin claves: todo funciona en local.

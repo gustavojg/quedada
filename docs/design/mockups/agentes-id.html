@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mockup: Editar agente (/agentes/id) — quedada</title>
+  <link rel="stylesheet" href="astryx-tokens.css">
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    /* Heredado de la pantalla ancla (mesa-id.html): solo tokens de Astryx (ADR 0006) y las cifras de layout.md. */
+    :root {
+      color-scheme: light;
+      --layout-reading-width: 70rem; /* ancho máximo de lectura: 1120 px */
+      --space-module: var(--spacing-3); /* dentro del módulo: 12 px */
+      --space-between-modules: var(--spacing-6); /* entre módulos: 24 px */
+      --space-page-block: var(--spacing-12); /* entre bloques de página: 48 px */
+      --space-page-inset: var(--spacing-4); /* margen lateral a 360: 16 px */
+      --layout-control: var(--spacing-12); /* alto mínimo de botón y campo: 48 px */
+      --layout-target: calc(var(--spacing-4) * 2.75); /* zona táctil mínima del PRD: 44 px */
+      --layout-avatar-small: calc(var(--spacing-4) * 2); /* 32 px */
+      --layout-avatar-large: calc(var(--spacing-4) * 4); /* 64 px */
+      --layout-icon-inline: calc(var(--spacing-4) * 1.25); /* 20 px */
+      --layout-campo-corto: calc(var(--spacing-12) * 3); /* campo de euros u hora: 144 px */
+      --layout-border-strong: calc(var(--border-width) * 2);
+      --layout-pill: calc(var(--spacing-12) * 20);
+    }
+    ::selection { background: var(--color-accent); color: var(--color-on-accent); }
+    body { margin: 0; background: var(--color-background-surface); color: var(--color-text-primary); font-family: var(--font-family-body); font-size: var(--font-size-base); line-height: 1.5; }
+    .sprite { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }
+    .sheet-title { margin: 0; padding: var(--space-page-inset); color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+    main.sheet { display: grid; gap: var(--space-page-block); justify-items: center; padding-block-end: var(--space-page-block); }
+    [data-viewport] { container: viewport / inline-size; inline-size: 100%; box-sizing: border-box; padding: var(--space-between-modules) var(--space-page-inset) var(--space-page-block); background: var(--color-background-muted); }
+    /* Rejilla de 12 columnas; el eje es el borde izquierdo de la columna 1. */
+    .page { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--spacing-6); row-gap: var(--space-page-block); max-inline-size: var(--layout-reading-width); margin-inline: auto; }
+    .page > * { grid-column: 1 / -1; min-inline-size: 0; }
+    a { color: var(--color-accent); text-underline-offset: calc(var(--border-width) * 3); }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: var(--layout-border-strong) solid var(--color-accent); outline-offset: var(--layout-border-strong); }
+    h1, h2, h3 { margin: 0; font-family: var(--font-family-heading); font-weight: var(--font-weight-bold); line-height: 1.2; text-wrap: balance; }
+    h1 { font-size: var(--font-size-2xl); }
+    h2 { font-size: var(--font-size-xl); line-height: 1.3; }
+    h3 { font-size: var(--font-size-base); }
+    p { margin: 0; max-inline-size: 65ch; text-wrap: pretty; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    figure { margin: 0; }
+    .meta { color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: 1.4; }
+    .cifra { font-variant-numeric: tabular-nums; }
+
+    /* Cabecera y pie del sitio, como en la ancla */
+    .site-header, .site-footer { display: flex; flex-wrap: wrap; align-items: safe center; justify-content: space-between; gap: var(--space-module); }
+    .brand, .brand-mono { display: inline-flex; align-items: center; gap: var(--spacing-2); color: var(--color-text-primary); text-decoration: none; }
+    .brand-nombre { font-family: var(--font-family-heading); font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); line-height: 1; }
+    .logo-simbolo { inline-size: var(--layout-avatar-small); block-size: var(--layout-avatar-small); }
+    .nav-list { display: flex; flex-wrap: wrap; gap: var(--space-module); }
+    .nav-list a { color: var(--color-text-primary); }
+    .nav-list a[aria-current="page"] { font-weight: var(--font-weight-bold); text-decoration-thickness: var(--layout-border-strong); }
+    .site-footer { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+    .brand-mono .brand-nombre { font-size: var(--font-size-lg); }
+    .favicon { display: inline-flex; align-items: center; gap: var(--spacing-2); }
+    .favicon svg { inline-size: var(--layout-avatar-small); block-size: var(--layout-avatar-small); }
+
+    .avatar-lg { inline-size: var(--layout-avatar-large); block-size: var(--layout-avatar-large); flex: none; color: var(--color-text-primary); }
+    .icon { inline-size: var(--layout-icon-inline); block-size: var(--layout-icon-inline); flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-2); min-block-size: var(--layout-control); padding: var(--spacing-2) var(--spacing-6); border: var(--layout-border-strong) solid var(--color-text-primary); border-radius: var(--radius-element); font: inherit; font-weight: var(--font-weight-bold); text-decoration: none; cursor: pointer; }
+    .button-primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+    .button-secondary { background: var(--color-background-surface); color: var(--color-text-primary); }
+    .button-secondary:hover { background: var(--color-background-muted); }
+    .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-module); }
+
+    /* Cabecera de persona: el avatar arranca en el eje. */
+    .contenido { display: grid; gap: var(--space-page-block); }
+    .cabecera-persona { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-module); }
+    .cabecera-persona > div { display: grid; gap: var(--spacing-2); }
+
+    /* Formulario en dos bloques, «Personalidad» y «Preferencias», que nunca se mezclan. */
+    .formulario { display: grid; gap: var(--space-between-modules); }
+    .formulario > .acciones { justify-self: start; }
+    .field { display: grid; gap: var(--spacing-2); }
+    .field > label { font-weight: var(--font-weight-bold); }
+    .field input, .field select { box-sizing: border-box; inline-size: 100%; min-block-size: var(--layout-control); padding: var(--spacing-2) var(--space-module); font: inherit; color: var(--color-text-primary); background: var(--color-background-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-element); caret-color: var(--color-accent); }
+    .field input[type="range"] { padding: 0; border: 0; background: transparent; accent-color: var(--color-accent); }
+    .field [aria-invalid="true"] { border: var(--layout-border-strong) solid var(--color-text-primary); }
+    .campo-corto { max-inline-size: var(--layout-campo-corto); }
+    .con-unidad { display: flex; align-items: center; gap: var(--spacing-2); }
+    .terquedad { display: flex; align-items: center; gap: var(--space-module); }
+    .terquedad input { flex: 1 1 auto; }
+    .terquedad output { font-weight: var(--font-weight-bold); white-space: nowrap; }
+    .franja { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-module); }
+    .franja .field { flex: 0 1 var(--layout-campo-corto); }
+    .grupo, .bloque { display: grid; gap: var(--space-module); min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+    .grupo > legend, .bloque > legend { padding: 0; margin-block-end: var(--space-module); font-weight: var(--font-weight-bold); }
+    .bloque { gap: var(--space-between-modules); padding: var(--spacing-4); background: var(--color-background-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-element); }
+    .bloque > legend { margin-block-end: var(--spacing-2); font-family: var(--font-family-heading); font-size: var(--font-size-xl); line-height: 1.3; }
+    .chips { display: flex; flex-wrap: wrap; gap: var(--spacing-2); }
+    .chip { display: inline-flex; align-items: center; gap: var(--spacing-2); padding: var(--spacing-2) var(--space-module); background: var(--color-background-muted); border: var(--border-width) solid var(--color-border); border-radius: var(--layout-pill); font-size: var(--font-size-sm); }
+    .chip-check { box-sizing: border-box; min-block-size: var(--layout-target); }
+    .chip-check input { margin: 0; accent-color: var(--color-accent); }
+    .chip-check:has(:checked) { background: var(--color-background-surface); border-color: var(--color-text-primary); font-weight: var(--font-weight-bold); }
+    .chip-check:has(:focus-visible) { outline: var(--layout-border-strong) solid var(--color-accent); outline-offset: var(--layout-border-strong); }
+
+    /* Estados: icono, palabra y borde completo de 1 px; nunca solo color. */
+    .estados { display: grid; gap: var(--space-between-modules); }
+    .estados-rejilla { display: grid; gap: var(--space-between-modules); }
+    .estado-caja { display: grid; gap: var(--space-module); align-content: start; padding: var(--spacing-4); background: var(--color-background-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-element); }
+    .aviso, .error-texto { display: flex; align-items: start; gap: var(--spacing-2); padding: var(--spacing-2) var(--space-module); border: var(--border-width) solid var(--color-text-primary); border-radius: var(--radius-element); font-weight: var(--font-weight-bold); }
+
+    @container viewport (inline-size > 720px) {
+      .contenido { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--spacing-6); }
+      .contenido > * { grid-column: 1 / span 8; }
+      .estados-rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--spacing-6); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Iconos, avatares y logotipo: SVG dibujado a mano, colores solo con var(--color-…). -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="logo-simbolo" viewBox="0 0 32 32">
+      <path d="M3 7 L15 12.5 M3 16 H15 M3 25 L15 19.5" style="fill: none; stroke: var(--color-text-primary); stroke-width: 3; stroke-linecap: round;"></path>
+      <rect x="16" y="9" width="14" height="14" rx="3" style="fill: var(--color-accent);"></rect>
+    </symbol>
+    <symbol id="logo-mono" viewBox="0 0 32 32">
+      <path d="M3 7 L15 12.5 M3 16 H15 M3 25 L15 19.5" style="fill: none; stroke: var(--color-text-secondary); stroke-width: 3; stroke-linecap: round;"></path>
+      <rect x="16" y="9" width="14" height="14" rx="3" style="fill: var(--color-text-secondary);"></rect>
+    </symbol>
+    <symbol id="favicon" viewBox="0 0 32 32">
+      <rect x="0" y="0" width="32" height="32" rx="7" style="fill: var(--color-background-muted);"></rect>
+      <path d="M5 9 L14 13.5 M5 16 H14 M5 23 L14 18.5" style="fill: none; stroke: var(--color-text-primary); stroke-width: 2.5; stroke-linecap: round;"></path>
+      <rect x="15" y="10" width="12" height="12" rx="2.5" style="fill: var(--color-accent);"></rect>
+    </symbol>
+    <symbol id="av-marcos" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></circle>
+      <path d="M11 18 H18 M22 18 H29 M12 18 Q14.5 21 17 18 M23 18 Q25.5 21 28 18" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <path d="M16 26 H24" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <path d="M6 31 Q20 24 34 31" style="fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round;"></path>
+    </symbol>
+    <symbol id="i-aviso" viewBox="0 0 24 24"><path d="M12 3 L22 20 H2 Z"></path><path d="M12 10 V14 M12 17 V17.01"></path></symbol>
+    <symbol id="i-restaurar" viewBox="0 0 24 24"><path d="M4 12 A8 8 0 1 0 7 5.8 M4 4 V9 H9"></path></symbol>
+  </svg>
+  <p class="sheet-title">Mockup «Editar agente» (/agentes/id) a 360 y 1280 px: Marcos, persona de ejemplo, con sus bloques Personalidad y Preferencias, «Guardar» y «Restaurar original». Debajo, sus estados vacío (agente inexistente), validación y error al guardar.</p>
+  <main class="sheet">
+    <section data-viewport="360" style="max-width:360px" aria-label="Vista a 360 px">
+      <div class="page">
+        <header class="site-header">
+          <a class="brand" href="inicio.html" aria-label="quedada, inicio">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-simbolo"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </a>
+          <nav aria-label="Principal, vista a 360 px">
+            <ul class="nav-list">
+              <li><a href="nueva.html">Nueva quedada</a></li>
+              <li><a href="agentes.html" aria-current="page">Mis agentes</a></li>
+              <li><a href="historial.html">Historial</a></li>
+            </ul>
+          </nav>
+        </header>
+
+        <div class="contenido">
+          <div class="cabecera-persona">
+            <svg class="avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-marcos"></use></svg>
+            <div>
+              <h1 id="v360-titulo">Marcos</h1>
+              <p class="meta">el del sofá. Persona de ejemplo: puedes cambiarla y volver al original cuando quieras.</p>
+            </div>
+          </div>
+
+          <form class="formulario" action="#" method="post" aria-labelledby="v360-titulo">
+            <fieldset class="bloque" aria-describedby="v360-pers-ayuda">
+              <legend>Personalidad</legend>
+              <p class="meta" id="v360-pers-ayuda">Cómo habla y cuánto cede.</p>
+              <div class="field"><label for="v360-nombre">Nombre</label><input id="v360-nombre" name="nombre" type="text" value="Marcos" required></div>
+              <div class="field"><label for="v360-tono">Tono</label><select id="v360-tono" name="tono"><option>Entusiasta</option><option selected>Tranquilo y con sorna</option><option>Ahorrador</option><option>Aventurero</option></select></div>
+              <div class="field">
+                <label for="v360-terquedad">Terquedad</label>
+                <span class="terquedad"><input id="v360-terquedad" name="terquedad" type="range" min="1" max="5" step="1" value="4" aria-describedby="v360-terquedad-ayuda"><output for="v360-terquedad" class="cifra">4 de 5</output></span>
+                <p class="meta" id="v360-terquedad-ayuda">Cuanto más terco, más rondas tarda en ceder.</p>
+              </div>
+              <div class="field"><label for="v360-muletillas">Muletillas</label><input id="v360-muletillas" name="muletillas" type="text" value="«ni de broma», «con manta me vale»"></div>
+            </fieldset>
+
+            <fieldset class="bloque" aria-describedby="v360-pref-ayuda">
+              <legend>Preferencias</legend>
+              <p class="meta" id="v360-pref-ayuda">Qué quiere. Nunca se enseñan en la mesa.</p>
+              <div class="field"><label for="v360-pres">Presupuesto máximo por persona</label><span class="con-unidad"><input class="campo-corto cifra" id="v360-pres" name="presupuesto" type="text" inputmode="numeric" value="15" required> <span aria-hidden="true">€</span></span></div>
+              <fieldset class="grupo">
+                <legend>Le gusta</legend>
+                <div class="chips">
+                  <span class="chip chip-check"><input type="checkbox" id="v360-g-juegos" name="gustos" value="juegos" checked><label for="v360-g-juegos">Juegos de mesa</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v360-g-cine" name="gustos" value="cine" checked><label for="v360-g-cine">Cine</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v360-g-terrazas" name="gustos" value="terrazas" checked><label for="v360-g-terrazas">Terrazas</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v360-g-museos" name="gustos" value="museos"><label for="v360-g-museos">Museos</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v360-g-conciertos" name="gustos" value="conciertos"><label for="v360-g-conciertos">Conciertos</label></span>
+                </div>
+              </fieldset>
+              <fieldset class="grupo">
+                <legend>Energía</legend>
+                <div class="chips">
+                  <span class="chip chip-check"><input type="radio" id="v360-en-baja" name="energia" value="baja" checked><label for="v360-en-baja">Baja</label></span>
+                  <span class="chip chip-check"><input type="radio" id="v360-en-media" name="energia" value="media"><label for="v360-en-media">Media</label></span>
+                  <span class="chip chip-check"><input type="radio" id="v360-en-alta" name="energia" value="alta"><label for="v360-en-alta">Alta</label></span>
+                </div>
+              </fieldset>
+              <div class="franja">
+                <div class="field"><label for="v360-sab-desde">Sábado, desde</label><input class="cifra" id="v360-sab-desde" name="sabado-desde" type="time" value="12:00"></div>
+                <div class="field"><label for="v360-sab-hasta">hasta</label><input class="cifra" id="v360-sab-hasta" name="sabado-hasta" type="time" value="21:00"></div>
+              </div>
+              <div class="franja">
+                <div class="field"><label for="v360-dom-desde">Domingo, desde</label><input class="cifra" id="v360-dom-desde" name="domingo-desde" type="time" value="13:00"></div>
+                <div class="field"><label for="v360-dom-hasta">hasta</label><input class="cifra" id="v360-dom-hasta" name="domingo-hasta" type="time" value="20:00"></div>
+              </div>
+              <fieldset class="grupo">
+                <legend>¿Dentro o fuera?</legend>
+                <div class="chips">
+                  <span class="chip chip-check"><input type="radio" id="v360-lu-igual" name="lugar" value="igual"><label for="v360-lu-igual">Me da igual</label></span>
+                  <span class="chip chip-check"><input type="radio" id="v360-lu-dentro" name="lugar" value="interior" checked><label for="v360-lu-dentro">Mejor dentro</label></span>
+                  <span class="chip chip-check"><input type="radio" id="v360-lu-fuera" name="lugar" value="exterior"><label for="v360-lu-fuera">Mejor fuera</label></span>
+                </div>
+              </fieldset>
+              <fieldset class="grupo">
+                <legend>Líneas rojas</legend>
+                <div class="chips">
+                  <span class="chip chip-check"><input type="checkbox" id="v360-r-coche" name="rojas" value="sin-coche" checked><label for="v360-r-coche">Sin coche</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v360-r-30" name="rojas" value="max-30" checked><label for="v360-r-30">Máximo 30 min de trayecto</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v360-r-sierra" name="rojas" value="sin-sierra" checked><label for="v360-r-sierra">Sin planes de sierra</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v360-r-interior" name="rojas" value="solo-interior"><label for="v360-r-interior">Solo interior</label></span>
+                </div>
+              </fieldset>
+            </fieldset>
+
+            <div class="acciones">
+              <button class="button button-primary" type="submit">Guardar</button>
+              <button class="button button-secondary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-restaurar"></use></svg> Restaurar original</button>
+            </div>
+          </form>
+        </div>
+
+        <section class="estados" aria-labelledby="v360-estados-t">
+          <h2 id="v360-estados-t">Editar agente cuando no existe, con errores o si falla</h2>
+          <div class="estados-rejilla">
+            <article class="estado-caja" aria-labelledby="v360-e1">
+              <h3 id="v360-e1">Agente inexistente</h3>
+              <p class="error-texto"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> <span>Este agente ya no existe.</span></p>
+              <p><a href="agentes.html">Volver a Mis agentes</a></p>
+            </article>
+            <article class="estado-caja" aria-labelledby="v360-e2">
+              <h3 id="v360-e2">Al guardar con errores</h3>
+              <form class="formulario" action="#" method="post" aria-labelledby="v360-e2">
+                <div class="franja">
+                  <div class="field"><label for="v360-er-desde">Domingo, desde</label><input class="cifra" id="v360-er-desde" name="domingo-desde" type="time" value="20:00"></div>
+                  <div class="field"><label for="v360-er-hasta">hasta</label><input class="cifra" id="v360-er-hasta" name="domingo-hasta" type="time" value="13:00" aria-invalid="true" aria-describedby="v360-er-e"></div>
+                </div>
+                <p class="error-texto" id="v360-er-e"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> <span>La franja acaba antes de empezar: revisa la hora de fin.</span></p>
+                <p class="meta">El foco salta a «hasta» y no se guarda nada.</p>
+              </form>
+            </article>
+            <article class="estado-caja" aria-labelledby="v360-e3">
+              <h3 id="v360-e3">Si falla al guardar</h3>
+              <p class="aviso" role="status"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> <span>No se ha guardado. Vuelve a intentarlo.</span></p>
+              <p class="meta">Tus cambios se conservan.</p>
+              <div class="acciones"><button class="button button-secondary" type="button">Guardar</button></div>
+            </article>
+          </div>
+        </section>
+
+        <footer class="site-footer">
+          <p class="brand-mono">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-mono"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </p>
+          <p>Código abierto con licencia MIT. Funciona en tu ordenador, sin cuentas.</p>
+          <p><a href="inicio.html#desarrolladores">Para desarrolladores: la agent card</a></p>
+          <figure class="favicon">
+            <svg viewBox="0 0 32 32" role="img" aria-label="Favicon de quedada"><use href="#favicon"></use></svg>
+            <figcaption class="meta">Favicon</figcaption>
+          </figure>
+        </footer>
+      </div>
+    </section>
+
+    <section data-viewport="1280" style="max-width:1280px" aria-label="Vista a 1280 px">
+      <div class="page">
+        <header class="site-header">
+          <a class="brand" href="inicio.html" aria-label="quedada, inicio">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-simbolo"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </a>
+          <nav aria-label="Principal, vista a 1280 px">
+            <ul class="nav-list">
+              <li><a href="nueva.html">Nueva quedada</a></li>
+              <li><a href="agentes.html" aria-current="page">Mis agentes</a></li>
+              <li><a href="historial.html">Historial</a></li>
+            </ul>
+          </nav>
+        </header>
+
+        <div class="contenido">
+          <div class="cabecera-persona">
+            <svg class="avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-marcos"></use></svg>
+            <div>
+              <h1 id="v1280-titulo">Marcos</h1>
+              <p class="meta">el del sofá. Persona de ejemplo: puedes cambiarla y volver al original cuando quieras.</p>
+            </div>
+          </div>
+
+          <form class="formulario" action="#" method="post" aria-labelledby="v1280-titulo">
+            <fieldset class="bloque" aria-describedby="v1280-pers-ayuda">
+              <legend>Personalidad</legend>
+              <p class="meta" id="v1280-pers-ayuda">Cómo habla y cuánto cede.</p>
+              <div class="field"><label for="v1280-nombre">Nombre</label><input id="v1280-nombre" name="nombre" type="text" value="Marcos" required></div>
+              <div class="field"><label for="v1280-tono">Tono</label><select id="v1280-tono" name="tono"><option>Entusiasta</option><option selected>Tranquilo y con sorna</option><option>Ahorrador</option><option>Aventurero</option></select></div>
+              <div class="field">
+                <label for="v1280-terquedad">Terquedad</label>
+                <span class="terquedad"><input id="v1280-terquedad" name="terquedad" type="range" min="1" max="5" step="1" value="4" aria-describedby="v1280-terquedad-ayuda"><output for="v1280-terquedad" class="cifra">4 de 5</output></span>
+                <p class="meta" id="v1280-terquedad-ayuda">Cuanto más terco, más rondas tarda en ceder.</p>
+              </div>
+              <div class="field"><label for="v1280-muletillas">Muletillas</label><input id="v1280-muletillas" name="muletillas" type="text" value="«ni de broma», «con manta me vale»"></div>
+            </fieldset>
+
+            <fieldset class="bloque" aria-describedby="v1280-pref-ayuda">
+              <legend>Preferencias</legend>
+              <p class="meta" id="v1280-pref-ayuda">Qué quiere. Nunca se enseñan en la mesa.</p>
+              <div class="field"><label for="v1280-pres">Presupuesto máximo por persona</label><span class="con-unidad"><input class="campo-corto cifra" id="v1280-pres" name="presupuesto" type="text" inputmode="numeric" value="15" required> <span aria-hidden="true">€</span></span></div>
+              <fieldset class="grupo">
+                <legend>Le gusta</legend>
+                <div class="chips">
+                  <span class="chip chip-check"><input type="checkbox" id="v1280-g-juegos" name="gustos" value="juegos" checked><label for="v1280-g-juegos">Juegos de mesa</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v1280-g-cine" name="gustos" value="cine" checked><label for="v1280-g-cine">Cine</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v1280-g-terrazas" name="gustos" value="terrazas" checked><label for="v1280-g-terrazas">Terrazas</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v1280-g-museos" name="gustos" value="museos"><label for="v1280-g-museos">Museos</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v1280-g-conciertos" name="gustos" value="conciertos"><label for="v1280-g-conciertos">Conciertos</label></span>
+                </div>
+              </fieldset>
+              <fieldset class="grupo">
+                <legend>Energía</legend>
+                <div class="chips">
+                  <span class="chip chip-check"><input type="radio" id="v1280-en-baja" name="energia" value="baja" checked><label for="v1280-en-baja">Baja</label></span>
+                  <span class="chip chip-check"><input type="radio" id="v1280-en-media" name="energia" value="media"><label for="v1280-en-media">Media</label></span>
+                  <span class="chip chip-check"><input type="radio" id="v1280-en-alta" name="energia" value="alta"><label for="v1280-en-alta">Alta</label></span>
+                </div>
+              </fieldset>
+              <div class="franja">
+                <div class="field"><label for="v1280-sab-desde">Sábado, desde</label><input class="cifra" id="v1280-sab-desde" name="sabado-desde" type="time" value="12:00"></div>
+                <div class="field"><label for="v1280-sab-hasta">hasta</label><input class="cifra" id="v1280-sab-hasta" name="sabado-hasta" type="time" value="21:00"></div>
+              </div>
+              <div class="franja">
+                <div class="field"><label for="v1280-dom-desde">Domingo, desde</label><input class="cifra" id="v1280-dom-desde" name="domingo-desde" type="time" value="13:00"></div>
+                <div class="field"><label for="v1280-dom-hasta">hasta</label><input class="cifra" id="v1280-dom-hasta" name="domingo-hasta" type="time" value="20:00"></div>
+              </div>
+              <fieldset class="grupo">
+                <legend>¿Dentro o fuera?</legend>
+                <div class="chips">
+                  <span class="chip chip-check"><input type="radio" id="v1280-lu-igual" name="lugar" value="igual"><label for="v1280-lu-igual">Me da igual</label></span>
+                  <span class="chip chip-check"><input type="radio" id="v1280-lu-dentro" name="lugar" value="interior" checked><label for="v1280-lu-dentro">Mejor dentro</label></span>
+                  <span class="chip chip-check"><input type="radio" id="v1280-lu-fuera" name="lugar" value="exterior"><label for="v1280-lu-fuera">Mejor fuera</label></span>
+                </div>
+              </fieldset>
+              <fieldset class="grupo">
+                <legend>Líneas rojas</legend>
+                <div class="chips">
+                  <span class="chip chip-check"><input type="checkbox" id="v1280-r-coche" name="rojas" value="sin-coche" checked><label for="v1280-r-coche">Sin coche</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v1280-r-30" name="rojas" value="max-30" checked><label for="v1280-r-30">Máximo 30 min de trayecto</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v1280-r-sierra" name="rojas" value="sin-sierra" checked><label for="v1280-r-sierra">Sin planes de sierra</label></span>
+                  <span class="chip chip-check"><input type="checkbox" id="v1280-r-interior" name="rojas" value="solo-interior"><label for="v1280-r-interior">Solo interior</label></span>
+                </div>
+              </fieldset>
+            </fieldset>
+
+            <div class="acciones">
+              <button class="button button-primary" type="submit">Guardar</button>
+              <button class="button button-secondary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-restaurar"></use></svg> Restaurar original</button>
+            </div>
+          </form>
+        </div>
+
+        <section class="estados" aria-labelledby="v1280-estados-t">
+          <h2 id="v1280-estados-t">Editar agente cuando no existe, con errores o si falla</h2>
+          <div class="estados-rejilla">
+            <article class="estado-caja" aria-labelledby="v1280-e1">
+              <h3 id="v1280-e1">Agente inexistente</h3>
+              <p class="error-texto"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> <span>Este agente ya no existe.</span></p>
+              <p><a href="agentes.html">Volver a Mis agentes</a></p>
+            </article>
+            <article class="estado-caja" aria-labelledby="v1280-e2">
+              <h3 id="v1280-e2">Al guardar con errores</h3>
+              <form class="formulario" action="#" method="post" aria-labelledby="v1280-e2">
+                <div class="franja">
+                  <div class="field"><label for="v1280-er-desde">Domingo, desde</label><input class="cifra" id="v1280-er-desde" name="domingo-desde" type="time" value="20:00"></div>
+                  <div class="field"><label for="v1280-er-hasta">hasta</label><input class="cifra" id="v1280-er-hasta" name="domingo-hasta" type="time" value="13:00" aria-invalid="true" aria-describedby="v1280-er-e"></div>
+                </div>
+                <p class="error-texto" id="v1280-er-e"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> <span>La franja acaba antes de empezar: revisa la hora de fin.</span></p>
+                <p class="meta">El foco salta a «hasta» y no se guarda nada.</p>
+              </form>
+            </article>
+            <article class="estado-caja" aria-labelledby="v1280-e3">
+              <h3 id="v1280-e3">Si falla al guardar</h3>
+              <p class="aviso" role="status"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> <span>No se ha guardado. Vuelve a intentarlo.</span></p>
+              <p class="meta">Tus cambios se conservan.</p>
+              <div class="acciones"><button class="button button-secondary" type="button">Guardar</button></div>
+            </article>
+          </div>
+        </section>
+
+        <footer class="site-footer">
+          <p class="brand-mono">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-mono"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </p>
+          <p>Código abierto con licencia MIT. Funciona en tu ordenador, sin cuentas.</p>
+          <p><a href="inicio.html#desarrolladores">Para desarrolladores: la agent card</a></p>
+          <figure class="favicon">
+            <svg viewBox="0 0 32 32" role="img" aria-label="Favicon de quedada"><use href="#favicon"></use></svg>
+            <figcaption class="meta">Favicon</figcaption>
+          </figure>
+        </footer>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

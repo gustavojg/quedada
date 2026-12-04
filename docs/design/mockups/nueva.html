@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mockup: Nueva quedada (/nueva/) — quedada</title>
+  <link rel="stylesheet" href="astryx-tokens.css">
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    /* Heredado de la pantalla ancla (mesa-id.html): solo tokens de Astryx (ADR 0006) y las cifras de layout.md. */
+    :root {
+      color-scheme: light;
+      --layout-reading-width: 70rem; /* ancho máximo de lectura: 1120 px */
+      --space-module: var(--spacing-3); /* dentro del módulo: 12 px */
+      --space-between-modules: var(--spacing-6); /* entre módulos: 24 px */
+      --space-page-block: var(--spacing-12); /* entre bloques de página: 48 px */
+      --space-page-inset: var(--spacing-4); /* margen lateral a 360: 16 px */
+      --layout-control: var(--spacing-12); /* alto mínimo de botón: 48 px */
+      --layout-target: calc(var(--spacing-4) * 2.75); /* zona táctil mínima del PRD: 44 px */
+      --layout-avatar: calc(var(--spacing-4) * 2.5); /* 40 px */
+      --layout-avatar-small: calc(var(--spacing-4) * 2); /* 32 px */
+      --layout-avatar-large: calc(var(--spacing-4) * 4); /* 64 px */
+      --layout-icon: var(--spacing-6); /* 24 px */
+      --layout-icon-inline: calc(var(--spacing-4) * 1.25); /* 20 px */
+      --layout-ilustracion: calc(var(--spacing-12) * 4); /* ilustración de la mesa: 192 px */
+      --layout-border-strong: calc(var(--border-width) * 2);
+      --layout-pill: calc(var(--spacing-12) * 20);
+    }
+    ::selection { background: var(--color-accent); color: var(--color-on-accent); }
+    body { margin: 0; background: var(--color-background-surface); color: var(--color-text-primary); font-family: var(--font-family-body); font-size: var(--font-size-base); line-height: 1.5; }
+    .sprite { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }
+    .sheet-title { margin: 0; padding: var(--space-page-inset); color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+    main.sheet { display: grid; gap: var(--space-page-block); justify-items: center; padding-block-end: var(--space-page-block); }
+    [data-viewport] { container: viewport / inline-size; inline-size: 100%; box-sizing: border-box; padding: var(--space-between-modules) var(--space-page-inset) var(--space-page-block); background: var(--color-background-muted); }
+    /* Rejilla de 12 columnas; el eje es el borde izquierdo de la columna 1. */
+    .page { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--spacing-6); row-gap: var(--space-page-block); max-inline-size: var(--layout-reading-width); margin-inline: auto; }
+    .page > * { grid-column: 1 / -1; min-inline-size: 0; }
+    a { color: var(--color-accent); text-underline-offset: calc(var(--border-width) * 3); }
+    a:focus-visible, button:focus-visible, input:focus-visible { outline: var(--layout-border-strong) solid var(--color-accent); outline-offset: var(--layout-border-strong); }
+    h1, h2, h3 { margin: 0; font-family: var(--font-family-heading); font-weight: var(--font-weight-bold); line-height: 1.2; text-wrap: balance; }
+    h1 { font-size: var(--font-size-2xl); }
+    h2 { font-size: var(--font-size-xl); line-height: 1.3; }
+    h3 { font-size: var(--font-size-base); }
+    p { margin: 0; max-inline-size: 65ch; text-wrap: pretty; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    figure { margin: 0; }
+    .meta { color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: 1.4; }
+    .cifra { font-variant-numeric: tabular-nums; }
+    .nombre { font-weight: var(--font-weight-bold); }
+
+    /* Cabecera y pie del sitio, como en la ancla */
+    .site-header, .site-footer { display: flex; flex-wrap: wrap; align-items: safe center; justify-content: space-between; gap: var(--space-module); }
+    .brand, .brand-mono { display: inline-flex; align-items: center; gap: var(--spacing-2); color: var(--color-text-primary); text-decoration: none; }
+    .brand-nombre { font-family: var(--font-family-heading); font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); line-height: 1; }
+    .logo-simbolo { inline-size: var(--layout-avatar-small); block-size: var(--layout-avatar-small); }
+    .nav-list { display: flex; flex-wrap: wrap; gap: var(--space-module); }
+    .nav-list a { color: var(--color-text-primary); }
+    .nav-list a[aria-current="page"] { font-weight: var(--font-weight-bold); text-decoration-thickness: var(--layout-border-strong); }
+    .site-footer { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+    .brand-mono .brand-nombre { font-size: var(--font-size-lg); }
+    .favicon { display: inline-flex; align-items: center; gap: var(--spacing-2); }
+    .favicon svg { inline-size: var(--layout-avatar-small); block-size: var(--layout-avatar-small); }
+
+    .avatar { inline-size: var(--layout-avatar); block-size: var(--layout-avatar); flex: none; color: var(--color-text-primary); }
+    .avatar-lg { inline-size: var(--layout-avatar-large); block-size: var(--layout-avatar-large); }
+    .icon { inline-size: var(--layout-icon-inline); block-size: var(--layout-icon-inline); flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-2); min-block-size: var(--layout-control); padding: var(--spacing-2) var(--spacing-6); border: var(--layout-border-strong) solid var(--color-text-primary); border-radius: var(--radius-element); font: inherit; font-weight: var(--font-weight-bold); text-decoration: none; cursor: pointer; }
+    .button-primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+    .button-secondary { background: var(--color-background-surface); color: var(--color-text-primary); }
+    .button-secondary:hover { background: var(--color-background-muted); }
+    .button[disabled] { cursor: not-allowed; background: var(--color-background-muted); border-color: var(--color-border); color: var(--color-text-secondary); }
+    .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-module); }
+
+    /* Formularios */
+    .contenido { display: grid; gap: var(--space-page-block); }
+    .page-cabecera { display: grid; gap: var(--space-module); }
+    .formulario { display: grid; gap: var(--space-page-block); }
+    .grupo { display: grid; gap: var(--space-module); min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+    .grupo > legend { padding: 0; margin-block-end: var(--space-module); font-family: var(--font-family-heading); font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); line-height: 1.3; }
+    .chips { display: flex; flex-wrap: wrap; gap: var(--spacing-2); }
+    .chip { display: inline-flex; align-items: center; gap: var(--spacing-2); padding: var(--spacing-2) var(--space-module); background: var(--color-background-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--layout-pill); font-size: var(--font-size-sm); }
+    .chip-check { box-sizing: border-box; min-block-size: var(--layout-target); }
+    .chip-check input { margin: 0; accent-color: var(--color-accent); }
+    .chip-check:has(:checked) { border-color: var(--color-text-primary); font-weight: var(--font-weight-bold); }
+    .chip-check:has(:focus-visible) { outline: var(--layout-border-strong) solid var(--color-accent); outline-offset: var(--layout-border-strong); }
+
+    /* Tarjetas pulsables de agente: la casilla es el control real; la tarjeta entera es su etiqueta. */
+    .opciones { display: grid; gap: var(--space-module); }
+    .opcion { position: relative; display: grid; }
+    .opcion-input { position: absolute; inset-block-start: var(--spacing-4); inset-inline-end: var(--spacing-4); inline-size: var(--layout-icon-inline); block-size: var(--layout-icon-inline); margin: 0; accent-color: var(--color-accent); }
+    .opcion-label { display: flex; align-items: center; gap: var(--space-module); min-block-size: var(--layout-target); padding: var(--space-module) var(--spacing-12) var(--space-module) var(--space-module); background: var(--color-background-surface); border: var(--layout-border-strong) solid var(--color-border); border-radius: var(--radius-element); cursor: pointer; }
+    .opcion:has(:checked) .opcion-label { border-color: var(--color-accent); }
+    .opcion:has(:focus-visible) .opcion-label { outline: var(--layout-border-strong) solid var(--color-accent); outline-offset: var(--layout-border-strong); }
+    .opcion-texto { display: grid; }
+
+    /* Barra con «Empezar»: en el producto es fija al pie; en el mockup, sticky al pie del formulario. */
+    .barra-accion { position: sticky; inset-block-end: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-module); padding: var(--space-module) var(--spacing-4); background: var(--color-background-surface); border: var(--border-width) solid var(--color-text-primary); border-radius: var(--radius-element); }
+    .barra-estado { font-weight: var(--font-weight-bold); }
+
+    /* Estados vacío, validación y error: icono, palabra y borde completo de 1 px; nunca solo color. */
+    .estados { display: grid; gap: var(--space-between-modules); }
+    .estados-rejilla { display: grid; gap: var(--space-between-modules); }
+    .estado-caja { display: grid; gap: var(--space-module); align-content: start; padding: var(--spacing-4); background: var(--color-background-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-element); }
+    .estado-caja .grupo > legend { font-family: var(--font-family-body); font-size: var(--font-size-base); }
+    .estado-caja .chip { background: var(--color-background-muted); }
+    .error-texto { display: flex; align-items: start; gap: var(--spacing-2); padding: var(--spacing-2) var(--space-module); border: var(--border-width) solid var(--color-text-primary); border-radius: var(--radius-element); font-weight: var(--font-weight-bold); }
+    .ilustracion { inline-size: min(100%, var(--layout-ilustracion)); block-size: auto; }
+    .mesa-tablero { fill: var(--color-background-surface); stroke: var(--color-text-primary); stroke-width: 2; }
+    .mesa-silla-libre { fill: var(--color-background-surface); stroke: var(--color-border); stroke-width: 2; stroke-dasharray: 4 4; }
+
+    @container viewport (inline-size > 720px) {
+      .opciones { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--spacing-6); }
+      .barra-accion { inset-block-end: var(--space-module); }
+      .estados-rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--spacing-6); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Iconos, avatares y logotipo: SVG dibujado a mano, colores solo con var(--color-…). -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="logo-simbolo" viewBox="0 0 32 32">
+      <path d="M3 7 L15 12.5 M3 16 H15 M3 25 L15 19.5" style="fill: none; stroke: var(--color-text-primary); stroke-width: 3; stroke-linecap: round;"></path>
+      <rect x="16" y="9" width="14" height="14" rx="3" style="fill: var(--color-accent);"></rect>
+    </symbol>
+    <symbol id="logo-mono" viewBox="0 0 32 32">
+      <path d="M3 7 L15 12.5 M3 16 H15 M3 25 L15 19.5" style="fill: none; stroke: var(--color-text-secondary); stroke-width: 3; stroke-linecap: round;"></path>
+      <rect x="16" y="9" width="14" height="14" rx="3" style="fill: var(--color-text-secondary);"></rect>
+    </symbol>
+    <symbol id="favicon" viewBox="0 0 32 32">
+      <rect x="0" y="0" width="32" height="32" rx="7" style="fill: var(--color-background-muted);"></rect>
+      <path d="M5 9 L14 13.5 M5 16 H14 M5 23 L14 18.5" style="fill: none; stroke: var(--color-text-primary); stroke-width: 2.5; stroke-linecap: round;"></path>
+      <rect x="15" y="10" width="12" height="12" rx="2.5" style="fill: var(--color-accent);"></rect>
+    </symbol>
+    <symbol id="av-lucia" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></circle>
+      <path d="M8 17 Q20 4 32 17" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <circle cx="15" cy="20" r="1.6" style="fill: currentColor;"></circle>
+      <circle cx="25" cy="20" r="1.6" style="fill: currentColor;"></circle>
+      <ellipse cx="20" cy="27" rx="3.5" ry="2.6" style="fill: currentColor;"></ellipse>
+      <circle cx="29" cy="10" r="4.5" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2; stroke-dasharray: 2.4 1.4;"></circle>
+      <circle cx="29" cy="10" r="1.8" style="fill: currentColor;"></circle>
+    </symbol>
+    <symbol id="av-marcos" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></circle>
+      <path d="M11 18 H18 M22 18 H29 M12 18 Q14.5 21 17 18 M23 18 Q25.5 21 28 18" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <path d="M16 26 H24" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <path d="M6 31 Q20 24 34 31" style="fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round;"></path>
+    </symbol>
+    <symbol id="av-dani" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></circle>
+      <path d="M9 15 Q20 1 31 15 Z" style="fill: currentColor;"></path>
+      <circle cx="20" cy="5" r="2.2" style="fill: currentColor;"></circle>
+      <circle cx="15" cy="20" r="1.6" style="fill: currentColor;"></circle>
+      <circle cx="25" cy="20" r="1.6" style="fill: currentColor;"></circle>
+      <path d="M15 25 Q20 29 25 25" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <path d="M10 33 L14 27" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+    </symbol>
+    <symbol id="av-ana" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></circle>
+      <path d="M10 15 Q20 5 30 15" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <circle cx="15" cy="19" r="1.6" style="fill: currentColor;"></circle>
+      <circle cx="25" cy="19" r="1.6" style="fill: currentColor;"></circle>
+      <path d="M16 24 Q20 26.5 24 24" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <ellipse cx="27" cy="31" rx="6" ry="4.2" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></ellipse>
+      <path d="M25.5 27.6 H28.5 M23 35 V36.5 M31 35 V36.5" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+    </symbol>
+    <symbol id="av-pepa" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></circle>
+      <path d="M8 14 Q14 6 20 11 Q26 6 32 14" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <circle cx="14.5" cy="20" r="4" style="fill: none; stroke: currentColor; stroke-width: 2;"></circle>
+      <circle cx="25.5" cy="20" r="4" style="fill: none; stroke: currentColor; stroke-width: 2;"></circle>
+      <path d="M18.5 20 H21.5 M16 28 Q20 30.5 24 28" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+    </symbol>
+    <symbol id="i-aviso" viewBox="0 0 24 24"><path d="M12 3 L22 20 H2 Z"></path><path d="M12 10 V14 M12 17 V17.01"></path></symbol>
+    <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5 V19 M5 12 H19"></path></symbol>
+    <symbol id="i-restaurar" viewBox="0 0 24 24"><path d="M4 12 A8 8 0 1 0 7 5.8 M4 4 V9 H9"></path></symbol>
+  </svg>
+  <p class="sheet-title">Mockup «Nueva quedada» (/nueva/) a 360 y 1280 px: Lucía, Marcos y Dani elegidos, el finde en chips y la barra con «Empezar». Debajo, sus estados vacío (sin agentes), validación (un solo agente) y error al empezar.</p>
+  <main class="sheet">
+    <section data-viewport="360" style="max-width:360px" aria-label="Vista a 360 px">
+      <div class="page">
+        <header class="site-header">
+          <a class="brand" href="inicio.html" aria-label="quedada, inicio">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-simbolo"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </a>
+          <nav aria-label="Principal, vista a 360 px">
+            <ul class="nav-list">
+              <li><a href="nueva.html" aria-current="page">Nueva quedada</a></li>
+              <li><a href="agentes.html">Mis agentes</a></li>
+              <li><a href="historial.html">Historial</a></li>
+            </ul>
+          </nav>
+        </header>
+
+        <div class="contenido">
+          <div class="page-cabecera">
+            <h1 id="v360-titulo">Nueva quedada</h1>
+            <p class="meta">Elige quién se sienta a la mesa y qué finde. Los agentes hacen el resto.</p>
+          </div>
+
+          <form class="formulario" action="#" method="post" aria-labelledby="v360-titulo">
+            <fieldset class="grupo" aria-describedby="v360-contador">
+              <legend>¿Quién se sienta a la mesa?</legend>
+              <p class="meta cifra" id="v360-contador" aria-live="polite">Elige 2 o 3 agentes. Llevas 3.</p>
+              <div class="opciones">
+                <div class="opcion"><input class="opcion-input" type="checkbox" id="v360-ag-lucia" name="agentes" value="lucia" checked><label class="opcion-label" for="v360-ag-lucia"><svg class="avatar avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg><span class="opcion-texto"><span class="nombre">Lucía</span><span class="meta">la entusiasta</span></span></label></div>
+                <div class="opcion"><input class="opcion-input" type="checkbox" id="v360-ag-marcos" name="agentes" value="marcos" checked><label class="opcion-label" for="v360-ag-marcos"><svg class="avatar avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-marcos"></use></svg><span class="opcion-texto"><span class="nombre">Marcos</span><span class="meta">el del sofá</span></span></label></div>
+                <div class="opcion"><input class="opcion-input" type="checkbox" id="v360-ag-dani" name="agentes" value="dani" checked><label class="opcion-label" for="v360-ag-dani"><svg class="avatar avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-dani"></use></svg><span class="opcion-texto"><span class="nombre">Dani</span><span class="meta">el aventurero</span></span></label></div>
+                <div class="opcion"><input class="opcion-input" type="checkbox" id="v360-ag-ana" name="agentes" value="ana"><label class="opcion-label" for="v360-ag-ana"><svg class="avatar avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-ana"></use></svg><span class="opcion-texto"><span class="nombre">Ana</span><span class="meta">la de presupuesto ajustado</span></span></label></div>
+                <div class="opcion"><input class="opcion-input" type="checkbox" id="v360-ag-pepa" name="agentes" value="pepa"><label class="opcion-label" for="v360-ag-pepa"><svg class="avatar avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-pepa"></use></svg><span class="opcion-texto"><span class="nombre">Pepa</span><span class="meta">tu agente, copiado de Ana</span></span></label></div>
+              </div>
+            </fieldset>
+
+            <fieldset class="grupo">
+              <legend>¿Qué finde?</legend>
+              <div class="chips">
+                <span class="chip chip-check"><input type="radio" id="v360-finde-1" name="finde" value="2026-11-28" checked><label for="v360-finde-1" class="cifra">28 y 29 nov</label></span>
+                <span class="chip chip-check"><input type="radio" id="v360-finde-2" name="finde" value="2026-12-05"><label for="v360-finde-2" class="cifra">5 y 6 dic</label></span>
+                <span class="chip chip-check"><input type="radio" id="v360-finde-3" name="finde" value="2026-12-12"><label for="v360-finde-3" class="cifra">12 y 13 dic</label></span>
+                <span class="chip chip-check"><input type="radio" id="v360-finde-4" name="finde" value="2026-12-19"><label for="v360-finde-4" class="cifra">19 y 20 dic</label></span>
+              </div>
+            </fieldset>
+
+            <div class="barra-accion">
+              <p class="barra-estado">Lucía, Marcos y Dani, el finde del 28 y 29 de noviembre</p>
+              <button class="button button-primary" type="submit">Empezar</button>
+            </div>
+          </form>
+        </div>
+
+        <section class="estados" aria-labelledby="v360-estados-t">
+          <h2 id="v360-estados-t">Nueva quedada sin agentes, con un solo agente o si falla</h2>
+          <div class="estados-rejilla">
+            <article class="estado-caja" aria-labelledby="v360-e1">
+              <h3 id="v360-e1">Sin agentes</h3>
+              <svg class="ilustracion" viewBox="0 0 192 120" aria-hidden="true" focusable="false"><circle class="mesa-silla-libre" cx="40" cy="38" r="16"></circle><circle class="mesa-silla-libre" cx="152" cy="38" r="16"></circle><circle class="mesa-silla-libre" cx="96" cy="100" r="16"></circle><circle class="mesa-tablero" cx="96" cy="56" r="34"></circle></svg>
+              <p>No hay agentes. Restaura los de ejemplo o crea uno.</p>
+              <div class="acciones">
+                <a class="button button-secondary" href="agentes-nuevo.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mas"></use></svg> Crear agente</a>
+                <button class="button button-secondary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-restaurar"></use></svg> Restaurar los de ejemplo</button>
+              </div>
+            </article>
+            <article class="estado-caja" aria-labelledby="v360-e2">
+              <h3 id="v360-e2">Con un solo agente elegido</h3>
+              <form class="formulario" action="#" method="post" aria-labelledby="v360-e2">
+                <fieldset class="grupo" aria-describedby="v360-val-error">
+                  <legend>¿Quién se sienta a la mesa?</legend>
+                  <div class="chips">
+                    <span class="chip chip-check"><input type="checkbox" id="v360-val-lucia" name="agentes" value="lucia" checked><label for="v360-val-lucia">Lucía</label></span>
+                    <span class="chip chip-check"><input type="checkbox" id="v360-val-marcos" name="agentes" value="marcos"><label for="v360-val-marcos">Marcos</label></span>
+                    <span class="chip chip-check"><input type="checkbox" id="v360-val-dani" name="agentes" value="dani"><label for="v360-val-dani">Dani</label></span>
+                    <span class="chip chip-check"><input type="checkbox" id="v360-val-ana" name="agentes" value="ana"><label for="v360-val-ana">Ana</label></span>
+                  </div>
+                  <p class="error-texto cifra" id="v360-val-error"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> <span>Elige 2 o 3 agentes (llevas 1).</span></p>
+                </fieldset>
+                <div class="acciones"><button class="button button-secondary" type="submit" disabled>Empezar</button></div>
+              </form>
+            </article>
+            <article class="estado-caja" aria-labelledby="v360-e3">
+              <h3 id="v360-e3">Si falla al empezar</h3>
+              <p class="error-texto"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> <span>No hemos podido empezar la quedada. Prueba otra vez.</span></p>
+              <p class="meta">La selección se conserva: Lucía, Marcos y Dani, el finde del 28 y 29 de noviembre.</p>
+              <div class="acciones"><button class="button button-secondary" type="button">Empezar</button></div>
+            </article>
+          </div>
+        </section>
+
+        <footer class="site-footer">
+          <p class="brand-mono">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-mono"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </p>
+          <p>Código abierto con licencia MIT. Funciona en tu ordenador, sin cuentas.</p>
+          <p><a href="inicio.html#desarrolladores">Para desarrolladores: la agent card</a></p>
+          <figure class="favicon">
+            <svg viewBox="0 0 32 32" role="img" aria-label="Favicon de quedada"><use href="#favicon"></use></svg>
+            <figcaption class="meta">Favicon</figcaption>
+          </figure>
+        </footer>
+      </div>
+    </section>
+
+    <section data-viewport="1280" style="max-width:1280px" aria-label="Vista a 1280 px">
+      <div class="page">
+        <header class="site-header">
+          <a class="brand" href="inicio.html" aria-label="quedada, inicio">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-simbolo"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </a>
+          <nav aria-label="Principal, vista a 1280 px">
+            <ul class="nav-list">
+              <li><a href="nueva.html" aria-current="page">Nueva quedada</a></li>
+              <li><a href="agentes.html">Mis agentes</a></li>
+              <li><a href="historial.html">Historial</a></li>
+            </ul>
+          </nav>
+        </header>
+
+        <div class="contenido">
+          <div class="page-cabecera">
+            <h1 id="v1280-titulo">Nueva quedada</h1>
+            <p class="meta">Elige quién se sienta a la mesa y qué finde. Los agentes hacen el resto.</p>
+          </div>
+
+          <form class="formulario" action="#" method="post" aria-labelledby="v1280-titulo">
+            <fieldset class="grupo" aria-describedby="v1280-contador">
+              <legend>¿Quién se sienta a la mesa?</legend>
+              <p class="meta cifra" id="v1280-contador" aria-live="polite">Elige 2 o 3 agentes. Llevas 3.</p>
+              <div class="opciones">
+                <div class="opcion"><input class="opcion-input" type="checkbox" id="v1280-ag-lucia" name="agentes" value="lucia" checked><label class="opcion-label" for="v1280-ag-lucia"><svg class="avatar avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg><span class="opcion-texto"><span class="nombre">Lucía</span><span class="meta">la entusiasta</span></span></label></div>
+                <div class="opcion"><input class="opcion-input" type="checkbox" id="v1280-ag-marcos" name="agentes" value="marcos" checked><label class="opcion-label" for="v1280-ag-marcos"><svg class="avatar avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-marcos"></use></svg><span class="opcion-texto"><span class="nombre">Marcos</span><span class="meta">el del sofá</span></span></label></div>
+                <div class="opcion"><input class="opcion-input" type="checkbox" id="v1280-ag-dani" name="agentes" value="dani" checked><label class="opcion-label" for="v1280-ag-dani"><svg class="avatar avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-dani"></use></svg><span class="opcion-texto"><span class="nombre">Dani</span><span class="meta">el aventurero</span></span></label></div>
+                <div class="opcion"><input class="opcion-input" type="checkbox" id="v1280-ag-ana" name="agentes" value="ana"><label class="opcion-label" for="v1280-ag-ana"><svg class="avatar avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-ana"></use></svg><span class="opcion-texto"><span class="nombre">Ana</span><span class="meta">la de presupuesto ajustado</span></span></label></div>
+                <div class="opcion"><input class="opcion-input" type="checkbox" id="v1280-ag-pepa" name="agentes" value="pepa"><label class="opcion-label" for="v1280-ag-pepa"><svg class="avatar avatar-lg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-pepa"></use></svg><span class="opcion-texto"><span class="nombre">Pepa</span><span class="meta">tu agente, copiado de Ana</span></span></label></div>
+              </div>
+            </fieldset>
+
+            <fieldset class="grupo">
+              <legend>¿Qué finde?</legend>
+              <div class="chips">
+                <span class="chip chip-check"><input type="radio" id="v1280-finde-1" name="finde" value="2026-11-28" checked><label for="v1280-finde-1" class="cifra">28 y 29 nov</label></span>
+                <span class="chip chip-check"><input type="radio" id="v1280-finde-2" name="finde" value="2026-12-05"><label for="v1280-finde-2" class="cifra">5 y 6 dic</label></span>
+                <span class="chip chip-check"><input type="radio" id="v1280-finde-3" name="finde" value="2026-12-12"><label for="v1280-finde-3" class="cifra">12 y 13 dic</label></span>
+                <span class="chip chip-check"><input type="radio" id="v1280-finde-4" name="finde" value="2026-12-19"><label for="v1280-finde-4" class="cifra">19 y 20 dic</label></span>
+              </div>
+            </fieldset>
+
+            <div class="barra-accion">
+              <p class="barra-estado">Lucía, Marcos y Dani, el finde del 28 y 29 de noviembre</p>
+              <button class="button button-primary" type="submit">Empezar</button>
+            </div>
+          </form>
+        </div>
+
+        <section class="estados" aria-labelledby="v1280-estados-t">
+          <h2 id="v1280-estados-t">Nueva quedada sin agentes, con un solo agente o si falla</h2>
+          <div class="estados-rejilla">
+            <article class="estado-caja" aria-labelledby="v1280-e1">
+              <h3 id="v1280-e1">Sin agentes</h3>
+              <svg class="ilustracion" viewBox="0 0 192 120" aria-hidden="true" focusable="false"><circle class="mesa-silla-libre" cx="40" cy="38" r="16"></circle><circle class="mesa-silla-libre" cx="152" cy="38" r="16"></circle><circle class="mesa-silla-libre" cx="96" cy="100" r="16"></circle><circle class="mesa-tablero" cx="96" cy="56" r="34"></circle></svg>
+              <p>No hay agentes. Restaura los de ejemplo o crea uno.</p>
+              <div class="acciones">
+                <a class="button button-secondary" href="agentes-nuevo.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mas"></use></svg> Crear agente</a>
+                <button class="button button-secondary" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-restaurar"></use></svg> Restaurar los de ejemplo</button>
+              </div>
+            </article>
+            <article class="estado-caja" aria-labelledby="v1280-e2">
+              <h3 id="v1280-e2">Con un solo agente elegido</h3>
+              <form class="formulario" action="#" method="post" aria-labelledby="v1280-e2">
+                <fieldset class="grupo" aria-describedby="v1280-val-error">
+                  <legend>¿Quién se sienta a la mesa?</legend>
+                  <div class="chips">
+                    <span class="chip chip-check"><input type="checkbox" id="v1280-val-lucia" name="agentes" value="lucia" checked><label for="v1280-val-lucia">Lucía</label></span>
+                    <span class="chip chip-check"><input type="checkbox" id="v1280-val-marcos" name="agentes" value="marcos"><label for="v1280-val-marcos">Marcos</label></span>
+                    <span class="chip chip-check"><input type="checkbox" id="v1280-val-dani" name="agentes" value="dani"><label for="v1280-val-dani">Dani</label></span>
+                    <span class="chip chip-check"><input type="checkbox" id="v1280-val-ana" name="agentes" value="ana"><label for="v1280-val-ana">Ana</label></span>
+                  </div>
+                  <p class="error-texto cifra" id="v1280-val-error"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> <span>Elige 2 o 3 agentes (llevas 1).</span></p>
+                </fieldset>
+                <div class="acciones"><button class="button button-secondary" type="submit" disabled>Empezar</button></div>
+              </form>
+            </article>
+            <article class="estado-caja" aria-labelledby="v1280-e3">
+              <h3 id="v1280-e3">Si falla al empezar</h3>
+              <p class="error-texto"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> <span>No hemos podido empezar la quedada. Prueba otra vez.</span></p>
+              <p class="meta">La selección se conserva: Lucía, Marcos y Dani, el finde del 28 y 29 de noviembre.</p>
+              <div class="acciones"><button class="button button-secondary" type="button">Empezar</button></div>
+            </article>
+          </div>
+        </section>
+
+        <footer class="site-footer">
+          <p class="brand-mono">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-mono"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </p>
+          <p>Código abierto con licencia MIT. Funciona en tu ordenador, sin cuentas.</p>
+          <p><a href="inicio.html#desarrolladores">Para desarrolladores: la agent card</a></p>
+          <figure class="favicon">
+            <svg viewBox="0 0 32 32" role="img" aria-label="Favicon de quedada"><use href="#favicon"></use></svg>
+            <figcaption class="meta">Favicon</figcaption>
+          </figure>
+        </footer>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

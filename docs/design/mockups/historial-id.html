@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mockup: Transcripción (/historial/id) — quedada</title>
+  <link rel="stylesheet" href="astryx-tokens.css">
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    /* Heredado de la pantalla ancla (mesa-id.html): la transcripción es la mesa en solo lectura. */
+    :root {
+      color-scheme: light;
+      --layout-reading-width: 70rem; /* ancho máximo de lectura: 1120 px */
+      --layout-thread-width: 42.5rem; /* medida máxima del hilo: 680 px */
+      --space-module: var(--spacing-3); /* dentro del módulo: 12 px */
+      --space-between-modules: var(--spacing-6); /* entre módulos: 24 px */
+      --space-page-block: var(--spacing-12); /* entre bloques de página: 48 px */
+      --space-page-inset: var(--spacing-4); /* margen lateral a 360: 16 px */
+      --layout-control: var(--spacing-12); /* alto mínimo de botón: 48 px */
+      --layout-target: calc(var(--spacing-4) * 2.75); /* zona táctil mínima del PRD: 44 px */
+      --layout-avatar: calc(var(--spacing-4) * 2.5); /* 40 px */
+      --layout-avatar-small: calc(var(--spacing-4) * 2); /* 32 px */
+      --layout-icon: var(--spacing-6); /* 24 px */
+      --layout-icon-inline: calc(var(--spacing-4) * 1.25); /* 20 px */
+      --layout-linea: calc(var(--spacing-12) * 6.5); /* línea de rondas: 312 px */
+      --layout-dt: calc(var(--spacing-12) * 2); /* columna de rótulos del billete: 96 px */
+      --layout-border-strong: calc(var(--border-width) * 2);
+      --layout-border-sello: calc(var(--border-width) * 4);
+      --layout-pill: calc(var(--spacing-12) * 20);
+      --layout-notch: var(--spacing-4); /* troquel del billete: 16 px */
+    }
+    ::selection { background: var(--color-accent); color: var(--color-on-accent); }
+    body { margin: 0; background: var(--color-background-surface); color: var(--color-text-primary); font-family: var(--font-family-body); font-size: var(--font-size-base); line-height: 1.5; }
+    .visually-hidden { position: absolute; inline-size: var(--border-width); block-size: var(--border-width); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .sprite { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }
+    .sheet-title { margin: 0; padding: var(--space-page-inset); color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+    main.sheet { display: grid; gap: var(--space-page-block); justify-items: center; padding-block-end: var(--space-page-block); }
+    [data-viewport] { container: viewport / inline-size; inline-size: 100%; box-sizing: border-box; padding: var(--space-between-modules) var(--space-page-inset) var(--space-page-block); background: var(--color-background-muted); }
+    /* Rejilla de 12 columnas; el eje es el borde izquierdo de la columna 1. */
+    .page { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--spacing-6); row-gap: var(--space-page-block); max-inline-size: var(--layout-reading-width); margin-inline: auto; }
+    .page > * { grid-column: 1 / -1; min-inline-size: 0; }
+    a { color: var(--color-accent); text-underline-offset: calc(var(--border-width) * 3); }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline: var(--layout-border-strong) solid var(--color-accent); outline-offset: var(--layout-border-strong); }
+    h1, h2, h3 { margin: 0; font-family: var(--font-family-heading); font-weight: var(--font-weight-bold); line-height: 1.2; text-wrap: balance; }
+    h1 { font-size: var(--font-size-2xl); }
+    h2 { font-size: var(--font-size-xl); line-height: 1.3; }
+    h3 { font-size: var(--font-size-base); }
+    p { margin: 0; max-inline-size: 65ch; text-wrap: pretty; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    figure, blockquote { margin: 0; }
+    .meta { color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: 1.4; }
+    .cifra { font-variant-numeric: tabular-nums; }
+    .nombre { font-weight: var(--font-weight-bold); }
+
+    /* Cabecera y pie del sitio, como en la ancla */
+    .site-header, .site-footer { display: flex; flex-wrap: wrap; align-items: safe center; justify-content: space-between; gap: var(--space-module); }
+    .brand, .brand-mono { display: inline-flex; align-items: center; gap: var(--spacing-2); color: var(--color-text-primary); text-decoration: none; }
+    .brand-nombre { font-family: var(--font-family-heading); font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); line-height: 1; }
+    .logo-simbolo { inline-size: var(--layout-avatar-small); block-size: var(--layout-avatar-small); }
+    .nav-list { display: flex; flex-wrap: wrap; gap: var(--space-module); }
+    .nav-list a { color: var(--color-text-primary); }
+    .nav-list a[aria-current="page"] { font-weight: var(--font-weight-bold); text-decoration-thickness: var(--layout-border-strong); }
+    .site-footer { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+    .brand-mono .brand-nombre { font-size: var(--font-size-lg); }
+    .favicon { display: inline-flex; align-items: center; gap: var(--spacing-2); }
+    .favicon svg { inline-size: var(--layout-avatar-small); block-size: var(--layout-avatar-small); }
+
+    /* La mesa: una columna a 360; a 1280 hilo de 8 columnas y marcador de 4. */
+    .mesa { display: grid; gap: var(--space-between-modules); }
+    .mesa > * { min-inline-size: 0; }
+    .cabecera-quedada { display: grid; gap: var(--space-module); padding: var(--spacing-4); background: var(--color-background-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-element); }
+    .cabecera-texto { display: grid; gap: var(--spacing-2); }
+    .participantes { display: flex; flex-wrap: wrap; gap: var(--space-module); }
+    .participantes li { display: inline-flex; align-items: center; gap: var(--spacing-2); font-weight: var(--font-weight-bold); }
+    .rondas { display: grid; gap: var(--spacing-2); }
+    .rondas figcaption { font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); }
+    .linea-rondas { display: block; inline-size: min(100%, var(--layout-linea)); block-size: auto; }
+    .linea-hecha { stroke: var(--color-text-primary); stroke-width: 4; fill: none; }
+    .linea-pendiente { stroke: var(--color-border); stroke-width: 2; stroke-dasharray: 4 6; fill: none; }
+    .estacion-hecha { fill: var(--color-text-primary); }
+    .estacion-destino { fill: var(--color-accent); }
+    .estacion-libre, .estacion-destino-libre { fill: var(--color-background-surface); stroke: var(--color-border); stroke-width: 2; }
+    .avatar { inline-size: var(--layout-avatar); block-size: var(--layout-avatar); flex: none; color: var(--color-text-primary); }
+    .avatar-sm { inline-size: var(--layout-avatar-small); block-size: var(--layout-avatar-small); }
+    .icon { inline-size: var(--layout-icon-inline); block-size: var(--layout-icon-inline); flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .icon-plan { inline-size: var(--layout-icon); block-size: var(--layout-icon); }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-2); min-block-size: var(--layout-control); padding: var(--spacing-2) var(--spacing-6); border: var(--layout-border-strong) solid var(--color-text-primary); border-radius: var(--radius-element); font: inherit; font-weight: var(--font-weight-bold); text-decoration: none; cursor: pointer; }
+    .button-primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+    .button-secondary { background: var(--color-background-surface); color: var(--color-text-primary); }
+    .button-secondary:hover { background: var(--color-background-muted); }
+    .button-small { min-block-size: var(--layout-target); padding: var(--spacing-2) var(--space-module); font-size: var(--font-size-sm); }
+
+    .marcador { display: grid; gap: var(--space-module); align-content: start; padding: var(--spacing-4); background: var(--color-background-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-element); }
+    .tabla-scroll { overflow-x: auto; }
+    .tabla-marcador { inline-size: 100%; border-collapse: collapse; font-size: var(--font-size-sm); }
+    .tabla-marcador th, .tabla-marcador td { padding: var(--spacing-2); text-align: end; border-block-end: var(--border-width) solid var(--color-border); }
+    .tabla-marcador th[scope="row"], .tabla-marcador thead th:first-child { text-align: start; padding-inline-start: 0; }
+    .tabla-marcador thead th { color: var(--color-text-secondary); font-weight: var(--font-weight-bold); }
+    .tabla-marcador tbody th { font-weight: var(--font-weight-bold); }
+    .fila-elegida th, .fila-elegida td { color: var(--color-accent); }
+    .veto { color: var(--color-text-secondary); }
+    .veto-motivo { display: block; }
+
+    /* Hilo: todos a la izquierda; el moderador, rótulo centrado. */
+    .hilo-modulo { display: grid; }
+    .hilo { display: flow-root; max-inline-size: var(--layout-thread-width); }
+    .hilo > * { margin-block: var(--space-module); }
+    .hilo > .rotulo { margin-block: var(--space-between-modules); }
+    .hilo > :first-child { margin-block-start: 0; }
+    .hilo > :last-child { margin-block-end: 0; }
+    .rotulo { display: flex; align-items: center; justify-content: center; gap: var(--spacing-2); max-inline-size: none; margin-block: var(--space-between-modules); font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); text-align: center; }
+    .rotulo::before, .rotulo::after { content: ""; flex: 1 1 var(--spacing-6); border-block-start: var(--border-width) solid var(--color-border); }
+    .burbuja { display: grid; grid-template-columns: var(--layout-avatar) minmax(0, 1fr); gap: var(--space-module); align-items: start; }
+    .burbuja-cuerpo { display: grid; gap: var(--spacing-2); padding: var(--space-module) var(--spacing-4); background: var(--color-background-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-element); }
+    .burbuja-quien { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--spacing-2); }
+    .voz { font-size: var(--font-size-lg); line-height: 1.45; }
+    .propuesta summary { display: flex; align-items: center; min-block-size: var(--layout-target); cursor: pointer; color: var(--color-accent); font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); }
+    .ficha { display: grid; gap: var(--spacing-2); margin: 0; }
+    .ficha div { display: grid; grid-template-columns: minmax(0, var(--layout-dt)) minmax(0, 1fr); gap: var(--space-module); }
+    .ficha dt { color: var(--color-text-secondary); font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); }
+    .ficha dd { margin: 0; }
+    /* Rechazo: aviso del moderador con icono y palabra, y la cita del dueño (no va al modelo). */
+    .rotulo-aviso { justify-content: center; padding: var(--spacing-2) var(--space-module); border: var(--border-width) solid var(--color-text-primary); border-radius: var(--radius-element); }
+    .rotulo-aviso::before, .rotulo-aviso::after { content: none; }
+    .cita { display: grid; gap: var(--spacing-2); margin-inline-start: calc(var(--layout-avatar) + var(--space-module)); padding: var(--space-module) var(--spacing-4); background: var(--color-background-surface); border-inline-start: var(--layout-border-sello) solid var(--color-text-primary); }
+    .cita > p:first-child { font-size: var(--font-size-lg); line-height: 1.45; }
+
+    /* Billete del plan final */
+    .billete { position: relative; display: grid; background: var(--color-background-surface); border: var(--layout-border-strong) solid var(--color-text-primary); border-radius: var(--radius-element); }
+    .billete-cabeza { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-module); padding: var(--spacing-4); align-items: start; }
+    .billete-titulo { display: grid; gap: var(--spacing-2); }
+    .sello { grid-column: 1 / -1; justify-self: start; padding: var(--spacing-2) var(--space-module); border: var(--layout-border-sello) double var(--color-text-primary); font-family: var(--font-family-heading); font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); rotate: -4deg; }
+    .billete-troquel { position: relative; border-block-start: var(--layout-border-strong) dashed var(--color-border); margin-inline: var(--spacing-4); }
+    .billete-troquel::before, .billete-troquel::after { content: ""; position: absolute; inset-block-start: calc(var(--layout-notch) / -2 - var(--border-width)); inline-size: var(--layout-notch); block-size: var(--layout-notch); background: var(--color-background-muted); border: var(--layout-border-strong) solid var(--color-text-primary); border-radius: var(--layout-pill); }
+    .billete-troquel::before { inset-inline-start: calc(var(--spacing-4) * -1 - var(--layout-notch) / 2 - var(--layout-border-strong)); }
+    .billete-troquel::after { inset-inline-end: calc(var(--spacing-4) * -1 - var(--layout-notch) / 2 - var(--layout-border-strong)); }
+    .billete-cuerpo { padding: var(--spacing-4); }
+
+    /* Votos: solo lectura, sin botones. */
+    .aprobacion { display: grid; gap: var(--space-module); }
+    .votos { display: grid; gap: var(--spacing-2); }
+    .voto { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-module); padding: var(--space-module); background: var(--color-background-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-element); }
+    .estado { display: inline-flex; align-items: center; gap: var(--spacing-2); margin-inline-start: auto; font-weight: var(--font-weight-bold); }
+    .estado-ok { color: var(--color-success); }
+    .cierre { display: grid; gap: var(--space-module); }
+    .cierre-acciones { display: flex; flex-wrap: wrap; gap: var(--space-module); }
+
+    /* Estados vacío y error */
+    .estados { display: grid; gap: var(--space-between-modules); }
+    .estados-rejilla { display: grid; gap: var(--space-between-modules); }
+    .estado-caja { display: grid; gap: var(--space-module); align-content: start; padding: var(--spacing-4); background: var(--color-background-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-element); }
+    .estado-caja .rotulo { margin-block: 0; }
+    .error-texto { display: flex; align-items: start; gap: var(--spacing-2); padding: var(--spacing-2) var(--space-module); border: var(--border-width) solid var(--color-text-primary); border-radius: var(--radius-element); font-weight: var(--font-weight-bold); }
+
+    @container viewport (inline-size > 720px) {
+      .mesa { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--spacing-6); align-items: start; }
+      .mesa > * { grid-column: 1 / span 8; }
+      .mesa > .cabecera-quedada { grid-column: 1 / -1; }
+      .mesa > .marcador { grid-column: 9 / -1; grid-row: 2 / span 5; position: sticky; inset-block-start: var(--space-between-modules); }
+      .solo-movil { display: none; }
+      .billete-cabeza { grid-template-columns: auto minmax(0, 1fr) auto; }
+      .sello { grid-column: auto; }
+      .estados-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Iconos, avatares y logotipo: SVG dibujado a mano, colores solo con var(--color-…). -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="logo-simbolo" viewBox="0 0 32 32">
+      <path d="M3 7 L15 12.5 M3 16 H15 M3 25 L15 19.5" style="fill: none; stroke: var(--color-text-primary); stroke-width: 3; stroke-linecap: round;"></path>
+      <rect x="16" y="9" width="14" height="14" rx="3" style="fill: var(--color-accent);"></rect>
+    </symbol>
+    <symbol id="logo-mono" viewBox="0 0 32 32">
+      <path d="M3 7 L15 12.5 M3 16 H15 M3 25 L15 19.5" style="fill: none; stroke: var(--color-text-secondary); stroke-width: 3; stroke-linecap: round;"></path>
+      <rect x="16" y="9" width="14" height="14" rx="3" style="fill: var(--color-text-secondary);"></rect>
+    </symbol>
+    <symbol id="favicon" viewBox="0 0 32 32">
+      <rect x="0" y="0" width="32" height="32" rx="7" style="fill: var(--color-background-muted);"></rect>
+      <path d="M5 9 L14 13.5 M5 16 H14 M5 23 L14 18.5" style="fill: none; stroke: var(--color-text-primary); stroke-width: 2.5; stroke-linecap: round;"></path>
+      <rect x="15" y="10" width="12" height="12" rx="2.5" style="fill: var(--color-accent);"></rect>
+    </symbol>
+    <symbol id="av-lucia" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></circle>
+      <path d="M8 17 Q20 4 32 17" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <circle cx="15" cy="20" r="1.6" style="fill: currentColor;"></circle>
+      <circle cx="25" cy="20" r="1.6" style="fill: currentColor;"></circle>
+      <ellipse cx="20" cy="27" rx="3.5" ry="2.6" style="fill: currentColor;"></ellipse>
+      <circle cx="29" cy="10" r="4.5" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2; stroke-dasharray: 2.4 1.4;"></circle>
+      <circle cx="29" cy="10" r="1.8" style="fill: currentColor;"></circle>
+    </symbol>
+    <symbol id="av-ana" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></circle>
+      <path d="M10 15 Q20 5 30 15" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <circle cx="15" cy="19" r="1.6" style="fill: currentColor;"></circle>
+      <circle cx="25" cy="19" r="1.6" style="fill: currentColor;"></circle>
+      <path d="M16 24 Q20 26.5 24 24" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+      <ellipse cx="27" cy="31" rx="6" ry="4.2" style="fill: var(--color-background-surface); stroke: currentColor; stroke-width: 2;"></ellipse>
+      <path d="M25.5 27.6 H28.5 M23 35 V36.5 M31 35 V36.5" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 L10 17 L19 7"></path></symbol>
+    <symbol id="i-aviso" viewBox="0 0 24 24"><path d="M12 3 L22 20 H2 Z"></path><path d="M12 10 V14 M12 17 V17.01"></path></symbol>
+    <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6 L18 18 M18 6 L6 18"></path></symbol>
+    <symbol id="i-repetir" viewBox="0 0 24 24"><path d="M4 9 A8 8 0 0 1 19 7 M20 3 V8 H15 M20 15 A8 8 0 0 1 5 17 M4 21 V16 H9"></path></symbol>
+    <symbol id="i-mercado" viewBox="0 0 24 24"><path d="M3 9 L5 4 H19 L21 9 Z M3 9 Q6 12 9 9 Q12 12 15 9 Q18 12 21 9 M5 11 V20 H19 V11 M10 20 V15 H14 V20"></path></symbol>
+  </svg>
+  <p class="sheet-title">Mockup «Transcripción» (/historial/id) a 360 y 1280 px: la mesa en solo lectura de una quedada de Lucía y Ana con un «No me vale» por caro, su reapertura (el ramal de la línea de rondas) y el plan aprobado; sin botones de voto ni enlaces. Debajo, sus estados vacío (cancelada al empezar) y error (quedada inexistente).</p>
+  <main class="sheet">
+    <section data-viewport="360" style="max-width:360px" aria-label="Vista a 360 px">
+      <div class="page">
+        <header class="site-header">
+          <a class="brand" href="inicio.html" aria-label="quedada, inicio">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-simbolo"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </a>
+          <nav aria-label="Principal, vista a 360 px">
+            <ul class="nav-list">
+              <li><a href="nueva.html">Nueva quedada</a></li>
+              <li><a href="agentes.html">Mis agentes</a></li>
+              <li><a href="historial.html" aria-current="page">Historial</a></li>
+            </ul>
+          </nav>
+        </header>
+
+        <div class="mesa">
+          <section class="cabecera-quedada" aria-labelledby="v360-titulo">
+            <div class="cabecera-texto">
+              <p class="meta"><a href="historial.html">Historial</a></p>
+              <h1 id="v360-titulo">Domingo de mercado</h1>
+              <p class="meta">Domingo 22 de noviembre, en Madrid y sin coche. Solo lectura.</p>
+            </div>
+            <ul class="participantes" aria-label="En la mesa">
+              <li><svg class="avatar avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg> Lucía</li>
+              <li><svg class="avatar avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-ana"></use></svg> Ana</li>
+            </ul>
+            <figure class="rondas">
+              <svg class="linea-rondas" viewBox="0 0 312 40" role="img" aria-labelledby="v360-rondas-txt">
+                <path class="linea-hecha" d="M12 12 H64"></path>
+                <path class="linea-hecha" d="M70 18 Q76 32 96 32 H180"></path>
+                <path class="linea-pendiente" d="M192 32 H300"></path>
+                <circle class="estacion-hecha" cx="12" cy="12" r="6"></circle>
+                <rect class="estacion-destino-libre" x="64" y="6" width="12" height="12" rx="2"></rect>
+                <circle class="estacion-hecha" cx="128" cy="32" r="6"></circle>
+                <rect class="estacion-destino" x="180" y="26" width="12" height="12" rx="2"></rect>
+                <circle class="estacion-libre" cx="244" cy="32" r="5"></circle>
+                <circle class="estacion-libre" cx="300" cy="32" r="5"></circle>
+              </svg>
+              <figcaption id="v360-rondas-txt" class="cifra">Plan rechazado en la ronda 2; ramal y acuerdo en la ronda 4 de 6</figcaption>
+            </figure>
+            <button class="button button-secondary button-small solo-movil" type="button" aria-expanded="false" aria-controls="v360-marcador">Marcador</button>
+          </section>
+
+          <section class="marcador" id="v360-marcador" aria-labelledby="v360-marcador-t">
+            <h2 id="v360-marcador-t">Marcador final</h2>
+            <p class="meta">Cada agente puntúa de 0 a 10. Gana el plan con la nota mínima más alta.</p>
+            <div class="tabla-scroll">
+              <table class="tabla-marcador cifra">
+                <thead><tr><th scope="col">Propuesta</th><th scope="col">Lucía</th><th scope="col">Ana</th><th scope="col">Mínimo</th></tr></thead>
+                <tbody>
+                  <tr class="fila-elegida"><th scope="row">San Fernando y Retiro</th><td>8</td><td>9</td><td><strong>8</strong></td></tr>
+                  <tr><th scope="row">Reina Sofía gratis</th><td>7</td><td>8</td><td>7</td></tr>
+                  <tr><th scope="row">San Miguel y Retiro</th><td>9</td><td class="veto"><s>Veto</s> <span class="veto-motivo">caro</span></td><td>—</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="hilo-modulo" aria-labelledby="v360-hilo-t">
+            <h2 id="v360-hilo-t" class="visually-hidden">Lo que se dijo en la mesa</h2>
+            <div class="hilo">
+              <p class="rotulo">Ronda 1. Cada uno trae su propuesta.</p>
+              <article class="burbuja" aria-labelledby="v360-b1">
+                <svg class="avatar" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg>
+                <div class="burbuja-cuerpo">
+                  <p class="burbuja-quien"><span class="nombre" id="v360-b1">Lucía</span> <span class="meta"><time datetime="2026-11-19T21:30">jue 21:30</time></span></p>
+                  <p class="voz">¡Mercado de San Miguel y luego paseo por el Retiro! Domingo perfecto.</p>
+                  <details class="propuesta"><summary>Ver su propuesta</summary><dl class="ficha cifra"><div><dt>Qué</dt><dd>Mercado de San Miguel y Retiro</dd></div><div><dt>Cuándo</dt><dd>Domingo, 12:00 a 16:00</dd></div><div><dt>Cuánto</dt><dd>18 € por persona</dd></div></dl></details>
+                </div>
+              </article>
+              <article class="burbuja" aria-labelledby="v360-b2">
+                <svg class="avatar" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-ana"></use></svg>
+                <div class="burbuja-cuerpo">
+                  <p class="burbuja-quien"><span class="nombre" id="v360-b2">Ana</span> <span class="meta"><time datetime="2026-11-19T21:30">jue 21:30</time></span></p>
+                  <p class="voz">El Reina Sofía es gratis el domingo a mediodía. Cero euros y sin colas si llegamos pronto.</p>
+                  <details class="propuesta"><summary>Ver su propuesta</summary><dl class="ficha cifra"><div><dt>Qué</dt><dd>Museo Reina Sofía</dd></div><div><dt>Cuándo</dt><dd>Domingo, 12:30 a 14:30</dd></div><div><dt>Cuánto</dt><dd>0 €</dd></div></dl></details>
+                </div>
+              </article>
+              <p class="rotulo">Ronda 2. Acuerdo: San Miguel y Retiro.</p>
+              <p class="rotulo rotulo-aviso"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-cerrar"></use></svg> Ana dice «No me vale»: es muy caro.</p>
+              <blockquote class="cita"><p>«En San Miguel la caña ya va a 4 €.»</p><p class="meta">Ana, al votar</p></blockquote>
+              <p class="rotulo">Ronda 3. Se reabre la mesa sin San Miguel. Reapertura 1 de 2.</p>
+              <article class="burbuja" aria-labelledby="v360-b3">
+                <svg class="avatar" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg>
+                <div class="burbuja-cuerpo">
+                  <p class="burbuja-quien"><span class="nombre" id="v360-b3">Lucía</span> <span class="meta"><time datetime="2026-11-20T09:12">vie 9:12</time></span></p>
+                  <p class="voz">¡Pues al de San Fernando! Mismo vermú a mitad de precio y el Retiro a 20 minutos andando.</p>
+                  <details class="propuesta"><summary>Ver su propuesta</summary><dl class="ficha cifra"><div><dt>Qué</dt><dd>Mercado de San Fernando y Retiro</dd></div><div><dt>Cuándo</dt><dd>Domingo, 12:00 a 16:00</dd></div><div><dt>Cuánto</dt><dd>9 € por persona</dd></div></dl></details>
+                </div>
+              </article>
+              <article class="burbuja" aria-labelledby="v360-b4">
+                <svg class="avatar" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-ana"></use></svg>
+                <div class="burbuja-cuerpo">
+                  <p class="burbuja-quien"><span class="nombre" id="v360-b4">Ana</span> <span class="meta"><time datetime="2026-11-20T09:12">vie 9:12</time></span></p>
+                  <p class="voz">Eso sí. 9 € y vuelvo con dinero para el metro.</p>
+                </div>
+              </article>
+              <p class="rotulo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Acuerdo en la ronda 4.</p>
+            </div>
+          </section>
+
+          <article class="billete" aria-labelledby="v360-billete-t">
+            <div class="billete-cabeza">
+              <svg class="icon icon-plan" aria-hidden="true" focusable="false"><use href="#i-mercado"></use></svg>
+              <div class="billete-titulo">
+                <h2 id="v360-billete-t">Mercado de San Fernando y paseo por el Retiro</h2>
+                <p class="meta">Llegada en la ronda 4, tras una reapertura</p>
+              </div>
+              <p class="sello">Acuerdo</p>
+            </div>
+            <div class="billete-troquel" aria-hidden="true"></div>
+            <dl class="ficha billete-cuerpo cifra">
+              <div><dt>Qué</dt><dd>Vermú y tapas en el Mercado de San Fernando y paseo hasta el Retiro</dd></div>
+              <div><dt>Cuándo</dt><dd>Domingo 22 de noviembre, de 12:00 a 16:00</dd></div>
+              <div><dt>Dónde</dt><dd>Mercado de San Fernando, calle de Embajadores 41</dd></div>
+              <div><dt>Cuánto</dt><dd>9 € por persona <span class="meta">(orientativo, revisado el 15 nov 2026)</span></dd></div>
+              <div><dt>Cómo llegar</dt><dd>Andando desde Lavapiés, 5 minutos; al Retiro, 20 minutos andando</dd></div>
+              <div><dt>Por qué</dt><dd>Las dos le dan al menos un 8: nota mínima 8/10.</dd></div>
+            </dl>
+          </article>
+
+          <section class="aprobacion" aria-labelledby="v360-aprob-t">
+            <h2 id="v360-aprob-t">Cómo votaron</h2>
+            <ul class="votos">
+              <li class="voto"><svg class="avatar avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg> <span class="nombre">Lucía</span> <span class="estado estado-ok"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Me vale</span></li>
+              <li class="voto"><svg class="avatar avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-ana"></use></svg> <span class="nombre">Ana</span> <span class="estado estado-ok"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Me vale</span></li>
+            </ul>
+            <p class="meta cifra">Aprobada el viernes 20 de noviembre a las 9:40. Reaperturas: 1 de 2.</p>
+          </section>
+
+          <section class="cierre" aria-labelledby="v360-cierre-t">
+            <h2 id="v360-cierre-t" class="visually-hidden">Volver a quedar</h2>
+            <div class="cierre-acciones">
+              <a class="button button-primary" href="nueva.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-repetir"></use></svg> Repetir con los mismos</a>
+            </div>
+            <p class="meta">Abre una quedada nueva con Lucía y Ana para el próximo finde.</p>
+          </section>
+        </div>
+
+        <section class="estados" aria-labelledby="v360-estados-t">
+          <h2 id="v360-estados-t">La transcripción cuando no hay mensajes o no existe</h2>
+          <div class="estados-rejilla">
+            <article class="estado-caja" aria-labelledby="v360-e1">
+              <h3 id="v360-e1">Cancelada al empezar</h3>
+              <p class="rotulo">Esta quedada se canceló antes de empezar.</p>
+              <p class="meta">No hay mensajes ni plan que releer.</p>
+            </article>
+            <article class="estado-caja" aria-labelledby="v360-e2">
+              <h3 id="v360-e2">Quedada inexistente</h3>
+              <p class="error-texto"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> <span>No encontramos esta quedada.</span></p>
+              <p><a href="historial.html">Volver al Historial</a></p>
+            </article>
+          </div>
+        </section>
+
+        <footer class="site-footer">
+          <p class="brand-mono">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-mono"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </p>
+          <p>Código abierto con licencia MIT. Funciona en tu ordenador, sin cuentas.</p>
+          <p><a href="inicio.html#desarrolladores">Para desarrolladores: la agent card</a></p>
+          <figure class="favicon">
+            <svg viewBox="0 0 32 32" role="img" aria-label="Favicon de quedada"><use href="#favicon"></use></svg>
+            <figcaption class="meta">Favicon</figcaption>
+          </figure>
+        </footer>
+      </div>
+    </section>
+
+    <section data-viewport="1280" style="max-width:1280px" aria-label="Vista a 1280 px">
+      <div class="page">
+        <header class="site-header">
+          <a class="brand" href="inicio.html" aria-label="quedada, inicio">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-simbolo"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </a>
+          <nav aria-label="Principal, vista a 1280 px">
+            <ul class="nav-list">
+              <li><a href="nueva.html">Nueva quedada</a></li>
+              <li><a href="agentes.html">Mis agentes</a></li>
+              <li><a href="historial.html" aria-current="page">Historial</a></li>
+            </ul>
+          </nav>
+        </header>
+
+        <div class="mesa">
+          <section class="cabecera-quedada" aria-labelledby="v1280-titulo">
+            <div class="cabecera-texto">
+              <p class="meta"><a href="historial.html">Historial</a></p>
+              <h1 id="v1280-titulo">Domingo de mercado</h1>
+              <p class="meta">Domingo 22 de noviembre, en Madrid y sin coche. Solo lectura.</p>
+            </div>
+            <ul class="participantes" aria-label="En la mesa">
+              <li><svg class="avatar avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg> Lucía</li>
+              <li><svg class="avatar avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-ana"></use></svg> Ana</li>
+            </ul>
+            <figure class="rondas">
+              <svg class="linea-rondas" viewBox="0 0 312 40" role="img" aria-labelledby="v1280-rondas-txt">
+                <path class="linea-hecha" d="M12 12 H64"></path>
+                <path class="linea-hecha" d="M70 18 Q76 32 96 32 H180"></path>
+                <path class="linea-pendiente" d="M192 32 H300"></path>
+                <circle class="estacion-hecha" cx="12" cy="12" r="6"></circle>
+                <rect class="estacion-destino-libre" x="64" y="6" width="12" height="12" rx="2"></rect>
+                <circle class="estacion-hecha" cx="128" cy="32" r="6"></circle>
+                <rect class="estacion-destino" x="180" y="26" width="12" height="12" rx="2"></rect>
+                <circle class="estacion-libre" cx="244" cy="32" r="5"></circle>
+                <circle class="estacion-libre" cx="300" cy="32" r="5"></circle>
+              </svg>
+              <figcaption id="v1280-rondas-txt" class="cifra">Plan rechazado en la ronda 2; ramal y acuerdo en la ronda 4 de 6</figcaption>
+            </figure>
+            <button class="button button-secondary button-small solo-movil" type="button" aria-expanded="false" aria-controls="v1280-marcador">Marcador</button>
+          </section>
+
+          <section class="marcador" id="v1280-marcador" aria-labelledby="v1280-marcador-t">
+            <h2 id="v1280-marcador-t">Marcador final</h2>
+            <p class="meta">Cada agente puntúa de 0 a 10. Gana el plan con la nota mínima más alta.</p>
+            <div class="tabla-scroll">
+              <table class="tabla-marcador cifra">
+                <thead><tr><th scope="col">Propuesta</th><th scope="col">Lucía</th><th scope="col">Ana</th><th scope="col">Mínimo</th></tr></thead>
+                <tbody>
+                  <tr class="fila-elegida"><th scope="row">San Fernando y Retiro</th><td>8</td><td>9</td><td><strong>8</strong></td></tr>
+                  <tr><th scope="row">Reina Sofía gratis</th><td>7</td><td>8</td><td>7</td></tr>
+                  <tr><th scope="row">San Miguel y Retiro</th><td>9</td><td class="veto"><s>Veto</s> <span class="veto-motivo">caro</span></td><td>—</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="hilo-modulo" aria-labelledby="v1280-hilo-t">
+            <h2 id="v1280-hilo-t" class="visually-hidden">Lo que se dijo en la mesa</h2>
+            <div class="hilo">
+              <p class="rotulo">Ronda 1. Cada uno trae su propuesta.</p>
+              <article class="burbuja" aria-labelledby="v1280-b1">
+                <svg class="avatar" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg>
+                <div class="burbuja-cuerpo">
+                  <p class="burbuja-quien"><span class="nombre" id="v1280-b1">Lucía</span> <span class="meta"><time datetime="2026-11-19T21:30">jue 21:30</time></span></p>
+                  <p class="voz">¡Mercado de San Miguel y luego paseo por el Retiro! Domingo perfecto.</p>
+                  <details class="propuesta"><summary>Ver su propuesta</summary><dl class="ficha cifra"><div><dt>Qué</dt><dd>Mercado de San Miguel y Retiro</dd></div><div><dt>Cuándo</dt><dd>Domingo, 12:00 a 16:00</dd></div><div><dt>Cuánto</dt><dd>18 € por persona</dd></div></dl></details>
+                </div>
+              </article>
+              <article class="burbuja" aria-labelledby="v1280-b2">
+                <svg class="avatar" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-ana"></use></svg>
+                <div class="burbuja-cuerpo">
+                  <p class="burbuja-quien"><span class="nombre" id="v1280-b2">Ana</span> <span class="meta"><time datetime="2026-11-19T21:30">jue 21:30</time></span></p>
+                  <p class="voz">El Reina Sofía es gratis el domingo a mediodía. Cero euros y sin colas si llegamos pronto.</p>
+                  <details class="propuesta"><summary>Ver su propuesta</summary><dl class="ficha cifra"><div><dt>Qué</dt><dd>Museo Reina Sofía</dd></div><div><dt>Cuándo</dt><dd>Domingo, 12:30 a 14:30</dd></div><div><dt>Cuánto</dt><dd>0 €</dd></div></dl></details>
+                </div>
+              </article>
+              <p class="rotulo">Ronda 2. Acuerdo: San Miguel y Retiro.</p>
+              <p class="rotulo rotulo-aviso"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-cerrar"></use></svg> Ana dice «No me vale»: es muy caro.</p>
+              <blockquote class="cita"><p>«En San Miguel la caña ya va a 4 €.»</p><p class="meta">Ana, al votar</p></blockquote>
+              <p class="rotulo">Ronda 3. Se reabre la mesa sin San Miguel. Reapertura 1 de 2.</p>
+              <article class="burbuja" aria-labelledby="v1280-b3">
+                <svg class="avatar" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg>
+                <div class="burbuja-cuerpo">
+                  <p class="burbuja-quien"><span class="nombre" id="v1280-b3">Lucía</span> <span class="meta"><time datetime="2026-11-20T09:12">vie 9:12</time></span></p>
+                  <p class="voz">¡Pues al de San Fernando! Mismo vermú a mitad de precio y el Retiro a 20 minutos andando.</p>
+                  <details class="propuesta"><summary>Ver su propuesta</summary><dl class="ficha cifra"><div><dt>Qué</dt><dd>Mercado de San Fernando y Retiro</dd></div><div><dt>Cuándo</dt><dd>Domingo, 12:00 a 16:00</dd></div><div><dt>Cuánto</dt><dd>9 € por persona</dd></div></dl></details>
+                </div>
+              </article>
+              <article class="burbuja" aria-labelledby="v1280-b4">
+                <svg class="avatar" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-ana"></use></svg>
+                <div class="burbuja-cuerpo">
+                  <p class="burbuja-quien"><span class="nombre" id="v1280-b4">Ana</span> <span class="meta"><time datetime="2026-11-20T09:12">vie 9:12</time></span></p>
+                  <p class="voz">Eso sí. 9 € y vuelvo con dinero para el metro.</p>
+                </div>
+              </article>
+              <p class="rotulo"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Acuerdo en la ronda 4.</p>
+            </div>
+          </section>
+
+          <article class="billete" aria-labelledby="v1280-billete-t">
+            <div class="billete-cabeza">
+              <svg class="icon icon-plan" aria-hidden="true" focusable="false"><use href="#i-mercado"></use></svg>
+              <div class="billete-titulo">
+                <h2 id="v1280-billete-t">Mercado de San Fernando y paseo por el Retiro</h2>
+                <p class="meta">Llegada en la ronda 4, tras una reapertura</p>
+              </div>
+              <p class="sello">Acuerdo</p>
+            </div>
+            <div class="billete-troquel" aria-hidden="true"></div>
+            <dl class="ficha billete-cuerpo cifra">
+              <div><dt>Qué</dt><dd>Vermú y tapas en el Mercado de San Fernando y paseo hasta el Retiro</dd></div>
+              <div><dt>Cuándo</dt><dd>Domingo 22 de noviembre, de 12:00 a 16:00</dd></div>
+              <div><dt>Dónde</dt><dd>Mercado de San Fernando, calle de Embajadores 41</dd></div>
+              <div><dt>Cuánto</dt><dd>9 € por persona <span class="meta">(orientativo, revisado el 15 nov 2026)</span></dd></div>
+              <div><dt>Cómo llegar</dt><dd>Andando desde Lavapiés, 5 minutos; al Retiro, 20 minutos andando</dd></div>
+              <div><dt>Por qué</dt><dd>Las dos le dan al menos un 8: nota mínima 8/10.</dd></div>
+            </dl>
+          </article>
+
+          <section class="aprobacion" aria-labelledby="v1280-aprob-t">
+            <h2 id="v1280-aprob-t">Cómo votaron</h2>
+            <ul class="votos">
+              <li class="voto"><svg class="avatar avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-lucia"></use></svg> <span class="nombre">Lucía</span> <span class="estado estado-ok"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Me vale</span></li>
+              <li class="voto"><svg class="avatar avatar-sm" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#av-ana"></use></svg> <span class="nombre">Ana</span> <span class="estado estado-ok"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg> Me vale</span></li>
+            </ul>
+            <p class="meta cifra">Aprobada el viernes 20 de noviembre a las 9:40. Reaperturas: 1 de 2.</p>
+          </section>
+
+          <section class="cierre" aria-labelledby="v1280-cierre-t">
+            <h2 id="v1280-cierre-t" class="visually-hidden">Volver a quedar</h2>
+            <div class="cierre-acciones">
+              <a class="button button-primary" href="nueva.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-repetir"></use></svg> Repetir con los mismos</a>
+            </div>
+            <p class="meta">Abre una quedada nueva con Lucía y Ana para el próximo finde.</p>
+          </section>
+        </div>
+
+        <section class="estados" aria-labelledby="v1280-estados-t">
+          <h2 id="v1280-estados-t">La transcripción cuando no hay mensajes o no existe</h2>
+          <div class="estados-rejilla">
+            <article class="estado-caja" aria-labelledby="v1280-e1">
+              <h3 id="v1280-e1">Cancelada al empezar</h3>
+              <p class="rotulo">Esta quedada se canceló antes de empezar.</p>
+              <p class="meta">No hay mensajes ni plan que releer.</p>
+            </article>
+            <article class="estado-caja" aria-labelledby="v1280-e2">
+              <h3 id="v1280-e2">Quedada inexistente</h3>
+              <p class="error-texto"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-aviso"></use></svg> <span>No encontramos esta quedada.</span></p>
+              <p><a href="historial.html">Volver al Historial</a></p>
+            </article>
+          </div>
+        </section>
+
+        <footer class="site-footer">
+          <p class="brand-mono">
+            <svg class="logo-simbolo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="#logo-mono"></use></svg>
+            <span class="brand-nombre">quedada</span>
+          </p>
+          <p>Código abierto con licencia MIT. Funciona en tu ordenador, sin cuentas.</p>
+          <p><a href="inicio.html#desarrolladores">Para desarrolladores: la agent card</a></p>
+          <figure class="favicon">
+            <svg viewBox="0 0 32 32" role="img" aria-label="Favicon de quedada"><use href="#favicon"></use></svg>
+            <figcaption class="meta">Favicon</figcaption>
+          </figure>
+        </footer>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

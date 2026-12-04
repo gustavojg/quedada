@@ -1,0 +1,913 @@
+{
+  "eventos": [
+    {
+      "agente_id": null,
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "texto": "Ronda 1. Cada uno trae su propuesta."
+      },
+      "ronda": 1,
+      "seq": 1,
+      "tipo": "moderador",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "lucia",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "tipo": "contraoferta"
+        },
+        "nombre": "Lucía",
+        "opcion": {
+          "coste_pp": 0,
+          "dia": "domingo",
+          "duracion_min": 120,
+          "hora_inicio": "11:00",
+          "plan_id": "el-rastro",
+          "zona": "La Latina"
+        },
+        "propuesta_id": "p1",
+        "puntuaciones": [],
+        "voz": "¡Yo traigo «El Rastro de Madrid» el domingo a las 11:00! Os va a encantar, ¡qué plan más bonito!"
+      },
+      "ronda": 1,
+      "seq": 2,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "marcos",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "tipo": "contraoferta"
+        },
+        "nombre": "Marcos",
+        "opcion": {
+          "coste_pp": 8,
+          "dia": "domingo",
+          "duracion_min": 150,
+          "hora_inicio": "12:00",
+          "plan_id": "cocinar-juntos",
+          "zona": "Casa"
+        },
+        "propuesta_id": "p2",
+        "puntuaciones": [],
+        "voz": "Yo propongo «Cocinar juntos una receta nueva» el domingo a las 12:00. Sin madrugar, uf, qué pereza"
+      },
+      "ronda": 1,
+      "seq": 3,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "dani",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "tipo": "contraoferta"
+        },
+        "nombre": "Dani",
+        "opcion": {
+          "coste_pp": 0,
+          "dia": "domingo",
+          "duracion_min": 120,
+          "hora_inicio": "08:00",
+          "plan_id": "parque-del-retiro",
+          "zona": "Retiro"
+        },
+        "propuesta_id": "p3",
+        "puntuaciones": [],
+        "voz": "¡«Parque de El Retiro» el domingo a las 08:00! Algo distinto para variar, ¡hay que probar algo nuevo!"
+      },
+      "ronda": 1,
+      "seq": 4,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "ana",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "tipo": "contraoferta"
+        },
+        "nombre": "Ana",
+        "opcion": {
+          "coste_pp": 0,
+          "dia": "domingo",
+          "duracion_min": 90,
+          "hora_inicio": "10:00",
+          "plan_id": "parque-el-capricho",
+          "zona": "Barajas"
+        },
+        "propuesta_id": "p4",
+        "puntuaciones": [],
+        "voz": "Propongo «Parque de El Capricho» el domingo a las 10:00. Sale bien de precio, si es gratis, me apunto"
+      },
+      "ronda": 1,
+      "seq": 5,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": null,
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "texto": "Ronda 2 de 6."
+      },
+      "ronda": 2,
+      "seq": 6,
+      "tipo": "moderador",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "lucia",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "tipo": "contraoferta"
+        },
+        "nombre": "Lucía",
+        "opcion": {
+          "coste_pp": 8,
+          "dia": "domingo",
+          "duracion_min": 150,
+          "hora_inicio": "11:30",
+          "plan_id": "cocinar-juntos",
+          "zona": "Casa"
+        },
+        "propuesta_id": "p5",
+        "puntuaciones": [
+          {
+            "motivo": "demasiado tranquilo",
+            "propuesta_id": "p2",
+            "puntos": 5
+          },
+          {
+            "motivo": "domingo 08:00-10:00 fuera de sus franjas",
+            "propuesta_id": "p3",
+            "veto": "franja"
+          },
+          {
+            "motivo": "domingo 10:00-11:30 fuera de sus franjas",
+            "propuesta_id": "p4",
+            "veto": "franja"
+          }
+        ],
+        "voz": "«Parque de El Retiro» no, lo siento. Pero tengo un planazo, ¡me encanta!"
+      },
+      "ronda": 2,
+      "seq": 7,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "marcos",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "tipo": "contraoferta"
+        },
+        "nombre": "Marcos",
+        "opcion": {
+          "coste_pp": 9.8,
+          "dia": "domingo",
+          "duracion_min": 120,
+          "hora_inicio": "16:00",
+          "plan_id": "cines-renoir-princesa",
+          "zona": "Princesa"
+        },
+        "propuesta_id": "p6",
+        "puntuaciones": [
+          {
+            "motivo": "domingo 11:00-13:00 fuera de sus franjas",
+            "propuesta_id": "p1",
+            "veto": "franja"
+          },
+          {
+            "motivo": "domingo 11:30-14:00 fuera de sus franjas",
+            "propuesta_id": "p5",
+            "veto": "franja"
+          }
+        ],
+        "voz": "Con «El Rastro de Madrid» no cuentes. Otra cosa, me da igual, la verdad"
+      },
+      "ronda": 2,
+      "seq": 8,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "dani",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "tipo": "contraoferta"
+        },
+        "nombre": "Dani",
+        "opcion": {
+          "coste_pp": 8,
+          "dia": "domingo",
+          "duracion_min": 150,
+          "hora_inicio": "10:30",
+          "plan_id": "cocinar-juntos",
+          "zona": "Casa"
+        },
+        "propuesta_id": "p7",
+        "puntuaciones": [
+          {
+            "motivo": "demasiado tranquilo",
+            "propuesta_id": "p2",
+            "puntos": 3
+          },
+          {
+            "motivo": "demasiado tranquilo",
+            "propuesta_id": "p6",
+            "puntos": 3
+          }
+        ],
+        "voz": "«Cocinar juntos una receta nueva» me deja frío. Vamos a por algo mejor, ¿y si vamos a la sierra?"
+      },
+      "ronda": 2,
+      "seq": 9,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "ana",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "tipo": "contraoferta"
+        },
+        "nombre": "Ana",
+        "opcion": {
+          "coste_pp": 8,
+          "dia": "domingo",
+          "duracion_min": 150,
+          "hora_inicio": "11:00",
+          "plan_id": "cocinar-juntos",
+          "zona": "Casa"
+        },
+        "propuesta_id": "p8",
+        "puntuaciones": [
+          {
+            "motivo": "domingo 12:00-14:30 fuera de sus franjas",
+            "propuesta_id": "p2",
+            "veto": "franja"
+          },
+          {
+            "motivo": "domingo 16:00-18:00 fuera de sus franjas",
+            "propuesta_id": "p6",
+            "veto": "franja"
+          },
+          {
+            "motivo": "encaja con sus intereses (1)",
+            "propuesta_id": "p7",
+            "puntos": 4
+          }
+        ],
+        "voz": "A «Cocinar juntos una receta nueva» le pongo veto. Mirad esta otra, ¿y eso cuánto sale?"
+      },
+      "ronda": 2,
+      "seq": 10,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": null,
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "texto": "Ronda 3 de 6."
+      },
+      "ronda": 3,
+      "seq": 11,
+      "tipo": "moderador",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "lucia",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "propuesta_id": "p8",
+          "tipo": "acepta"
+        },
+        "nombre": "Lucía",
+        "puntuaciones": [
+          {
+            "motivo": "domingo 10:30-13:00 fuera de sus franjas",
+            "propuesta_id": "p7",
+            "veto": "franja"
+          },
+          {
+            "motivo": "demasiado tranquilo",
+            "propuesta_id": "p8",
+            "puntos": 5
+          }
+        ],
+        "voz": "Vale, cedo con «Cocinar juntos una receta nueva». Que la compañía es lo que cuenta, venga, que sí"
+      },
+      "ronda": 3,
+      "seq": 12,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "marcos",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "tipo": "contraoferta"
+        },
+        "nombre": "Marcos",
+        "opcion": {
+          "coste_pp": 17.8,
+          "dia": "sabado",
+          "duracion_min": 300,
+          "hora_inicio": "18:00",
+          "plan_id": "cines-renoir-princesa",
+          "plan_id_2": "cocinar-juntos",
+          "zona": "Princesa y Casa"
+        },
+        "propuesta_id": "p9",
+        "puntuaciones": [
+          {
+            "motivo": "domingo 11:00-13:30 fuera de sus franjas",
+            "propuesta_id": "p8",
+            "veto": "franja"
+          }
+        ],
+        "voz": "«Cocinar juntos una receta nueva» ni de broma, eso no lo hago. Algo más fácil, uf, qué pereza"
+      },
+      "ronda": 3,
+      "seq": 13,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "dani",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "tipo": "contraoferta"
+        },
+        "nombre": "Dani",
+        "opcion": {
+          "coste_pp": 0,
+          "dia": "domingo",
+          "duracion_min": 210,
+          "hora_inicio": "08:00",
+          "plan_id": "parque-del-retiro",
+          "plan_id_2": "templo-de-debod",
+          "zona": "Retiro y Moncloa"
+        },
+        "propuesta_id": "p10",
+        "puntuaciones": [
+          {
+            "motivo": "demasiado tranquilo",
+            "propuesta_id": "p9",
+            "puntos": 3
+          }
+        ],
+        "voz": "¿«Cines Renoir Princesa y Cocinar juntos una receta nueva»? Eso es muy poca cosa. Os traigo algo con más chispa, ¡hay que probar algo nuevo!"
+      },
+      "ronda": 3,
+      "seq": 14,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "ana",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "tipo": "contraoferta"
+        },
+        "nombre": "Ana",
+        "opcion": {
+          "coste_pp": 0,
+          "dia": "domingo",
+          "duracion_min": 240,
+          "hora_inicio": "10:00",
+          "plan_id": "matadero-madrid",
+          "plan_id_2": "parque-el-capricho",
+          "zona": "Legazpi y Barajas"
+        },
+        "propuesta_id": "p11",
+        "puntuaciones": [
+          {
+            "motivo": "sábado 20:30-23:00 fuera de sus franjas",
+            "propuesta_id": "p9",
+            "veto": "franja"
+          },
+          {
+            "motivo": "domingo 08:00-10:00 fuera de sus franjas",
+            "propuesta_id": "p10",
+            "veto": "franja"
+          }
+        ],
+        "voz": "«Cines Renoir Princesa y Cocinar juntos una receta nueva» queda fuera, que se me va de lo que puedo. Os traigo otra, si es gratis, me apunto"
+      },
+      "ronda": 3,
+      "seq": 15,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": null,
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "texto": "Ronda 4 de 6."
+      },
+      "ronda": 4,
+      "seq": 16,
+      "tipo": "moderador",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "lucia",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "tipo": "contraoferta"
+        },
+        "nombre": "Lucía",
+        "opcion": {
+          "coste_pp": 0,
+          "dia": "sabado",
+          "duracion_min": 75,
+          "hora_inicio": "10:00",
+          "plan_id": "mercado-de-la-cebada",
+          "zona": "La Latina"
+        },
+        "propuesta_id": "p12",
+        "puntuaciones": [
+          {
+            "motivo": "domingo 10:00-12:00 fuera de sus franjas",
+            "propuesta_id": "p11",
+            "veto": "franja"
+          }
+        ],
+        "voz": "Uy, «Matadero Madrid y Parque de El Capricho» no puede ser, me salta una línea roja. Os traigo otra, ¡qué plan más bonito!"
+      },
+      "ronda": 4,
+      "seq": 17,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "marcos",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "tipo": "contraoferta"
+        },
+        "nombre": "Marcos",
+        "opcion": {
+          "coste_pp": 9.8,
+          "dia": "domingo",
+          "duracion_min": 120,
+          "hora_inicio": "16:00",
+          "plan_id": "cines-renoir-princesa",
+          "zona": "Princesa"
+        },
+        "propuesta_id": "p13",
+        "puntuaciones": [
+          {
+            "motivo": "sábado 10:00-11:15 fuera de sus franjas",
+            "propuesta_id": "p12",
+            "veto": "franja"
+          }
+        ],
+        "voz": "«Mercado de la Cebada» ni de broma, eso no lo hago. Algo más fácil, uf, qué pereza"
+      },
+      "ronda": 4,
+      "seq": 18,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "dani",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "tipo": "contraoferta"
+        },
+        "nombre": "Dani",
+        "opcion": {
+          "coste_pp": 9.8,
+          "dia": "sabado",
+          "duracion_min": 120,
+          "hora_inicio": "17:00",
+          "plan_id": "cines-renoir-princesa",
+          "zona": "Princesa"
+        },
+        "propuesta_id": "p14",
+        "puntuaciones": [
+          {
+            "motivo": "demasiado tranquilo",
+            "propuesta_id": "p13",
+            "puntos": 3
+          }
+        ],
+        "voz": "¿«Cines Renoir Princesa»? Eso es muy poca cosa. Os traigo algo con más chispa, ¡hay que probar algo nuevo!"
+      },
+      "ronda": 4,
+      "seq": 19,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "ana",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "tipo": "contraoferta"
+        },
+        "nombre": "Ana",
+        "opcion": {
+          "coste_pp": 9.8,
+          "dia": "sabado",
+          "duracion_min": 120,
+          "hora_inicio": "18:30",
+          "plan_id": "cines-renoir-princesa",
+          "zona": "Princesa"
+        },
+        "propuesta_id": "p15",
+        "puntuaciones": [
+          {
+            "motivo": "domingo 16:00-18:00 fuera de sus franjas",
+            "propuesta_id": "p13",
+            "veto": "franja"
+          },
+          {
+            "motivo": "encaja con sus intereses (2)",
+            "propuesta_id": "p14",
+            "puntos": 5
+          }
+        ],
+        "voz": "«Cines Renoir Princesa» queda fuera, que se me va de lo que puedo. Os traigo otra, si es gratis, me apunto"
+      },
+      "ronda": 4,
+      "seq": 20,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": null,
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "texto": "Ronda 5 de 6."
+      },
+      "ronda": 5,
+      "seq": 21,
+      "tipo": "moderador",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "lucia",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "propuesta_id": "p14",
+          "tipo": "acepta"
+        },
+        "nombre": "Lucía",
+        "puntuaciones": [
+          {
+            "motivo": "demasiado tranquilo",
+            "propuesta_id": "p14",
+            "puntos": 5
+          },
+          {
+            "motivo": "demasiado tranquilo",
+            "propuesta_id": "p15",
+            "puntos": 5
+          }
+        ],
+        "voz": "Vale, cedo con «Cines Renoir Princesa». Que la compañía es lo que cuenta, ¡qué plan más bonito!"
+      },
+      "ronda": 5,
+      "seq": 22,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "marcos",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "propuesta_id": "p15",
+          "tipo": "acepta"
+        },
+        "nombre": "Marcos",
+        "puntuaciones": [
+          {
+            "motivo": "sábado 17:00-19:00 fuera de sus franjas",
+            "propuesta_id": "p14",
+            "veto": "franja"
+          },
+          {
+            "motivo": "encaja con sus intereses (1)",
+            "propuesta_id": "p15",
+            "puntos": 8
+          }
+        ],
+        "voz": "Vale, «Cines Renoir Princesa». Que alguien me avise el sábado, uf, qué pereza"
+      },
+      "ronda": 5,
+      "seq": 23,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "dani",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "tipo": "contraoferta"
+        },
+        "nombre": "Dani",
+        "opcion": {
+          "coste_pp": 0,
+          "dia": "domingo",
+          "duracion_min": 210,
+          "hora_inicio": "08:00",
+          "plan_id": "parque-del-retiro",
+          "plan_id_2": "templo-de-debod",
+          "zona": "Retiro y Moncloa"
+        },
+        "propuesta_id": "p16",
+        "puntuaciones": [
+          {
+            "motivo": "demasiado tranquilo",
+            "propuesta_id": "p15",
+            "puntos": 3
+          }
+        ],
+        "voz": "«Cines Renoir Princesa» me deja frío. Vamos a por algo mejor, eso ya lo hemos hecho"
+      },
+      "ronda": 5,
+      "seq": 24,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "ana",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "tipo": "contraoferta"
+        },
+        "nombre": "Ana",
+        "opcion": {
+          "coste_pp": 0,
+          "dia": "domingo",
+          "duracion_min": 240,
+          "hora_inicio": "10:00",
+          "plan_id": "matadero-madrid",
+          "plan_id_2": "parque-el-capricho",
+          "zona": "Legazpi y Barajas"
+        },
+        "propuesta_id": "p17",
+        "puntuaciones": [
+          {
+            "motivo": "domingo 08:00-10:00 fuera de sus franjas",
+            "propuesta_id": "p16",
+            "veto": "franja"
+          }
+        ],
+        "voz": "A «Parque de El Retiro y Templo de Debod» le pongo veto. Mirad esta otra, que estoy sin un duro"
+      },
+      "ronda": 5,
+      "seq": 25,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": null,
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "texto": "Ronda 6 de 6."
+      },
+      "ronda": 6,
+      "seq": 26,
+      "tipo": "moderador",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "lucia",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "propuesta_id": "p15",
+          "tipo": "acepta"
+        },
+        "nombre": "Lucía",
+        "puntuaciones": [
+          {
+            "motivo": "demasiado tranquilo",
+            "propuesta_id": "p15",
+            "puntos": 5
+          },
+          {
+            "motivo": "domingo 10:00-12:00 fuera de sus franjas",
+            "propuesta_id": "p17",
+            "veto": "franja"
+          }
+        ],
+        "voz": "Bueno, venga, «Cines Renoir Princesa» el sábado a las 18:30. Lo pasaremos bien igual, ¡qué plan más bonito!"
+      },
+      "ronda": 6,
+      "seq": 27,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "marcos",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "propuesta_id": "p15",
+          "tipo": "acepta"
+        },
+        "nombre": "Marcos",
+        "puntuaciones": [
+          {
+            "motivo": "encaja con sus intereses (1)",
+            "propuesta_id": "p15",
+            "puntos": 8
+          }
+        ],
+        "voz": "Venga, «Cines Renoir Princesa» el sábado a las 18:30. Me vale, uf, qué pereza"
+      },
+      "ronda": 6,
+      "seq": 28,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "dani",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "tipo": "contraoferta"
+        },
+        "nombre": "Dani",
+        "opcion": {
+          "coste_pp": 9.8,
+          "dia": "domingo",
+          "duracion_min": 120,
+          "hora_inicio": "16:00",
+          "plan_id": "cines-renoir-princesa",
+          "zona": "Princesa"
+        },
+        "propuesta_id": "p18",
+        "puntuaciones": [
+          {
+            "motivo": "demasiado tranquilo",
+            "propuesta_id": "p15",
+            "puntos": 3
+          }
+        ],
+        "voz": "«Cines Renoir Princesa» me deja frío. Vamos a por algo mejor, ¡hay que probar algo nuevo!"
+      },
+      "ronda": 6,
+      "seq": 29,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": "ana",
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "decision": {
+          "tipo": "contraoferta"
+        },
+        "nombre": "Ana",
+        "opcion": {
+          "coste_pp": 0,
+          "dia": "domingo",
+          "duracion_min": 90,
+          "hora_inicio": "10:00",
+          "plan_id": "parque-el-capricho",
+          "zona": "Barajas"
+        },
+        "propuesta_id": "p19",
+        "puntuaciones": [
+          {
+            "motivo": "domingo 16:00-18:00 fuera de sus franjas",
+            "propuesta_id": "p18",
+            "veto": "franja"
+          }
+        ],
+        "voz": "A «Cines Renoir Princesa» le pongo veto. Mirad esta otra, si es gratis, me apunto"
+      },
+      "ronda": 6,
+      "seq": 30,
+      "tipo": "agente",
+      "version_plan": 0
+    },
+    {
+      "agente_id": null,
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "motivo": "guardia",
+        "propuesta_id": "p19",
+        "violaciones": [
+          {
+            "agente_id": "lucia",
+            "categoria": "franja"
+          },
+          {
+            "agente_id": "marcos",
+            "categoria": "distancia_max"
+          },
+          {
+            "agente_id": "marcos",
+            "categoria": "franja"
+          }
+        ]
+      },
+      "ronda": 6,
+      "seq": 31,
+      "tipo": "descartado",
+      "version_plan": 0
+    },
+    {
+      "agente_id": null,
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "como_llegar": "Metro Plaza de España (L2, L3, L10) o Ventura Rodríguez (L3); el cine está en el arranque de la calle Princesa, a dos minutos a pie.",
+        "coste_pp": 9.8,
+        "dia": "sabado",
+        "duracion_min": 120,
+        "en_casa": false,
+        "etiqueta": "Elegido por votación",
+        "explicacion": "es el que menos disgusta al que más disgusta: puntuación mínima 3/10",
+        "fecha": "2026-11-28",
+        "hora_inicio": "18:30",
+        "motivo": "votacion",
+        "nombre": "Cines Renoir Princesa",
+        "plan_id": "cines-renoir-princesa",
+        "plan_tipo": false,
+        "propuesta_id": "p15",
+        "revisado_el": "2026-11-29",
+        "url_oficial": "https://www.cinesrenoir.com/cine/cines-princesa/",
+        "zona": "Princesa"
+      },
+      "ronda": 6,
+      "seq": 32,
+      "tipo": "plan_final",
+      "version_plan": 0
+    },
+    {
+      "agente_id": null,
+      "creado_el": "2026-11-27T19:00:00.000Z",
+      "payload": {
+        "estado": "esperando_aprobaciones",
+        "motivo": "votacion"
+      },
+      "ronda": 6,
+      "seq": 33,
+      "tipo": "cierre",
+      "version_plan": 0
+    }
+  ],
+  "max_rondas": 6,
+  "participantes": [
+    {
+      "agente_id": "lucia",
+      "avatar": "lucia",
+      "color": "#A86F00",
+      "nombre": "Lucía",
+      "orden": 0
+    },
+    {
+      "agente_id": "marcos",
+      "avatar": "marcos",
+      "color": "#3B4F8F",
+      "nombre": "Marcos",
+      "orden": 1
+    },
+    {
+      "agente_id": "dani",
+      "avatar": "dani",
+      "color": "#13707A",
+      "nombre": "Dani",
+      "orden": 2
+    },
+    {
+      "agente_id": "ana",
+      "avatar": "ana",
+      "color": "#6E4A9E",
+      "nombre": "Ana",
+      "orden": 3
+    }
+  ],
+  "sabado": "2026-11-28",
+  "semilla": 104
+}
