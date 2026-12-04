@@ -1,22 +1,23 @@
-# 0007 — Pruebas visuales en la imagen Docker de Playwright
+# 0007 — Visual tests in the Playwright Docker image
 
-## Contexto
-F3 fija el entorno: `@playwright/test` con versión exacta, imagen `mcr.microsoft.com/playwright:v<versión>-noble`,
-fuentes `.woff2` en el repo, viewports, reloj, locale, zona horaria y tolerancias.
+## Context
+F3 sets the environment: `@playwright/test` with an exact version, image
+`mcr.microsoft.com/playwright:v<versión>-noble`, `.woff2` fonts in the repo, viewports, clock, locale, time
+zone and tolerances.
 
-## Decisión
-- `pnpm test:visual` lanza `docker run` de `mcr.microsoft.com/playwright:v1.65.1-noble` (misma versión que
-  `@playwright/test` 1.65.1 de la plantilla) con el repo montado y ejecuta `tests/visual/`.
-- Fuentes: `.woff2` en `web/public/fonts/` con `@font-face` propio, en lugar de `@fontsource-variable/figtree`.
-- Capturas de viewport con `toHaveScreenshot({threshold: 0.2, maxDiffPixelRatio: 0.01})`, sin reintentos; la
-  demo se reproduce al instante (`replay` con velocidad 0) para llegar a «tras la ronda 2» y al plan final.
-- Las referencias las aprueba gus y solo se actualizan con `--update-snapshots` en la misma imagen, en un
-  commit aparte.
+## Decision
+- `pnpm test:visual` launches `docker run` of `mcr.microsoft.com/playwright:v1.65.1-noble` (same version as
+  the template's `@playwright/test` 1.65.1) with the repo mounted and runs `tests/visual/`.
+- Fonts: `.woff2` in `web/public/fonts/` with our own `@font-face`, instead of `@fontsource-variable/figtree`.
+- Viewport snapshots with `toHaveScreenshot({threshold: 0.2, maxDiffPixelRatio: 0.01})`, no retries; the
+  demo replays instantly (`replay` with speed 0) to reach «tras la ronda 2» and the final plan.
+- References are approved by gus and only updated with `--update-snapshots` in the same image, in a separate
+  commit.
 
-## Alternativas descartadas
-- Capturas en el host (macOS): no reproducibles entre máquinas (riesgo del PRD).
-- Servicio de regresión visual de pago: el PRD no admite servicios de pago.
+## Rejected alternatives
+- Snapshots on the host (macOS): not reproducible across machines (a PRD risk).
+- A paid visual regression service: the PRD does not allow paid services.
 
-## Consecuencias
-- Subir la versión de Playwright exige subir a la vez la imagen y regenerar referencias.
-- La licencia de la fuente (OFL-1.1) entra en la lista blanca del test de licencias solo para fuentes.
+## Consequences
+- Upgrading Playwright requires upgrading the image at the same time and regenerating references.
+- The font licence (OFL-1.1) enters the licence test's allow-list for fonts only.
