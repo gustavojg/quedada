@@ -7,7 +7,12 @@ import { describe, expect, it } from "vitest";
  * UI literals between «» (they stay in Spanish), fenced code blocks and inline code are ignored.
  * Later translation batches append their files to this list.
  */
-export const TRADUCIDOS: string[] = [];
+export const TRADUCIDOS: string[] = [
+  "brain/CONTEXT.md",
+  "brain/architecture.md",
+  "brain/conventions.md",
+  "brain/avatar.md",
+];
 
 const root = resolve(__dirname, "..");
 
