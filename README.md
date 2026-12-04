@@ -57,7 +57,7 @@ curl localhost:3000/api/quedadas/<id>                     # state, final plan an
 ```
 
 The bundle budget, the Astryx CSS purge and the delivery and security notes are documented in Spanish in
-[README.md](README.md).
+[README.es.md](README.es.md).
 
 ## Licence
 
