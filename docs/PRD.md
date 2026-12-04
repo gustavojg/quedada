@@ -387,3 +387,4 @@ Ninguna: gus aceptó las 4 propuestas.
 ## Cambios
 
 - 2026-12-04 · e9cb0d3925 · Documentar LLM_PROVIDER en la tabla de variables de OPERACION.md (PR #8)
+- 2026-12-04 · e1f8f7eec2 · Hacer del inglés el idioma principal del README (PR #25)

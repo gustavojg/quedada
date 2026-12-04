@@ -49,7 +49,7 @@ Generado: 2026-12-04
 | 7ef050dae4 | Añadir catálogo de Madrid con planes tipo y en casa, y cargarlo al arrancar | hecha | #5 | 2026-11-29 |
 | d0e0d0ab70 | Verificar y añadir al catálogo los primeros 23 planes con web oficial | bloqueada | local | 2026-12-04 |
 | 7e95cb1dd5 | Añadir al catálogo los planes verificados (1.ª parte: 18 de 24) | hecha | #7 | 2026-11-29 |
-| e9cb0d3925 | Documentar LLM_PROVIDER en la tabla de variables de OPERACION.md | en curso | #8 | 2026-12-04 |
+| e9cb0d3925 | Documentar LLM_PROVIDER en la tabla de variables de OPERACION.md | hecha | #8 | 2026-12-04 |
 | 1dacd286fa | Completar el catálogo con los 6 planes verificados restantes | hecha | #9 | 2026-11-29 |
 | 30030fe962 | Alinear LLM_PROVIDER entre OPERACION.md, .env.example y config | hecha | #10 | 2026-11-29 |
 | beb7891e59 | Sincronizar docs/OPERACION.md con .env.example (ops_docs_check) | hecha | #12 | 2026-11-30 |
