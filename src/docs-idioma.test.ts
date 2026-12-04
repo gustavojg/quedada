@@ -19,6 +19,13 @@ export const TRADUCIDOS: string[] = [
   "brain/decisions/0005-eventos-y-sse.md",
   "brain/decisions/0006-rutas-dinamicas-y-contenido.md",
   "brain/decisions/0007-pruebas-visuales.md",
+  "docs/decisions/0001-stack.md",
+  "docs/decisions/0002-a2a-en-proceso.md",
+  "docs/decisions/0003-motor-determinista.md",
+  "docs/decisions/0004-tokens-de-aprobacion.md",
+  "docs/decisions/0005-eventos-y-sse.md",
+  "docs/decisions/0006-rutas-dinamicas-y-contenido.md",
+  "docs/decisions/0007-pruebas-visuales.md",
 ];
 
 const root = resolve(__dirname, "..");

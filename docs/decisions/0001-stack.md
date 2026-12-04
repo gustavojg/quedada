@@ -1,23 +1,24 @@
-# 0001 — Stack: `node-hono-next` en un solo componente
+# 0001 — Stack: `node-hono-next` in a single component
 
-## Contexto
-El PRD fija Hono, SQLite integrado, Next.js estático con React 19, Astryx 0.7.16 (MIT) y vitest, y pide
-arrancar en local con un comando, sin cuentas ni servicios de pago. Un único usuario organizador maneja 2-3
-agentes. La mesa necesita islas React ricas (chat en directo, paneles desplegables) y el design system Astryx.
+## Context
+The PRD sets Hono, embedded SQLite, static Next.js with React 19, Astryx 0.7.16 (MIT) and vitest, and asks to
+start locally with one command, with no accounts or paid services. A single organiser user handles 2-3
+agents. The table needs rich React islands (live chat, collapsible panels) and the Astryx design system.
 
-## Decisión
-Un solo componente `web` (`web-service`, `layout: single`) con el stack del catálogo `node-hono-next`
-(`verified`, evidencia 2026-11-14): un proceso Node 24 con Hono que sirve API, SSE, agentes A2A y el export
-estático de Next. SQLite con `node:sqlite` en `DATA_DIR/app.db`. Se quita el mailer de la plantilla.
+## Decision
+A single `web` component (`web-service`, `layout: single`) with the `node-hono-next` stack from the catalogue
+(`verified`, evidence 2026-11-14): one Node 24 process with Hono that serves the API, SSE, A2A agents and the
+static Next export. SQLite with `node:sqlite` in `DATA_DIR/app.db`. The template's mailer is removed.
 
-## Alternativas descartadas
-- `node-hono-sqlite` (server-rendered sin React): el PRD pide Next + React 19 + Astryx; la mesa en directo
-  sería más trabajo con HTML de servidor.
-- `python-fastapi-next`: no hay lógica en Python y el SDK A2A elegido es el de JavaScript.
-- Separar API y web, o un proceso por agente: el PRD exige un comando y un puerto; los agentes locales caben
-  bajo `/agents/<id>/` en el mismo servidor.
+## Rejected alternatives
+- `node-hono-sqlite` (server-rendered without React): the PRD asks for Next + React 19 + Astryx; the live
+  table would be more work with server HTML.
+- `python-fastapi-next`: there is no Python logic and the chosen A2A SDK is the JavaScript one.
+- Splitting API and web, or one process per agent: the PRD requires one command and one port; local agents
+  fit under `/agents/<id>/` on the same server.
 
-## Consecuencias
-- Rutas dinámicas sobre export estático: Hono sirve el `index.html` de la página (ver 0006).
-- El presupuesto de bundle de la plantilla aplica; la mesa debe vivir en islas pequeñas.
-- Escalar a varios usuarios o demo pública exigiría revisar privacidad (pregunta 1 del PRD), no el stack.
+## Consequences
+- Dynamic routes over a static export: Hono serves the page's `index.html` (see 0006).
+- The template's bundle budget applies; the table must live in small islands.
+- Scaling to several users or a public demo would require revisiting privacy (question 1 of the PRD), not
+  the stack.

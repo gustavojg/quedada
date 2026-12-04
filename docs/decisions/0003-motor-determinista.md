@@ -1,26 +1,27 @@
-# 0003 — Motor determinista, `scripted` y guardia del moderador
+# 0003 — Deterministic engine, `scripted` and the moderator's guard
 
-## Contexto
-La visión: «lo duro va en código, no en el modelo». F2 exige que ningún plan final viole líneas rojas,
-presupuesto u horario, que la misma semilla dé la misma transcripción y que la terquedad se note. F5 exige que
-un texto inyectado en la voz no cambie el resultado.
+## Context
+The vision: «lo duro va en código, no en el modelo» (the hard parts live in code, not in the model). F2
+requires that no final plan violates red lines, budget or schedule, that the same seed gives the same
+transcript and that stubbornness is noticeable. F5 requires that text injected into the voice does not
+change the outcome.
 
-## Decisión
-- `src/motor/` es puro: filtro, puntuación 0-10, `umbral(r, t) = max(3, 9 − (r−1)(6−t)/2)`, combinación,
-  votación por mejor puntuación mínima, factibilidad y traducción de motivos de rechazo. El único azar es
+## Decision
+- `src/motor/` is pure: filter, 0-10 scoring, `umbral(r, t) = max(3, 9 − (r−1)(6−t)/2)`, combination, voting
+  by best minimum score, feasibility and translation of rejection reasons. The only randomness is
   `mulberry32(semilla)`.
-- El proveedor (`scripted` en el MVP) solo elige entre opciones ya permitidas por el código y escribe la voz
-  con plantillas de `content/voces/scripted.json`.
-- El moderador decide solo con la parte estructurada validada con zod. Antes de publicar el plan final,
-  `moderador/guardia.ts` revalida con `filtro.ts` y la persona congelada (`persona_json`) + temporales de
-  cada participante; lo que falla se descarta.
-- `LLM_PROVIDER` distinto de `scripted` → aviso en el log y `scripted`.
+- The provider (`scripted` in the MVP) only picks among options already allowed by the code and writes the
+  voice from the templates in `content/voces/scripted.json`.
+- The moderator decides only on the structured part validated with zod. Before publishing the final plan,
+  `moderador/guardia.ts` revalidates with `filtro.ts` against each participant's frozen persona
+  (`persona_json`) + temporary preferences; whatever fails is discarded.
+- `LLM_PROVIDER` other than `scripted` → a warning in the log and `scripted` is used.
 
-## Alternativas descartadas
-- Confiar en que cada agente filtre lo suyo: un agente con fallo o inyección podría aceptar un plan inválido.
-- Puntuación por modelo: no reproducible ni testeable por propiedades.
+## Rejected alternatives
+- Trusting each agent to filter its own constraints: a faulty or injected agent could accept an invalid plan.
+- Scoring by model: not reproducible nor testable with properties.
 
-## Consecuencias
-- Tests de propiedades sobre 200 semillas: terminación, líneas rojas, terquedad, determinismo, inyección.
-- La guardia usa datos de participantes locales; con agentes externos (post-MVP) solo podrá validar a los
-  locales y el resto dependerá de los vetos que declare el agente externo.
+## Consequences
+- Property tests over 200 seeds: termination, red lines, stubbornness, determinism, injection.
+- The guard uses data from local participants; with external agents (post-MVP) it will only be able to
+  validate the local ones, and the rest will depend on the vetoes the external agent declares.
