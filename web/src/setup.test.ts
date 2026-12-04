@@ -111,9 +111,9 @@ describe('build ligero', () => {
   it('(f) las cifras de astryx.css coinciden', () => {
     // STACK.md vive en la fábrica (stacks/node-hono-next/); en un producto copiado de la plantilla no existe.
     // ~34 KB en br era astryx.css entero; con la purga (postcss-astryx-purga.cjs) quedan ~94 KB / ~14 KB en br.
-    const docs = ['src/app/globals.css', '../README.md', '../../STACK.md'].filter((f) => existsSync(join(web, f)));
+    const docs = ['src/app/globals.css', '../README.md', '../README.es.md', '../../STACK.md'].filter((f) => existsSync(join(web, f)));
     for (const f of docs) for (const old of ['~30 KB', '~34 KB']) expect(read(f), f).not.toContain(old);
-    for (const f of ['src/app/globals.css', '../README.md']) expect(read(f), f).toContain('~14 KB');
+    for (const f of ['src/app/globals.css', '../README.es.md']) expect(read(f), f).toContain('~14 KB');
   });
 
   it('(h) la cabecera móvil reserva su espacio antes de hidratar (CLS, tests/e2e/cls-movil.spec.ts)', () => {
